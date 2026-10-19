@@ -51,15 +51,29 @@ Result: **Fails immediately due to undeclared dependencies**.
 - **[R12 - Workflows as Typed Execution Graphs]**: Upgraded `WorkflowDefinition` in `engine/builder/schemas.py` with `WorkflowNode` (node_id, label, node_type in `WorkflowNodeType`, inputs, outputs, `implemented_by`) and `WorkflowEdge` (from_node, to_node, condition). Architect agent in `engine/builder/planner.py` instructs AI to design topological execution graphs. Tested by `test_workflow_execution_graph.py` (2/2 passed).
 - **[R13 - Dedicated Pipeline Subagents]**: Formalized dedicated role personas in `engine/builder/subagents.py`: `ArchitectSubagent`, `BackendEngineerSubagent`, `FrontendEngineerSubagent`, `QAEngineerSubagent`, `DesignCriticSubagent`, and `RepairEngineerSubagent`. Wired into `planner.py`, `coder.py`, `repairer.py`, and `reviewer.py`. Tested by `test_subagents_integrity.py` (3/3 passed).
 
+## Milestone A: Autonomous 6-Agent Specialized Subagent Team (Verified 2026-10-19)
+
+- **[Architect]** (`engine/agents/architect.py`): Pure reasoning agent emitting `ProjectPlan`, `ApiContract` (`contracts/api.json`), and `FileOwnershipMap`. Freezes endpoint methods, parameters, and response schemas before code generation.
+- **[Contract & Codegen]** (`engine/agents/codegen.py`): Deterministic generator producing TypeScript types (`frontend/src/api/types.ts`) and fetch API client (`frontend/src/api/client.ts`) directly from `contracts/api.json`.
+- **[Ownership Enforcement]** (`engine/agents/ownership.py`): `OwnershipEnforcer` physically denies writes outside assigned directories (`backend/**` for Backend Engineer, `frontend/**` for Frontend Engineer, zero writes for reviewers), forbidding contract modifications by engineers.
+- **[Backend Engineer]** (`engine/agents/backend_engineer.py`): Writes FastAPI routes, SQLAlchemy data models, and backend pytest suites matching frozen contract schema.
+- **[Frontend Engineer]** (`engine/agents/frontend_engineer.py`): Writes React components, Tailwind styling, views, and client calls adhering to frozen contracts and types.
+- **[Design Critic]** (`engine/agents/design_critic.py`): Read-only reviewer calculating WCAG AA contrast ratios and detecting placeholder anti-patterns.
+- **[Security Reviewer]** (`engine/agents/security_reviewer.py`): Read-only reviewer performing static analysis for `eval`/`exec`, raw string SQL injection, wildcard CORS, and auth library integrity.
+- **[Workflow Mapper]** (`engine/agents/workflow_mapper.py`): Analyzes Python AST to verify all declared workflow graph steps map to real backend symbols and flags unmapped steps.
+- **[Coordinator & Storage]** (`engine/agents/coordinator.py`, `engine/agents/store.py`, `apps/api/models.py`): Orchestrates agent execution with streaming `AgentEventBus`, writes immutable run artifacts into `.codex/artifacts/` and persists records into SQLite `agent_runs`.
+- **[UI Timeline]** (`apps/web/src/components/screens/BuildScreen.tsx`): Real-time Subagent Team Timeline tab displaying agent role cards, status badges, model tags, latency, token budgets, modified files, and expandable raw artifact accordions.
+- **[Tests & Verification]**: Tested by `test_agents_framework.py` (5/5 passed) and `test_coordinator_and_agents.py` (6/6 passed).
+
 ## Full CI & Quality Gate Status (Verified 2026-10-19)
 
-Command: `python scripts/runner.py check` & `powershell -ExecutionPolicy Bypass -File scripts/clean_install_check.ps1`
-- **Secret Scan**: PASSED — 0 leaked secret patterns detected across all directories.
-- **Python Lint / Syntax**: PASSED — `compileall` with 0 errors across apps, engine, and generators.
+Command: `python scripts/runner.py check`
+- **Secret Hygiene Scan**: PASSED — 0 leaked secret patterns detected across all directories.
+- **Python Lint / Syntax**: PASSED — `ruff check .` with 0 errors across 99 source files.
 - **Web Lint**: PASSED — `eslint` with 0 errors.
 - **Web Typecheck**: PASSED — `tsc --noEmit` with 0 errors.
-- **Python Test Suite**: PASSED — **134/134 passed in 25.11s** (0 failed, 0 errors, 0 skipped).
-- **Web Test Suite**: PASSED — **9/9 passed in 8.53s**.
-- **Clean Install Audit**: PASSED — exit code 0 on pristine isolated environment.
-- **Overall Status**: `[SUCCESS] All secret, lint, type, and test gates passed cleanly!`
+- **Python Test Suite**: PASSED — **145/145 passed in 37.90s** (0 failed, 0 errors, 0 skipped).
+- **Web Test Suite**: PASSED — **9/9 passed in 10.43s**.
+- **Overall Quality Gate**: `[SUCCESS] All secret, lint, type, and test gates passed cleanly!`
+
 

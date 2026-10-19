@@ -255,6 +255,104 @@ class FixtureProvider(ModelProvider):
                 }
             )
 
+        if schema_name == "ApiContract":
+            return schema_class.model_validate(
+                {
+                    "app_name": "AuditFlow Sales Engine",
+                    "version": 1,
+                    "endpoints": [
+                        {
+                            "method": "GET",
+                            "path": "/api/sales",
+                            "summary": "List sales transactions",
+                            "request_schema": {},
+                            "response_schema": {"items": "list"},
+                            "auth_required": False,
+                        },
+                        {
+                            "method": "POST",
+                            "path": "/api/sales",
+                            "summary": "Create sales transaction",
+                            "request_schema": {"amount": "float", "category": "string"},
+                            "response_schema": {"id": "int", "status": "string"},
+                            "auth_required": False,
+                        },
+                    ],
+                    "frozen": False,
+                }
+            )
+
+        if schema_name == "FileOwnershipMap":
+            return schema_class.model_validate(
+                {
+                    "rules": [
+                        {"pattern": "backend/**", "owner": "backend_engineer", "read_only": False},
+                        {"pattern": "frontend/**", "owner": "frontend_engineer", "read_only": False},
+                        {"pattern": "contracts/**", "owner": "architect", "read_only": True},
+                    ]
+                }
+            )
+
+        if schema_name == "EngineerReport":
+            role_val = "backend_engineer" if "backend" in prompt.lower() else "frontend_engineer"
+            files = ["backend/main.py", "backend/models.py"] if role_val == "backend_engineer" else ["frontend/src/App.tsx"]
+            return schema_class.model_validate(
+                {
+                    "role": role_val,
+                    "files_written": files,
+                    "tests_written": ["backend/tests/test_api.py"] if role_val == "backend_engineer" else [],
+                    "summary": f"{role_val} completed assigned components successfully.",
+                }
+            )
+
+        if schema_name == "WorkflowMap":
+            return schema_class.model_validate(
+                {
+                    "mappings": [
+                        {
+                            "workflow_id": "wf-sales-check",
+                            "step_id": "step-1",
+                            "step_name": "Validate Sales",
+                            "target_file": "backend/main.py",
+                            "target_symbol": "validate_sales",
+                            "status": "mapped",
+                        }
+                    ],
+                    "all_mapped": True,
+                    "unmapped_steps": [],
+                }
+            )
+
+        if schema_name == "SecurityFindings":
+            return schema_class.model_validate(
+                {
+                    "findings": [],
+                    "passed": True,
+                    "risk_score": 0.0,
+                    "summary": "No critical vulnerabilities detected.",
+                }
+            )
+
+        if schema_name == "DesignCritique":
+            return schema_class.model_validate(
+                {
+                    "findings": [],
+                    "wcag_contrast_pass": True,
+                    "overall_score": 9.5,
+                    "summary": "Clean, accessible layout with strong visual hierarchy.",
+                }
+            )
+
+        if schema_name == "LookReviewResult":
+            return schema_class.model_validate(
+                {
+                    "score": 9.2,
+                    "critique": "Solid, visually pleasing UI hierarchy.",
+                    "passed": True,
+                    "suggestions": [],
+                }
+            )
+
         raise ValueError(
             f"FixtureProvider has no recorded fixture for schema '{schema_name}'. "
             "Please provide explicit test fixture data."

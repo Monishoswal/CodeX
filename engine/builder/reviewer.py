@@ -1,6 +1,5 @@
 import logging
 import re
-from pathlib import Path
 from typing import Optional, Tuple
 
 from engine.builder.schemas import LookReviewResult, ProjectPlan, VerificationCheck
@@ -70,6 +69,7 @@ def evaluate_visual_look(
     surface_color = palette.get("surface", "#FFFFFF")
 
     contrast_text_bg = calculate_contrast_ratio(text_color, bg_color)
+    contrast_text_surface = calculate_contrast_ratio(text_color, surface_color)
     contrast_primary_bg = calculate_contrast_ratio(primary_color, bg_color)
 
     wcag_pass = contrast_text_bg >= 4.5
@@ -80,6 +80,22 @@ def evaluate_visual_look(
             details=f"Contrast ratio between text ({text_color}) and bg ({bg_color}) is {contrast_text_bg}:1 (WCAG AA threshold: 4.5:1).",
         )
     )
+    visual_checks.append(
+        VerificationCheck(
+            check_name="visual:wcag_contrast_text_surface",
+            passed=contrast_text_surface >= 4.5,
+            details=f"Contrast ratio between text ({text_color}) and surface ({surface_color}) is {contrast_text_surface}:1.",
+        )
+    )
+    visual_checks.append(
+        VerificationCheck(
+            check_name="visual:contrast_primary_bg",
+            passed=contrast_primary_bg >= 3.0,
+            details=f"Contrast ratio between primary ({primary_color}) and bg ({bg_color}) is {contrast_primary_bg}:1.",
+        )
+    )
+
+
     if not wcag_pass:
         repair_suggestions.append(
             f"Increase text/background contrast: {text_color} on {bg_color} is only {contrast_text_bg}:1."
@@ -143,7 +159,7 @@ def evaluate_visual_look(
             import importlib
 
             playwright_sync = importlib.import_module("playwright.sync_api")
-            sync_playwright = getattr(playwright_sync, "sync_playwright")
+            sync_playwright = playwright_sync.sync_playwright
 
             screenshots_dir = sandbox.root_path / "screenshots"
             screenshots_dir.mkdir(parents=True, exist_ok=True)

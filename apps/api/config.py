@@ -36,6 +36,15 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
     GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
 
+    # Codex Subagent Team Settings
+    CODEX_AGENT_TEAM: str = "off"  # 'on' | 'off'
+    CODEX_MODEL_ARCHITECT: str = "gemini:gemini-3.5-flash-lite"
+    CODEX_MODEL_BACKEND: str = "groq:llama-3.3-70b-versatile"
+    CODEX_MODEL_FRONTEND: str = "gemini:gemini-3.5-flash-lite"
+    CODEX_MODEL_CRITIC: str = "gemini:gemini-3.8-flash"
+    CODEX_MODEL_SECURITY: str = "groq:llama-3.3-70b-versatile"
+    CODEX_MODEL_MAPPER: str = "gemini:gemini-3.5-flash-lite"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

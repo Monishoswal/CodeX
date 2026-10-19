@@ -19,9 +19,34 @@ import {
   ShieldCheck,
   Loader2,
   AlertCircle,
+  Users,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  Bot,
 } from 'lucide-react';
+
 import { useProjectStore } from '../../stores/useProjectStore';
 import { API_BASE } from '../../api/config';
+
+interface AgentRunItem {
+  id: string;
+  project_id: string;
+  user_id?: string | null;
+  agent_role: string;
+  status: string;
+  provider: string;
+  model: string;
+  input_artifacts?: Record<string, any>;
+  output_artifact?: Record<string, any>;
+  input_tokens: number;
+  output_tokens: number;
+  latency_ms: number;
+  retry_count?: number;
+  error_message?: string | null;
+  created_at: string;
+}
+
 
 interface GeneratedFileModel {
   path: string;
@@ -179,7 +204,10 @@ export const BuildScreen: React.FC = () => {
     clarificationAnswers,
     selectedProvider,
   } = useProjectStore();
-  const [activeTab, setActiveTab] = useState<'preview' | 'files' | 'logs'>('preview');
+  const [activeTab, setActiveTab] = useState<'preview' | 'files' | 'logs' | 'team'>('preview');
+  const [useAgentTeam, setUseAgentTeam] = useState<boolean>(true);
+  const [agentRuns, setAgentRuns] = useState<AgentRunItem[]>([]);
+  const [expandedRunId, setExpandedRunId] = useState<string | null>(null);
   const [manifest, setManifest] = useState<GeneratedManifestModel | null>(
     () => (generatedManifest as unknown as GeneratedManifestModel) || null
   );
@@ -189,6 +217,27 @@ export const BuildScreen: React.FC = () => {
   const [restyleInstruction, setRestyleInstruction] = useState('');
   const [selectedFilePath, setSelectedFilePath] = useState<string>('backend/main.py');
   const [copied, setCopied] = useState(false);
+
+  const fetchAgentRuns = async (projId?: string) => {
+    const id = projId || currentProject?.id || manifest?.project_id;
+    if (!id) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/projects/${id}/agent-runs`);
+      if (res.ok) {
+        const data: AgentRunItem[] = await res.json();
+        setAgentRuns(data);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (currentProject?.id) {
+      fetchAgentRuns(currentProject.id);
+    }
+  }, [currentProject?.id]);
+
 
   const buildPayloadWorkflow = async () => {
     let activeWf = useProjectStore.getState().compiledWorkflow;
@@ -287,6 +336,7 @@ export const BuildScreen: React.FC = () => {
             clarifications: clarificationAnswers,
             features: activeFeatures,
             provider: selectedProvider || 'gemini',
+            use_agent_team: useAgentTeam,
           }),
         });
 
@@ -294,10 +344,12 @@ export const BuildScreen: React.FC = () => {
           const data: GeneratedManifestModel = await res.json();
           setManifest(data);
           setGeneratedManifest(data as unknown as Record<string, unknown>);
+          fetchAgentRuns(currentProject?.id || data.project_id);
           if (data.files.length > 0 && !data.files.some((f) => f.path === selectedFilePath)) {
             setSelectedFilePath(data.files[0].path);
           }
         } else {
+
           const errData = await res.json().catch(() => ({ detail: 'Generation failed.' }));
           const message = errData.detail || errData.message || 'Generation failed. Check your API key and connection.';
           setGenerationError(message);
@@ -575,7 +627,30 @@ export const BuildScreen: React.FC = () => {
           <Terminal className="w-4 h-4 relative z-10" />
           <span className="relative z-10">Spec & WCAG Contrast</span>
         </button>
+        <button
+          onClick={() => {
+            setActiveTab('team');
+            fetchAgentRuns();
+          }}
+          data-testid="tab-subagents-timeline"
+          className={`px-4 py-2 text-xs font-medium rounded-xl transition-colors relative flex items-center gap-2 ${
+            activeTab === 'team'
+              ? 'text-ivory font-semibold'
+              : 'bg-card border border-border text-charcoal-muted hover:text-charcoal'
+          }`}
+        >
+          {activeTab === 'team' && (
+            <motion.div
+              layoutId="buildTabIndicator"
+              transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+              className="absolute inset-0 bg-forest rounded-xl shadow-sm z-0"
+            />
+          )}
+          <Users className="w-4 h-4 relative z-10" />
+          <span className="relative z-10">Subagent Team Timeline ({agentRuns.length})</span>
+        </button>
       </div>
+
 
       {activeTab === 'preview' ? (
         <div className="space-y-6">
@@ -1100,8 +1175,9 @@ export const BuildScreen: React.FC = () => {
             )}
           </div>
         </div>
-      ) : (
+      ) : activeTab === 'logs' ? (
         <div className="space-y-5">
+
           {/* Stage D WCAG Contrast & Fingerprint Verification */}
           {manifest?.validation_report && (
             <div className="p-6 border border-border rounded-2xl bg-card space-y-4 shadow-sm">
@@ -1174,7 +1250,198 @@ export const BuildScreen: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
+      ) : activeTab === 'team' ? (
+
+        <div className="space-y-6" data-testid="subagents-timeline-section">
+          {/* Header Controls */}
+          <div className="p-6 border border-border rounded-2xl bg-card space-y-4 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-bold text-charcoal flex items-center gap-2">
+                  <Users className="w-4 h-4 text-forest" />
+                  <span>Codex Specialized Subagent Engineering Team</span>
+                </h3>
+                <p className="text-xs text-charcoal-muted mt-1">
+                  Coordinated 6-agent autonomous workflow with frozen API contracts, zero templates, and deterministic verification.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 text-xs font-medium text-charcoal cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={useAgentTeam}
+                    onChange={(e) => setUseAgentTeam(e.target.checked)}
+                    className="w-4 h-4 rounded border-border text-forest focus:ring-forest cursor-pointer"
+                  />
+                  <span>Use Subagent Team</span>
+                </label>
+                <button
+                  onClick={() => fetchAgentRuns()}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-card border border-border hover:bg-ivory text-charcoal flex items-center gap-1.5"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Agent Runs Timeline */}
+          {agentRuns.length > 0 ? (
+            <div className="space-y-3">
+              {agentRuns.map((run) => {
+                const isExpanded = expandedRunId === run.id;
+                const roleLabels: Record<string, { title: string; desc: string; icon: any }> = {
+                  architect: {
+                    title: 'Architect',
+                    desc: 'System Blueprint, Data Model & Frozen API Contract (contracts/api.json)',
+                    icon: Layers,
+                  },
+                  backend_engineer: {
+                    title: 'Backend Engineer',
+                    desc: 'FastAPI Routes, SQLite Models & Tests (backend/**)',
+                    icon: Database,
+                  },
+                  frontend_engineer: {
+                    title: 'Frontend Engineer',
+                    desc: 'React Pages, Components & Generated Typed API Client (frontend/**)',
+                    icon: FileCode,
+                  },
+                  design_critic: {
+                    title: 'Design Critic',
+                    desc: 'WCAG 2.1 AA Contrast Ratios, Placeholder Detection & UI Hierarchy',
+                    icon: Palette,
+                  },
+                  security_reviewer: {
+                    title: 'Security Reviewer',
+                    desc: 'OWASP Top 10, Injection Audits, Auth Dependencies & CORS Boundaries',
+                    icon: ShieldCheck,
+                  },
+                  workflow_mapper: {
+                    title: 'Workflow Mapper',
+                    desc: 'AST Code Indexing & Workflow Step-to-Symbol Traceability',
+                    icon: Terminal,
+                  },
+                };
+
+                const meta = roleLabels[run.agent_role] || {
+                  title: run.agent_role,
+                  desc: 'Specialized autonomous engineering subagent',
+                  icon: Bot,
+                };
+                const IconComponent = meta.icon;
+
+                const isSuccess = run.status === 'completed' || run.status === 'success';
+                const isFailed = run.status === 'failed' || run.status === 'error';
+
+                return (
+                  <div
+                    key={run.id}
+                    className="p-5 border border-border rounded-2xl bg-card shadow-sm space-y-3"
+                  >
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="p-2.5 rounded-xl bg-forest/10 text-forest shrink-0">
+                          <IconComponent className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h4 className="text-sm font-bold text-charcoal">{meta.title}</h4>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                isSuccess
+                                  ? 'bg-sage-soft text-forest'
+                                  : isFailed
+                                  ? 'bg-crimson-soft text-crimson'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {run.status}
+                            </span>
+                          </div>
+                          <p className="text-xs text-charcoal-muted mt-0.5">{meta.desc}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-charcoal-muted">
+                        <span className="flex items-center gap-1 font-mono">
+                          <Bot className="w-3.5 h-3.5 text-forest" />
+                          <span>{run.provider}:{run.model}</span>
+                        </span>
+                        <span className="flex items-center gap-1 font-mono">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>{(run.latency_ms / 1000).toFixed(2)}s</span>
+                        </span>
+                        <span className="font-mono text-[11px] bg-ivory px-2 py-0.5 rounded border border-border">
+                          In: {run.input_tokens} / Out: {run.output_tokens}
+                        </span>
+                        <button
+                          onClick={() => setExpandedRunId(isExpanded ? null : run.id)}
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-ivory border border-border hover:bg-card text-charcoal flex items-center gap-1 transition-all"
+                        >
+                          <span>Advanced</span>
+                          {isExpanded ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Advanced Accordion */}
+                    {isExpanded && (
+                      <div className="pt-3 border-t border-border space-y-3 font-mono text-xs">
+                        {run.error_message && (
+                          <div className="p-3 bg-crimson-soft text-crimson rounded-xl border border-crimson/20">
+                            <strong>Error:</strong> {run.error_message}
+                          </div>
+                        )}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div className="p-3 rounded-xl bg-ivory border border-border/70">
+                            <div className="text-[10px] text-charcoal-muted font-sans font-semibold uppercase mb-1">
+                              Input Artifacts
+                            </div>
+                            <pre className="text-[11px] text-charcoal overflow-x-auto max-h-48">
+                              {JSON.stringify(run.input_artifacts || {}, null, 2)}
+                            </pre>
+                          </div>
+                          <div className="p-3 rounded-xl bg-ivory border border-border/70">
+                            <div className="text-[10px] text-charcoal-muted font-sans font-semibold uppercase mb-1">
+                              Output Artifact
+                            </div>
+                            <pre className="text-[11px] text-charcoal overflow-x-auto max-h-48">
+                              {JSON.stringify(run.output_artifact || {}, null, 2)}
+                            </pre>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-12 border border-border rounded-2xl bg-card text-center space-y-3 shadow-sm">
+              <Users className="w-10 h-10 text-forest/40 mx-auto" />
+              <h4 className="text-sm font-bold text-charcoal">Subagent Team Ready</h4>
+              <p className="text-xs text-charcoal-muted max-w-md mx-auto">
+                No subagent runs recorded yet for this project. Trigger a build with 'Use Subagent Team' enabled to run the Architect, Backend Engineer, Frontend Engineer, Design Critic, Security Reviewer, and Workflow Mapper.
+              </p>
+              <button
+                onClick={generateSoftware}
+                disabled={isGenerating}
+                className="mt-2 px-4 py-2 rounded-xl bg-forest text-ivory text-xs font-semibold hover:bg-forest/90 active:scale-[0.98] transition-all inline-flex items-center gap-2"
+              >
+                {isGenerating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                <span>Launch Team Build</span>
+              </button>
+            </div>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 };
+

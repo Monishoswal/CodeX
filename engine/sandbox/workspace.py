@@ -10,10 +10,11 @@ class ProjectSandbox:
     Guarantees all file operations are strictly confined within the project directory.
     """
 
-    def __init__(self, project_id: str, base_dir: Optional[Path] = None):
+    def __init__(self, project_id: str, base_dir: Optional[Any] = None):
         self.project_id = project_id
-        root = base_dir or Path("apps/generated")
+        root = Path(base_dir) if base_dir is not None else Path("apps/generated")
         self.root_path = (root / project_id).resolve()
+
         self.root_path.mkdir(parents=True, exist_ok=True)
 
     def _resolve_safe_path(self, relative_path: str) -> Path:

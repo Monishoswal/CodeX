@@ -285,3 +285,17 @@ def list_attachments(
         )
     return results
 
+
+@router.get("/{project_id}/agent-runs")
+def list_agent_runs(
+    project_id: str,
+    current_user: Optional[UserModel] = Depends(get_current_user_optional),
+) -> list[dict[str, Any]]:
+    """Returns the recorded agent execution history for a project."""
+    from engine.agents.store import get_agent_runs_for_project
+
+    uid = current_user.id if current_user else None
+    runs = get_agent_runs_for_project(project_id, user_id=uid)
+    return [r.model_dump() for r in runs]
+
+

@@ -75,8 +75,9 @@ def test_api_fix_tests_endpoint() -> None:
     # Generate tests
     gen_res = client.post(
         "/api/tests/generate",
-        json={"workflow": workflow.model_dump(mode="json")},
+        json={"workflow": workflow.model_dump(mode="json"), "provider": "mock"},
     )
+
     assert gen_res.status_code == 200
     tests = gen_res.json()
 

@@ -43,6 +43,7 @@ class GenerateAppRequest(BaseModel):
     understanding: Optional[ProductUnderstanding] = None
     clarifications: Optional[dict[str, str]] = None
     features: Optional[list[str]] = None
+    use_agent_team: Optional[bool] = None
 
 
 class RestyleAppRequest(BaseModel):
@@ -302,20 +303,39 @@ def api_generate_app(req: GenerateAppRequest) -> GeneratedAppManifest:
         # 2. Honest provider validation - fail fast if credentials missing
         _get_provider(req.provider, req.api_key)
 
-        # 3. Execute 7-stage autonomous AI build
-        from engine.builder.orchestrator import run_autonomous_build
+        # 3. Execute build (Codex Subagent Team if enabled, otherwise single-builder autonomous build)
+        from apps.api.config import settings
+
+        use_team = req.use_agent_team if req.use_agent_team is not None else (settings.CODEX_AGENT_TEAM.lower() in ("on", "true", "1"))
         target_project_id = req.project_id or f"proj_{int(datetime.now(timezone.utc).timestamp())}"
 
-        plan, sandbox, verification, report, manifest = run_autonomous_build(
-            prompt=search_hint,
-            project_id=target_project_id,
-            selected_features=all_features,
-            understanding=req.understanding,
-            clarifications=req.clarifications,
-            preferred_provider=req.provider,
-            api_key=req.api_key,
-            output_base_dir=req.output_base_dir,
-        )
+        if use_team:
+            from engine.agents.coordinator import run_agent_team_build
+            logger.info("Executing build via Codex Subagent Team for project '%s'...", target_project_id)
+            plan, sandbox, verification, report, manifest = run_agent_team_build(
+                prompt=search_hint,
+                project_id=target_project_id,
+                selected_features=all_features,
+                understanding=req.understanding,
+                clarifications=req.clarifications,
+                preferred_provider=req.provider,
+                api_key=req.api_key,
+                output_base_dir=req.output_base_dir,
+            )
+        else:
+            from engine.builder.orchestrator import run_autonomous_build
+            logger.info("Executing build via autonomous builder for project '%s'...", target_project_id)
+            plan, sandbox, verification, report, manifest = run_autonomous_build(
+                prompt=search_hint,
+                project_id=target_project_id,
+                selected_features=all_features,
+                understanding=req.understanding,
+                clarifications=req.clarifications,
+                preferred_provider=req.provider,
+                api_key=req.api_key,
+                output_base_dir=req.output_base_dir,
+            )
+
 
         bundle = resolve_benchmark_bundle(clean_prompt_lookup)
         if manifest.blueprint is None:

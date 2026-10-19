@@ -1,4 +1,3 @@
-import pytest
 from engine.builder.subagents import (
     ROLE_DESCRIPTIONS,
     SYSTEM_PROMPTS,
@@ -27,8 +26,9 @@ def test_subagent_roles_completeness():
 
 def test_subagent_prompts_forbid_templates_and_csv_fallbacks():
     """Ensures subagent system prompts strictly enforce zero templates and authentic domain code."""
-    for role, prompt in SYSTEM_PROMPTS.items():
+    for _role, prompt in SYSTEM_PROMPTS.items():
         assert "NO TEMPLATES" in prompt or "Strictly" in prompt or "zero" in prompt.lower() or "production" in prompt.lower()
+
         # Ensure no subagent encourages canned CSV fallbacks
         assert "monthly_sales.csv" not in prompt
         assert "canned" not in prompt.lower() or "no canned" in prompt.lower()

@@ -2,8 +2,9 @@
 
 import uuid
 from datetime import datetime, timezone
+from typing import Optional
 
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from apps.api.database import Base, engine
@@ -91,6 +92,37 @@ class AdaptiveGenerationRecord(Base):
     design_proposals_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
     design_history_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
     look_fingerprint_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    updated_at: Mapped[str] = mapped_column(
+        String,
+        default=lambda: datetime.now(timezone.utc).isoformat(),
+        nullable=False,
+    )
+
+
+class AgentRunModel(Base):
+    """Persists execution runs, token budgets, and artifacts for the Codex Subagent Team."""
+
+    __tablename__ = "agent_runs"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    project_id: Mapped[str] = mapped_column(String, index=True, nullable=False)
+    user_id: Mapped[Optional[str]] = mapped_column(String, ForeignKey("users.id"), index=True, nullable=True)
+    agent_role: Mapped[str] = mapped_column(String, nullable=False)
+    status: Mapped[str] = mapped_column(String, default="queued", nullable=False)  # queued, running, done, failed, skipped
+    provider: Mapped[str] = mapped_column(String, nullable=False)
+    model: Mapped[str] = mapped_column(String, nullable=False)
+    input_artifacts_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    output_artifact_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    latency_ms: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    retry_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[str] = mapped_column(
+        String,
+        default=lambda: datetime.now(timezone.utc).isoformat(),
+        nullable=False,
+    )
     updated_at: Mapped[str] = mapped_column(
         String,
         default=lambda: datetime.now(timezone.utc).isoformat(),

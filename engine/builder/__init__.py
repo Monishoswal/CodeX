@@ -11,6 +11,7 @@ from engine.builder.schemas import (
     FeatureMapItem,
     FeatureReportItem,
     FeatureStatus,
+    LookReviewResult,
     PageSpec,
     ProductUnderstanding,
     ProjectPlan,
@@ -20,7 +21,6 @@ from engine.builder.schemas import (
     WorkflowEdge,
     WorkflowNode,
     WorkflowNodeType,
-    LookReviewResult,
 )
 from engine.builder.verifier import verify_build
 
