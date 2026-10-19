@@ -4,10 +4,9 @@ Uses Gemini to generate custom, domain-tailored interactive applications with
 Framer-style fluid motion, live interactivity, and domain-specific widgets.
 """
 
-import json
 import logging
 import re
-from typing import Any, Optional
+from typing import Optional
 
 from engine.compiler.providers import ModelProvider
 from engine.compiler.schemas import ProductUnderstanding

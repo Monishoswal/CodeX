@@ -2,7 +2,7 @@
 
 import json
 
-from engine.compiler.providers import MockProvider
+from engine.tests.fixtures.fixture_provider import MockProvider
 from generators.blueprint.archetypes import BENCHMARK_BUNDLES
 from generators.blueprint.compiler import (
     apply_natural_language_restyle,

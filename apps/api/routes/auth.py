@@ -4,6 +4,7 @@ Supports user registration, sign-in, token refresh, current user retrieval, and 
 """
 
 from typing import Optional
+
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -24,10 +25,28 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 EMAIL_REGEX = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 
 
+DISALLOWED_COMMON_PASSWORDS = {
+    "password123",
+    "password1234",
+    "1234567890",
+    "12345678901",
+    "qwertyuiop",
+    "administrator",
+    "admin12345",
+    "welcome1234",
+    "letmein1234",
+    "iloveyou123",
+    "changeme123",
+    "codex123456",
+    "superman123",
+    "passw0rd1234",
+}
+
+
 class RegisterRequest(BaseModel):
     email: str = Field(..., pattern=EMAIL_REGEX)
     name: str = Field(..., min_length=1, max_length=100)
-    password: str = Field(..., min_length=8, max_length=128)
+    password: str = Field(..., min_length=10, max_length=128)
 
 
 class LoginRequest(BaseModel):
@@ -62,6 +81,12 @@ def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
 
 @router.post("/register", response_model=AuthTokenResponse, status_code=status.HTTP_201_CREATED)
 def register(req: RegisterRequest, response: Response, db: Session = Depends(get_db)) -> AuthTokenResponse:
+    if req.password.lower().strip() in DISALLOWED_COMMON_PASSWORDS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password is too common and easily guessable. Please choose a more secure password.",
+        )
+
     existing = db.query(UserModel).filter(UserModel.email == req.email.lower()).first()
     if existing:
         raise HTTPException(
@@ -123,17 +148,15 @@ def login(req: LoginRequest, response: Response, db: Session = Depends(get_db)) 
 def refresh_token(
     response: Response,
     codex_refresh: Optional[str] = Cookie(None),
-    ghostwriter_refresh: Optional[str] = Cookie(None),
     db: Session = Depends(get_db),
 ) -> AuthTokenResponse:
-    token = codex_refresh or ghostwriter_refresh
-    if not token:
+    if not codex_refresh:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Refresh token missing.",
         )
 
-    payload = decode_token(token, expected_type="refresh")
+    payload = decode_token(codex_refresh, expected_type="refresh")
     user_id = payload.get("sub")
     user = db.query(UserModel).filter(UserModel.id == user_id).first()
     if not user:

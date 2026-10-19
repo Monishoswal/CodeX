@@ -1,7 +1,9 @@
 """Tests for multi-type project attachments (sample data, migrations, screenshots)."""
 
 import io
+
 from fastapi.testclient import TestClient
+
 from apps.api.main import app
 
 client = TestClient(app)

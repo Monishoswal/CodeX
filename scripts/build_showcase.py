@@ -1,6 +1,5 @@
 import os
 import shutil
-import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT_ROOT = os.path.dirname(ROOT)
@@ -66,11 +65,9 @@ def build_codex_showcase():
         'CODEX STUDIO は、自然言語の意図から型安全なフルスタック・ソフトウェアを自律生成する次世代AIプラットフォームです。'
     )
     html = html.replace('経営者のためのAI顧問。', 'Autonomous AI Software Engine & Studio.')
-    
+
     # Replace loader characters
     # Look for loader__line
-    loader_old = 'AI COMMON'
-    loader_new = 'CODEX STUDIO'
     html = html.replace('>Hello, I’m</span>', '>SYSTEM INITIALIZING:</span>')
     html = html.replace('AI COMMON', 'CODEX STUDIO')
 

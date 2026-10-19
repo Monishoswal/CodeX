@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuditFlow | Sales Pipeline</title>
+    <style>
+        :root {
+            --primary: #0F172A;
+            --accent: #3B82F6;
+            --success: #10B981;
+            --danger: #EF4444;
+            --background: #F8FAFC;
+            --text: #1E293B;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+        body { background: var(--background); color: var(--text); display: flex; height: 100vh; }
+
+        /* Sidebar */
+        nav { width: 260px; background: var(--primary); color: white; padding: 2rem; display: flex; flex-direction: column; gap: 2rem; }
+        .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; }
+        nav button { background: transparent; border: 1px solid #334155; color: #94A3B8; padding: 0.75rem; border-radius: 6px; cursor: pointer; text-align: left; transition: 0.2s; }
+        nav button:hover, nav button.active { border-color: var(--accent); color: white; }
+
+        /* Main Content */
+        main { flex: 1; padding: 2rem; overflow-y: auto; }
+        .card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        h1 { margin-bottom: 0.5rem; }
+        .tagline { color: #64748B; margin-bottom: 2rem; }
+
+        /* Table Styles */
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th { text-align: left; color: #64748B; padding: 0.75rem; border-bottom: 2px solid #F1F5F9; }
+        td { padding: 1rem 0.75rem; border-bottom: 1px solid #F1F5F9; }
+
+        /* Actions */
+        .btn-primary { background: var(--accent); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; cursor: pointer; }
+        .status-pill { padding: 0.25rem 0.5rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600; }
+        .status-success { background: #DCFCE7; color: var(--success); }
+        .status-danger { background: #FEE2E2; color: var(--danger); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">AuditFlow</div>
+    <button onclick="showPage('pipeline')" id="btn-pipeline" class="active">Pipeline Health</button>
+    <button onclick="showPage('fixtures')" id="btn-fixtures">Fixture Library</button>
+</nav>
+
+<main>
+    <div id="page-pipeline">
+        <h1>Sales Validation Pipeline</h1>
+        <p class="tagline">Deterministic data integrity for financial reporting.</p>
+        
+        <div class="card">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+                <h3>Active Transactions</h3>
+                <button class="btn-primary" onclick="runPipeline()">Run Validation Pipeline</button>
+            </div>
+            <table id="tx-table">
+                <thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Result</th></tr></thead>
+                <tbody id="tx-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="page-fixtures" style="display:none;">
+        <h1>Fixture Library</h1>
+        <div class="card">
+            <table id="fixture-table">
+                <thead><tr><th>Fixture Name</th><th>Type</th><th>Last Run</th></tr></thead>
+                <tbody id="fixture-body"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Mock Data
+    let state = {
+        transactions: [
+            { id: 'TXN-001', amount: '$1,250.00', status: 'Pending', result: '-' },
+            { id: 'TXN-002', amount: '$4,500.00', status: 'Pending', result: '-' }
+        ],
+        fixtures: [
+            { name: 'US-Tax-Compliance', type: 'Validation', lastRun: '2023-10-27' },
+            { name: 'Currency-Conversion', type: 'Transformation', lastRun: '2023-10-26' }
+        ]
+    };
+
+    function showPage(page) {
+        document.getElementById('page-pipeline').style.display = page === 'pipeline' ? 'block' : 'none';
+        document.getElementById('page-fixtures').style.display = page === 'fixtures' ? 'block' : 'none';
+        document.getElementById('btn-pipeline').className = page === 'pipeline' ? 'active' : '';
+        document.getElementById('btn-fixtures').className = page === 'fixtures' ? 'active' : '';
+        render();
+    }
+
+    function render() {
+        const txBody = document.getElementById('tx-body');
+        txBody.innerHTML = state.transactions.map(t => `
+            <tr>
+                <td>${t.id}</td>
+                <td>${t.amount}</td>
+                <td><span class="status-pill ${t.status === 'Validated' ? 'status-success' : ''}">${t.status}</span></td>
+                <td>${t.result}</td>
+            </tr>
+        `).join('');
+
+        const fixBody = document.getElementById('fixture-body');
+        fixBody.innerHTML = state.fixtures.map(f => `
+            <tr><td>${f.name}</td><td>${f.type}</td><td>${f.lastRun}</td></tr>
+        `).join('');
+    }
+
+    function runPipeline() {
+        state.transactions = state.transactions.map(t => ({
+            ...t,
+            status: 'Validated',
+            result: 'Pass'
+        }));
+        render();
+        alert('Pipeline Execution Complete: Deterministic integrity verified.');
+    }
+
+    // Initial Render
+    render();
+</script>
+</body>
+</html>

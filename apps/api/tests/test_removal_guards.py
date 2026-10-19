@@ -1,18 +1,19 @@
 import os
-import re
+
 import pytest
 from fastapi.testclient import TestClient
+
 from apps.api.main import app
 
 client = TestClient(app)
 
-def test_mock_provider_not_importable_from_runtime():
+def test_mock_provider_not_importable_from_runtime() -> None:
     """Verify MockProvider is not exported or importable from runtime packages."""
     with pytest.raises(ImportError):
-        from engine.compiler.providers import MockProvider  # type: ignore
+        from engine.compiler.providers import MockProvider  # type: ignore # noqa: F401
 
     with pytest.raises(ImportError):
-        from apps.api import MockProvider  # type: ignore
+        from engine.providers import MockProvider  # type: ignore # noqa: F401
 
 
 def test_no_canned_csv_sequence_in_compiler_prompts():

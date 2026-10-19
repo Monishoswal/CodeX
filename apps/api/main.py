@@ -5,6 +5,7 @@ from apps.api.config import settings
 from apps.api.routes import (
     auth,
     compiler,
+    features,
     generate,
     health,
     projects,
@@ -12,7 +13,6 @@ from apps.api.routes import (
     runs,
     tests,
     workflows,
-    features,
 )
 
 app = FastAPI(

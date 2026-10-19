@@ -1,6 +1,6 @@
 import os
-import time
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
+
 import httpx
 import pytest
 
@@ -15,7 +15,6 @@ from engine.providers.gemini_provider import GeminiProvider
 from engine.providers.groq_provider import GroqProvider
 from engine.providers.registry import (
     get_provider_for_stage,
-    list_configured_providers,
 )
 
 

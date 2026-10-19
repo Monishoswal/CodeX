@@ -1,9 +1,9 @@
-import os
-import pytest
 from pathlib import Path
 
+import pytest
+
+from engine.sandbox.runner import AllowlistedRunner
 from engine.sandbox.workspace import ProjectSandbox
-from engine.sandbox.runner import AllowlistedRunner, ALLOWLISTED_COMMANDS
 
 
 def test_sandbox_path_containment(tmp_path: Path):

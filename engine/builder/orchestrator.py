@@ -1,4 +1,3 @@
-import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
@@ -8,7 +7,13 @@ from engine.builder.coder import build_software_files
 from engine.builder.planner import generate_plan, generate_understanding
 from engine.builder.repairer import run_repair_loop
 from engine.builder.reporter import generate_build_report
-from engine.builder.schemas import BuildReport, ProductUnderstanding, ProjectPlan, VerificationResult
+from engine.builder.reviewer import evaluate_visual_look
+from engine.builder.schemas import (
+    BuildReport,
+    ProductUnderstanding,
+    ProjectPlan,
+    VerificationResult,
+)
 from engine.builder.verifier import verify_build
 from engine.providers.registry import get_provider_for_stage
 from engine.sandbox.workspace import ProjectSandbox
@@ -21,7 +26,7 @@ def run_autonomous_build(
     prompt: str,
     project_id: str,
     selected_features: Optional[List[str]] = None,
-    understanding: Optional[ProductUnderstanding] = None,
+    understanding: Optional[Any] = None,
     clarifications: Optional[Dict[str, str]] = None,
     preferred_provider: Optional[str] = None,
     api_key: Optional[str] = None,
@@ -34,6 +39,12 @@ def run_autonomous_build(
     """
     clean_prompt = prompt.strip() if prompt else "Custom Software Application"
     features = selected_features or []
+
+    if understanding is not None and not isinstance(understanding, ProductUnderstanding):
+        try:
+            understanding = ProductUnderstanding.model_validate(understanding.model_dump())
+        except Exception:
+            understanding = None
 
     # 1. Stage 1: Understand
     p_understand = get_provider_for_stage("understand", preferred_provider=preferred_provider, api_key=api_key)
@@ -68,7 +79,12 @@ def run_autonomous_build(
     logger.info("Stage 4: Deterministic Verification...")
     verification = verify_build(plan=plan, sandbox=sandbox)
 
-    # 5 & 6. Stage 6: Repair if needed
+    # 5. Stage 5: Look Review (Visual & Accessibility)
+    logger.info("Stage 5: Visual Look & Accessibility Review...")
+    p_look = get_provider_for_stage("look", preferred_provider=preferred_provider, api_key=api_key)
+    look_review = evaluate_visual_look(plan=plan, sandbox=sandbox, provider=p_look)
+
+    # 6. Stage 6: Repair if needed
     if not verification.all_passed:
         logger.warning("Stage 6: Initiating repair loop for '%s'...", plan.app_name)
         p_repair = get_provider_for_stage("repair", preferred_provider=preferred_provider, api_key=api_key)
@@ -83,7 +99,12 @@ def run_autonomous_build(
     zip_path = sandbox.export_zip()
 
     # 7. Stage 7: Report
-    report = generate_build_report(plan=plan, sandbox=sandbox, verification=verification)
+    report = generate_build_report(
+        plan=plan,
+        sandbox=sandbox,
+        verification=verification,
+        look_review=look_review,
+    )
 
     # Map files to GeneratedFile models for Manifest
     generated_files: List[GeneratedFile] = []

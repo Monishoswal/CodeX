@@ -1,16 +1,20 @@
 import json
 import os
 import uuid
-from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from apps.api.auth import get_current_user_optional
-from apps.api.database import SessionLocal, get_db
-from apps.api.models import AdaptiveGenerationRecord, ProjectAttachmentRecord, ProjectRecord, UserModel
+from apps.api.database import get_db
+from apps.api.models import (
+    AdaptiveGenerationRecord,
+    ProjectAttachmentRecord,
+    ProjectRecord,
+    UserModel,
+)
 
 router = APIRouter(prefix="/projects", tags=["Projects"])
 
@@ -66,7 +70,7 @@ def list_projects(
 ) -> List[ProjectResponse]:
     """Returns real projects from the database."""
     results: list[ProjectResponse] = []
-    
+
     if current_user:
         user_records = (
             db.query(ProjectRecord)
@@ -88,7 +92,7 @@ def list_projects(
             user_id=rec.user_id,
         )
         results.append(_enrich_project_with_adaptive_state(proj, db))
-        
+
     return results
 
 
@@ -100,7 +104,7 @@ def create_project(
 ) -> ProjectResponse:
     project_id = str(uuid.uuid4())
     user_id = current_user.id if current_user else None
-    
+
     rec = ProjectRecord(
         id=project_id,
         user_id=user_id,
@@ -163,7 +167,7 @@ class AttachmentResponse(BaseModel):
     mime_type: str
     size_bytes: int
     created_at: str
-    meta: dict
+    meta: dict[str, Any]
 
 
 ATTACHMENT_STORAGE_DIR = os.path.abspath("apps/data/attachments")
@@ -194,7 +198,7 @@ async def upload_attachment(
     # Validate magic bytes / file signatures
     # PNG: \x89PNG, JPEG: \xff\xd8\xff, CSV/JSON: text decodable
     mime = file.content_type or "application/octet-stream"
-    meta: dict = {}
+    meta: dict[str, Any] = {}
 
     if attachment_type == "screenshot":
         is_png = content.startswith(b"\x89PNG\r\n\x1a\n")
@@ -213,11 +217,11 @@ async def upload_attachment(
                 meta["data_format"] = "json"
             else:
                 meta["data_format"] = "csv"
-        except UnicodeDecodeError:
+        except UnicodeDecodeError as err:
             raise HTTPException(
                 status_code=400,
                 detail="Data attachments must be valid UTF-8 CSV or JSON files.",
-            )
+            ) from err
 
     att_id = str(uuid.uuid4())
     safe_filename = "".join(c for c in file.filename or "attachment" if c.isalnum() or c in "._-")

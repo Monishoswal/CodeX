@@ -1,16 +1,19 @@
 import json
 import logging
 import os
-import time
-from typing import Any, Dict, List, Optional, Type, TypeVar
+from typing import Any, Dict, List, Type, TypeVar
 
 import httpx
 from pydantic import BaseModel
 
+from engine.errors import (
+    EmptyResponseError,
+    FilteredResponseError,
+    TruncatedResponseError,
+)
 from engine.providers.base import (
     ModelProvider,
     ProviderCapability,
-    RateLimitTracker,
     TokenUsage,
     with_retry,
 )
@@ -61,7 +64,6 @@ class GroqProvider(ModelProvider):
         }
 
         def _call() -> T:
-            t0 = time.perf_counter()
             with httpx.Client(timeout=45.0) as client:
                 resp = client.post(f"{self.base_url}/chat/completions", headers=headers, json=payload)
                 self.rate_limiter.update_from_headers(resp.headers)
@@ -78,9 +80,19 @@ class GroqProvider(ModelProvider):
 
                 choices = data.get("choices", [])
                 if not choices:
-                    raise ValueError("No choices returned from Groq API.")
+                    raise EmptyResponseError("No choices returned from Groq API.")
 
-                content = choices[0]["message"]["content"].strip()
+                choice = choices[0]
+                finish_reason = choice.get("finish_reason")
+                if finish_reason == "length":
+                    raise TruncatedResponseError("Groq structured output was truncated due to token limit.")
+                if finish_reason == "content_filter":
+                    raise FilteredResponseError("Groq structured output was blocked by content filter.")
+
+                content = choice.get("message", {}).get("content", "").strip()
+                if not content:
+                    raise EmptyResponseError("Empty message content returned from Groq API.")
+
                 if content.startswith("```json"):
                     content = content[7:]
                 if content.startswith("```"):
@@ -119,8 +131,19 @@ class GroqProvider(ModelProvider):
                 data = resp.json()
                 choices = data.get("choices", [])
                 if not choices:
-                    return ""
-                text = choices[0]["message"]["content"].strip()
+                    raise EmptyResponseError("No choices returned from Groq API.")
+
+                choice = choices[0]
+                finish_reason = choice.get("finish_reason")
+                if finish_reason == "length":
+                    raise TruncatedResponseError("Groq output was truncated due to token limit.")
+                if finish_reason == "content_filter":
+                    raise FilteredResponseError("Groq output was blocked by content filter.")
+
+                text = choice.get("message", {}).get("content", "").strip()
+                if not text:
+                    raise EmptyResponseError("Empty message content returned from Groq API.")
+
                 if text.startswith("```") and text.endswith("```"):
                     lines = text.splitlines()
                     if len(lines) >= 2:

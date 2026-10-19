@@ -2,8 +2,8 @@ from fastapi.testclient import TestClient
 
 from apps.api.main import app
 from engine.compiler.pipeline import draft_workflow
-from engine.compiler.providers import MockProvider
 from engine.compiler.schemas import ProductUnderstanding
+from engine.tests.fixtures.fixture_provider import MockProvider
 
 client = TestClient(app)
 

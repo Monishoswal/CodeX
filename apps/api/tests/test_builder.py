@@ -1,13 +1,7 @@
-import json
 from pathlib import Path
-from unittest.mock import MagicMock
-
-import pytest
 
 from engine.builder.coder import build_software_files
-from engine.builder.orchestrator import run_autonomous_build
 from engine.builder.planner import generate_plan, generate_understanding
-from engine.builder.repairer import run_repair_loop
 from engine.builder.reporter import generate_build_report
 from engine.builder.schemas import (
     DataEntity,
@@ -18,7 +12,6 @@ from engine.builder.schemas import (
     ProductUnderstanding,
     ProjectPlan,
     UnderstandingItem,
-    VerificationResult,
     WorkflowDefinition,
     WorkflowStep,
 )
@@ -152,7 +145,7 @@ class DummyHabitProvider(ModelProvider):
                 "  return <div>HabitPulse Daily Streaks</div>;\n"
                 "}\n"
             )
-        elif "<!DOCTYPE html>" in prompt or "standalone" in prompt:
+        elif "single-file" in prompt.lower() or "standalone" in prompt.lower() or "single-file" in system_prompt.lower() or "standalone" in system_prompt.lower():
             return (
                 "<!doctype html><html><head><title>HabitPulse</title></head><body><h1>HabitPulse Streaks</h1></body></html>"
             )

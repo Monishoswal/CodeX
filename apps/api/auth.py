@@ -7,14 +7,18 @@ import hashlib
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Any, Optional
 
 import jwt
-from fastapi import Cookie, Depends, Header, HTTPException, status
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError, VerifyMismatchError
+from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
 from apps.api.database import get_db
 from apps.api.models import UserModel
+
+_pwd_hasher = PasswordHasher()
 
 # Secret keys for signing JWTs
 JWT_SECRET_KEY = os.environ.get("CODEX_JWT_SECRET") or os.environ.get("GHOSTWRITER_JWT_SECRET", "codex-insecure-dev-secret-key-change-in-prod-382910")
@@ -24,16 +28,19 @@ REFRESH_TOKEN_EXPIRE_DAYS = 7
 
 
 def hash_password(password: str) -> tuple[str, str]:
-    """Hashes a password with a cryptographically secure random salt using PBKDF2-HMAC-SHA256."""
-    salt = secrets.token_hex(16)
-    pwd_bytes = password.encode("utf-8")
-    salt_bytes = salt.encode("utf-8")
-    key = hashlib.pbkdf2_hmac("sha256", pwd_bytes, salt_bytes, 310000)
-    return key.hex(), salt
+    """Hashes a password with argon2id (memory-hard, resistant to GPU/ASIC cracking)."""
+    hashed = _pwd_hasher.hash(password)
+    return hashed, ""
 
 
-def verify_password(plain_password: str, hashed_password: str, salt: str) -> bool:
-    """Verifies a plain password against stored PBKDF2 hash using constant-time comparison."""
+def verify_password(plain_password: str, hashed_password: str, salt: str = "") -> bool:
+    """Verifies a plain password against stored argon2id hash or legacy PBKDF2 hash."""
+    if hashed_password.startswith("$argon2"):
+        try:
+            return _pwd_hasher.verify(hashed_password, plain_password)
+        except (VerifyMismatchError, VerificationError):
+            return False
+    # Backward compatibility with legacy PBKDF2 hashes
     pwd_bytes = plain_password.encode("utf-8")
     salt_bytes = salt.encode("utf-8")
     key = hashlib.pbkdf2_hmac("sha256", pwd_bytes, salt_bytes, 310000)
@@ -67,7 +74,7 @@ def create_refresh_token(user_id: str) -> str:
     return jwt.encode(payload, JWT_SECRET_KEY, algorithm=JWT_ALGORITHM)
 
 
-def decode_token(token: str, expected_type: str = "access") -> dict:
+def decode_token(token: str, expected_type: str = "access") -> dict[str, Any]:
     """Decodes and validates a JWT token."""
     try:
         payload = jwt.decode(token, JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
@@ -77,16 +84,16 @@ def decode_token(token: str, expected_type: str = "access") -> dict:
                 detail=f"Invalid token type: expected {expected_type}",
             )
         return payload
-    except jwt.ExpiredSignatureError:
+    except jwt.ExpiredSignatureError as err:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token has expired",
-        )
-    except jwt.PyJWTError:
+        ) from err
+    except jwt.PyJWTError as err:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",
-        )
+        ) from err
 
 
 def get_current_user_optional(

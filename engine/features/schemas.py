@@ -4,6 +4,7 @@ Pydantic schemas for Codex's feature catalog and toggle system.
 
 from enum import Enum
 from typing import Any, List, Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -31,10 +32,10 @@ class FeatureItem(BaseModel):
     summary: str = Field(..., max_length=60, description="One-line summary, max 60 characters")
     category: str = Field(..., description="Group category name")
     default_state: FeatureDefaultState = Field(
-        FeatureDefaultState.OFF, description="Initial state: on, off, or locked"
+        default=FeatureDefaultState.OFF, description="Initial state: on, off, or locked"
     )
     status: FeatureStatus = Field(
-        FeatureStatus.AVAILABLE, description="Status: available, needs_setup, or planned"
+        default=FeatureStatus.AVAILABLE, description="Status: available, needs_setup, or planned"
     )
     requires: List[str] = Field(default_factory=list, description="IDs of prerequisite features")
     conflicts: List[str] = Field(default_factory=list, description="IDs of incompatible features")
@@ -43,8 +44,8 @@ class FeatureItem(BaseModel):
         description="List of target archetypes or ['all']",
     )
     capability: str = Field(..., description="ID of the matching generator capability module")
-    setup_note: Optional[str] = Field(None, description="Optional brief configuration requirements")
-    source: FeatureSource = Field(FeatureSource.CATALOG, description="core, catalog, or ai_suggested")
+    setup_note: Optional[str] = Field(default=None, description="Optional brief configuration requirements")
+    source: FeatureSource = Field(default=FeatureSource.CATALOG, description="core, catalog, or ai_suggested")
 
 
 class FeatureToggleChange(BaseModel):

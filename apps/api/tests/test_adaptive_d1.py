@@ -249,15 +249,15 @@ def test_stage_b_rejects_unknown_icon_and_invalid_automation() -> None:
 def test_stage_c_rejects_gw_brand_leak_and_unknown_font() -> None:
     # Reject GW and CX platform monograms
     for forbidden_monogram in ("GW", "CX"):
-        with pytest.raises(ValidationError, match="reserved for CodeX / Ghostwriter"):
+        with pytest.raises(ValidationError, match="reserved for Codex"):
             BrandMarkSpec(
                 kind="wordmark",
                 glyph_primitive="circle_ring",
                 monogram_letters=forbidden_monogram,
             )
 
-    # Reject CodeX / Ghostwriter brand purple #5A32A3
-    with pytest.raises(ValidationError, match="reserved for CodeX / Ghostwriter's workspace brand"):
+    # Reject CodeX brand purple #5A32A3
+    with pytest.raises(ValidationError, match="reserved for Codex"):
         _sample_direction(primary="#5A32A3")
 
     # Reject unbundled font

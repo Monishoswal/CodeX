@@ -1,12 +1,12 @@
 import pytest
 
 from engine.compiler.pipeline import draft_workflow
-from engine.tests.mock_provider import MockProvider
 from engine.compiler.schemas import ProductUnderstanding
 from engine.testing.generator import TestCaseGenerator
 from engine.testing.oracle import IndependentOracle
 from engine.testing.runner import WorkflowTestRunner
 from engine.testing.schemas import TestCase, TestCaseCategory
+from engine.tests.mock_provider import MockProvider
 
 
 @pytest.fixture

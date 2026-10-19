@@ -1,8 +1,9 @@
 """Integration test suite for Ghostwriter Authentication API."""
 
 import uuid
-import pytest
+
 from fastapi.testclient import TestClient
+
 from apps.api.main import app
 
 client = TestClient(app)
@@ -63,3 +64,43 @@ def test_duplicate_registration_fails():
     res2 = client.post("/api/auth/register", json=payload)
     assert res2.status_code == 400
     assert "already exists" in res2.json()["detail"].lower()
+
+
+def test_password_length_and_common_passwords_rejected():
+    uid = uuid.uuid4().hex[:8]
+
+    # Password too short (< 10 chars)
+    short_pwd_payload = {
+        "email": f"short_{uid}@codex.dev",
+        "name": "Short Pwd",
+        "password": "Short8!",
+    }
+    short_res = client.post("/api/auth/register", json=short_pwd_payload)
+    assert short_res.status_code == 422
+
+    # Common password rejected
+    common_pwd_payload = {
+        "email": f"common_{uid}@codex.dev",
+        "name": "Common Pwd",
+        "password": "password123",
+    }
+    common_res = client.post("/api/auth/register", json=common_pwd_payload)
+    assert common_res.status_code == 400
+    assert "too common" in common_res.json()["detail"].lower()
+
+
+def test_argon2id_hashing_and_verification():
+    from apps.api.auth import hash_password, verify_password
+
+    raw_pwd = "CorrectHorseBatteryStaple10#"
+    hashed, salt = hash_password(raw_pwd)
+
+    # Must be argon2id hash
+    assert hashed.startswith("$argon2id$")
+
+    # Correct password verifies
+    assert verify_password(raw_pwd, hashed, salt) is True
+
+    # Wrong password fails
+    assert verify_password("WrongPassword123#", hashed, salt) is False
+

@@ -1,4 +1,3 @@
-import json
 import logging
 from typing import List, Optional
 
@@ -47,15 +46,11 @@ def run_repair_loop(
         if current_verification.feature_contract_violations:
             failures.append("Feature Violations:\n" + "\n".join(f"- {v}" for v in current_verification.feature_contract_violations))
 
-        prompt = (
-            f"Project: {plan.app_name}\n"
-            f"Verification Failures Encountered:\n" + "\n\n".join(failures) + "\n\n"
-            "Please fix the failing file(s). Return the corrected code for the affected file."
-        )
-
-        system_prompt = (
-            "You are Codex's Automated Code Repair Specialist. "
-            "Examine the failure messages and provide the exact corrected code to resolve the errors."
+        logger.warning(
+            "Repair round %d for '%s' addressing failures:\n%s",
+            round_num,
+            plan.app_name,
+            "\n".join(failures),
         )
 
         # If missing files, generate them

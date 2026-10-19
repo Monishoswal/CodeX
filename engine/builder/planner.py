@@ -3,6 +3,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from engine.builder.schemas import ProductUnderstanding, ProjectPlan
+from engine.builder.subagents import SubagentRole, get_subagent_system_prompt
 from engine.providers.base import ModelProvider
 
 logger = logging.getLogger("codex.builder.planner")
@@ -61,7 +62,7 @@ def generate_plan(
 ) -> ProjectPlan:
     """
     Stage 2: Translates ProductUnderstanding into a complete, executable ProjectPlan
-    (data model, API endpoints, pages, navigation, domain workflows, design brief, feature map).
+    (data model, API endpoints, pages, navigation, domain workflows as typed execution graphs, design brief, feature map).
     """
     if provider is None:
         from engine.providers.registry import get_provider_for_stage
@@ -76,22 +77,16 @@ def generate_plan(
             + "\n".join(f"- {f}" for f in features_list)
         )
 
-    system_prompt = (
-        "You are Codex's Principal Software Architect & Lead System Designer. "
-        "Design a complete, production-grade ProjectPlan for this application.\n"
-        "RULES:\n"
-        "1. NO TEMPLATES. Design a bespoke schema, API, UI screens, and workflows purely tailored to this product.\n"
-        "2. For workflows, create real business logic processes for this application (e.g. check-ins, reminders, "
-        "progress calculation for a habit tracker; court availability, booking conflicts, confirmation for a booking app).\n"
-        "3. Design a cohesive visual design brief: pick exact palette hex colors with high contrast, clean typography, "
-        "and appropriate layout density.\n"
-        "4. Feature Contract: Ensure every requested feature is explicitly mapped in feature_map with testable acceptance criteria."
-    )
+    system_prompt = get_subagent_system_prompt(SubagentRole.ARCHITECT, understanding.goal)
 
     plan_prompt = (
         f"Product Understanding:\n{json.dumps(understanding.model_dump(), indent=2)}\n\n"
         f"Original User Prompt: {prompt}\n\n"
-        f"{features_prompt}"
+        f"{features_prompt}\n\n"
+        "WORKFLOW EXECUTION GRAPH INSTRUCTIONS:\n"
+        "- For each workflow in `workflows`, define `nodes` (node_id, label, node_type in ['trigger', 'action', 'decision', 'transformation', 'integration', 'output'], inputs, outputs, implemented_by e.g. 'POST /api/...')\n"
+        "- Define directed `edges` (from_node, to_node, optional condition)\n"
+        "- Populate `steps` with human-readable workflow steps for UI stepper."
     )
 
     logger.info("Executing Stage 2: Project Plan with provider %s", provider.model_name)

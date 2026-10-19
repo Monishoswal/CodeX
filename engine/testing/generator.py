@@ -3,6 +3,7 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
+from engine.compiler.domain_profiles import resolve_domain_profile
 from engine.compiler.providers import ModelProvider
 from engine.compiler.schemas import ProductUnderstanding
 from engine.spec import WorkflowSpec
@@ -527,7 +528,6 @@ class TestCaseGenerator:
 
         # 1. Habit Tracker & Streak Analytics
         if any(k in text for k in ["habit", "streak", "routine"]):
-            c1, c2, c3 = ("Morning Meditation", "Daily Run", "Reading")
             csv_happy = (
                 "checkin_date,streak_count,habit_name\n"
                 "2026-01-01,1,Morning Meditation\n"
@@ -954,8 +954,9 @@ class TestCaseGenerator:
                 pass
 
         # 2. Check if a live GeminiProvider can be instantiated via settings
-        from apps.api.config import settings
         import os
+
+        from apps.api.config import settings
 
         api_key = settings.GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY", "")
         if api_key and (prompt or understanding):

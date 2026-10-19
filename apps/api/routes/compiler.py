@@ -25,6 +25,11 @@ def _get_provider(provider_name: str = "gemini", req_api_key: Optional[str] = No
             detail="Mock provider is disabled. Please configure a live AI provider (Gemini or Groq).",
         )
 
+    if name in ("fixture", "mock_fixture"):
+        from engine.tests.fixtures.fixture_provider import FixtureProvider
+
+        return FixtureProvider()
+
     if name in ("openai", "ollama"):
         from engine.compiler.providers import OpenAICompatibleProvider
 

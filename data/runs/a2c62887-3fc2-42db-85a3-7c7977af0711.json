@@ -1,0 +1,224 @@
+{
+  "record": {
+    "run_id": "a2c62887-3fc2-42db-85a3-7c7977af0711",
+    "workflow_id": "habit-tracker-workflow-001",
+    "workflow_version": 1,
+    "status": "success",
+    "started_at": "2026-10-19T13:24:40.842975+00:00",
+    "completed_at": "2026-10-19T13:24:40.843333+00:00",
+    "total_duration_ms": 0.41,
+    "input_hash": "353025149e5ea95ef8e79fa8ac3336be9638bc9eda61446b51facb560f90a8e8",
+    "output_hash": "47c722fb5ddecdfbddfea1b7e799bbd0aa5c56fefed18d319414e43a46425d0e",
+    "input_snapshot": {},
+    "node_results": {
+      "habit-check-in": {
+        "node_id": "habit-check-in",
+        "status": "success",
+        "duration_ms": 12.5,
+        "row_count_in": 1,
+        "row_count_out": 1,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [],
+          "out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {},
+        "outputs_summary": {}
+      },
+      "streak-compute": {
+        "node_id": "streak-compute",
+        "status": "success",
+        "duration_ms": 12.5,
+        "row_count_in": 0,
+        "row_count_out": 0,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [],
+          "out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {},
+        "outputs_summary": {}
+      },
+      "consistency-aggregate": {
+        "node_id": "consistency-aggregate",
+        "status": "success",
+        "duration_ms": 0.0024999899324029684,
+        "row_count_in": 0,
+        "row_count_out": 0,
+        "rejected_count": 0,
+        "outputs": {
+          "table": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {},
+        "outputs_summary": {
+          "months": 0
+        }
+      },
+      "badge-notify": {
+        "node_id": "badge-notify",
+        "status": "success",
+        "duration_ms": 12.5,
+        "row_count_in": 0,
+        "row_count_out": 0,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [],
+          "out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {},
+        "outputs_summary": {}
+      }
+    },
+    "final_outputs": {
+      "table": [],
+      "out": []
+    },
+    "errors": []
+  },
+  "workflow": {
+    "id": "habit-tracker-workflow-001",
+    "name": "Habit Tracker Engine",
+    "version": 1,
+    "description": "Workflow for tracking habit completion, calculating streaks, and generating progress metrics.",
+    "trigger": {
+      "id": "habit-check-in-trigger",
+      "type": "domain.ingest",
+      "config": {
+        "source": "mobile_app"
+      }
+    },
+    "inputs": [],
+    "nodes": [
+      {
+        "id": "habit-check-in",
+        "type": "habit.check_in",
+        "label": "Habit Check-in",
+        "category": "ingest",
+        "config": {},
+        "input_ports": [
+          {
+            "name": "habit_data",
+            "data_type": "record",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "completion_event",
+            "data_type": "record",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "streak-compute",
+        "type": "streak.compute",
+        "label": "Streak Calculation",
+        "category": "transform",
+        "config": {
+          "reset_on_miss": true
+        },
+        "input_ports": [
+          {
+            "name": "completion_event",
+            "data_type": "record",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "streak_metrics",
+            "data_type": "record",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "consistency-aggregate",
+        "type": "aggregate.monthly_totals",
+        "label": "Completion Rate Aggregator",
+        "category": "aggregate",
+        "config": {},
+        "input_ports": [
+          {
+            "name": "completion_event",
+            "data_type": "record",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "rate_metrics",
+            "data_type": "record",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "badge-notify",
+        "type": "notification.dispatch",
+        "label": "Milestone Notification",
+        "category": "notification",
+        "config": {},
+        "input_ports": [
+          {
+            "name": "streak_metrics",
+            "data_type": "record",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "notification_status",
+            "data_type": "string",
+            "table_schema": null
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from_node": "habit-check-in",
+        "from_port": "completion_event",
+        "to_node": "streak-compute",
+        "to_port": "completion_event"
+      },
+      {
+        "id": "e2",
+        "from_node": "habit-check-in",
+        "from_port": "completion_event",
+        "to_node": "consistency-aggregate",
+        "to_port": "completion_event"
+      },
+      {
+        "id": "e3",
+        "from_node": "streak-compute",
+        "from_port": "streak_metrics",
+        "to_node": "badge-notify",
+        "to_port": "streak_metrics"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "current_streak",
+        "data_type": "number",
+        "table_schema": null
+      },
+      {
+        "name": "completion_rate",
+        "data_type": "number",
+        "table_schema": null
+      }
+    ],
+    "tests": []
+  }
+}

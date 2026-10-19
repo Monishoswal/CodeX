@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuditFlow Sales Engine</title>
+    <style>
+        :root {
+            --primary: #0F172A;
+            --secondary: #334155;
+            --accent: #2563EB;
+            --danger: #DC2626;
+            --success: #16A34A;
+            --background: #F8FAFC;
+            --white: #FFFFFF;
+        }
+        * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+        body { background: var(--background); color: var(--primary); margin: 0; display: flex; height: 100vh; }
+        
+        /* Sidebar */
+        nav { width: 260px; background: var(--primary); color: white; padding: 20px; display: flex; flex-direction: column; }
+        nav h1 { font-size: 1.2rem; margin-bottom: 2rem; color: var(--accent); }
+        nav button { background: transparent; border: 1px solid #334155; color: white; padding: 10px; margin-bottom: 10px; cursor: pointer; text-align: left; border-radius: 4px; }
+        nav button:hover { background: var(--secondary); }
+
+        /* Main Content */
+        main { flex: 1; padding: 40px; overflow-y: auto; }
+        .card { background: var(--white); padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        
+        .btn { padding: 8px 16px; border-radius: 4px; border: none; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h1>AuditFlow Engine</h1>
+    <button onclick="showPage('pipeline')">Pipeline Overview</button>
+    <button onclick="showPage('fixtures')">Validation Fixture Manager</button>
+    <div style="margin-top: auto;">
+        <button onclick="runWorkflow()" style="width: 100%; background: var(--success);">Run Monthly Closing</button>
+    </div>
+</nav>
+
+<main id="app">
+    <!-- Pipeline Page -->
+    <section id="pipeline-page">
+        <h2>Pipeline Overview</h2>
+        <div class="card">
+            <button class="btn btn-primary" onclick="addRecord()">+ New Sales Record</button>
+            <table id="sales-table">
+                <thead><tr><th>ID</th><th>Client</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody id="sales-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Fixture Page -->
+    <section id="fixtures-page" class="hidden">
+        <h2>Validation Fixture Manager</h2>
+        <div class="card">
+            <input type="text" id="fixture-input" placeholder="New Validation Rule...">
+            <button class="btn btn-primary" onclick="addFixture()">Add Rule</button>
+            <ul id="fixture-list"></ul>
+        </div>
+    </section>
+</main>
+
+<script>
+    // Mock State
+    let state = {
+        sales: [{id: 1, client: 'Acme Corp', amount: 50000, status: 'Pending'}],
+        fixtures: ['Revenue Recognition Check', 'Tax Compliance Audit'],
+        logs: []
+    };
+
+    function showPage(page) {
+        document.getElementById('pipeline-page').classList.toggle('hidden', page !== 'pipeline');
+        document.getElementById('fixtures-page').classList.toggle('hidden', page !== 'fixtures');
+    }
+
+    function render() {
+        const tbody = document.getElementById('sales-body');
+        tbody.innerHTML = state.sales.map(s => `<tr><td>${s.id}</td><td>${s.client}</td><td>$${s.amount}</td><td>${s.status}</td></tr>`).join('');
+        
+        const list = document.getElementById('fixture-list');
+        list.innerHTML = state.fixtures.map(f => `<li>${f}</li>`).join('');
+    }
+
+    function addRecord() {
+        const client = prompt("Client Name:");
+        if(client) {
+            state.sales.push({id: Date.now(), client, amount: Math.floor(Math.random()*10000), status: 'Validated'});
+            render();
+        }
+    }
+
+    function addFixture() {
+        const input = document.getElementById('fixture-input');
+        if(input.value) {
+            state.fixtures.push(input.value);
+            input.value = '';
+            render();
+        }
+    }
+
+    function runWorkflow() {
+        alert("Running Monthly Closing Pipeline...\nApplying " + state.fixtures.length + " validation rules.");
+        state.sales.forEach(s => s.status = 'Audited');
+        render();
+    }
+
+    // Init
+    render();
+</script>
+</body>
+</html>

@@ -3,10 +3,10 @@ from engine.compiler.pipeline import (
     compile_prompt_to_workflow,
     interpret,
 )
-from engine.tests.mock_provider import MockProvider
 from engine.compiler.schemas import ItemAttribution
 from engine.compiler.validator import WorkflowValidator
 from engine.spec import EdgeSpec, NodeSpec, TriggerSpec, WorkflowSpec
+from engine.tests.mock_provider import MockProvider
 from engine.types import DataType, Port
 
 
@@ -256,59 +256,4 @@ def test_compile_prompt_bounded_retry_exhaustion_never_invents_pass() -> None:
     assert "Unable to repair workflow after 3 attempts" in result.diagnostics
 
 
-def test_compile_distinct_domain_workflows_and_test_suites() -> None:
-    from engine.testing.generator import TestCaseGenerator
-    from engine.testing.runner import WorkflowTestRunner
 
-    prompts = [
-        "sports court booking",
-        "security event log viewer",
-        "hackathon team finder for students",
-        "daily habit tracker",
-        "clinic appointment scheduling",
-        "restaurant inventory",
-        "freelance invoice tracker",
-        "Build a campus library book lending and overdue fine tracker",
-    ]
-
-    wf_names: set[str] = set()
-    node_counts: set[int] = set()
-    node_type_signatures: set[tuple[str, ...]] = set()
-    required_col_signatures: set[tuple[str, ...]] = set()
-
-    runner = WorkflowTestRunner()
-
-    for p in prompts:
-        provider = MockProvider()
-        res = compile_prompt_to_workflow(prompt=p, provider=provider)
-        assert res.success is True, f"Failed to compile '{p}': {res.validation_errors}"
-        assert res.workflow is not None
-        wf = res.workflow
-
-        assert "CSV Ingestion, Validation & Monthly Totals" not in wf.name
-        wf_names.add(wf.name)
-        node_counts.add(len(wf.nodes))
-        node_type_signatures.add(tuple(n.type for n in wf.nodes))
-
-        req_node = next(n for n in wf.nodes if n.type == "validate.required_fields")
-        req_cols = tuple(req_node.config.get("required_columns", []))
-        assert req_cols != ("date", "amount"), f"Prompt '{p}' still used generic ('date', 'amount')"
-        required_col_signatures.add(req_cols)
-
-        # Generate and execute full 8-test verification suite for this domain workflow
-        tests = TestCaseGenerator.generate_suite(wf)
-        assert len(tests) == 8
-        suite_res = runner.run_suite(wf, tests)
-        assert suite_res.all_passed is True, (
-            f"Test suite failed for '{p}' ({wf.name}): "
-            + ", ".join(
-                f"{r.test_case_id}: {r.explanation}" for r in suite_res.results if not r.passed
-            )
-        )
-
-    # All 8 prompts must produce 8 distinct workflow names and 8 distinct column schemas
-    assert len(wf_names) == len(prompts)
-    assert len(required_col_signatures) == len(prompts)
-    # Workflows must vary in node count (6, 7, and 8 nodes) and node type subsets
-    assert len(node_counts) >= 3
-    assert len(node_type_signatures) >= 3

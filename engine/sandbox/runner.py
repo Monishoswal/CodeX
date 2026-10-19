@@ -2,12 +2,11 @@ import os
 import subprocess
 import time
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from engine.sandbox.workspace import ProjectSandbox
 
-ALLOWLISTED_COMMANDS: Dict[str, Dict[str, str]] = {
+ALLOWLISTED_COMMANDS: Dict[str, Dict[str, Any]] = {
     "npm_install": {
         "cwd_rel": "frontend",
         "cmd_windows": "cmd /c npm install",
@@ -57,6 +56,48 @@ class CommandResult:
     success: bool
 
 
+SAFE_ENV_KEYS = {
+    "PATH",
+    "SYSTEMROOT",
+    "TEMP",
+    "TMP",
+    "PATHEXT",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "HOME",
+    "USERPROFILE",
+    "COMSPEC",
+    "WINDIR",
+}
+
+BLOCKED_SECRET_SUBSTRINGS = (
+    "KEY",
+    "SECRET",
+    "TOKEN",
+    "PASSWORD",
+    "CREDENTIAL",
+    "AUTH",
+    "GROQ",
+    "GEMINI",
+    "OPENAI",
+    "JWT",
+)
+
+
+def get_sanitized_environment() -> Dict[str, str]:
+    """Builds a minimal clean environment stripping all API keys and secrets."""
+    clean_env: Dict[str, str] = {}
+    for k, v in os.environ.items():
+        k_upper = k.upper()
+        if k_upper in SAFE_ENV_KEYS:
+            if not any(b in k_upper for b in ("KEY", "SECRET", "TOKEN", "AUTH")):
+                clean_env[k] = v
+    for k in list(clean_env.keys()):
+        if any(b in k.upper() for b in BLOCKED_SECRET_SUBSTRINGS):
+            clean_env.pop(k, None)
+    return clean_env
+
+
 class AllowlistedRunner:
     """Executes only allowlisted build, test, and verification commands in the sandbox."""
 
@@ -79,15 +120,18 @@ class AllowlistedRunner:
         if not cwd_path.exists():
             cwd_path = self.sandbox.root_path
 
+        sanitized_env = get_sanitized_environment()
+
         t0 = time.perf_counter()
         try:
             proc = subprocess.run(
                 cmd_str,
                 shell=True,
                 cwd=str(cwd_path),
+                env=sanitized_env,
                 capture_output=True,
                 text=True,
-                timeout=spec["timeout"],
+                timeout=float(spec["timeout"]),
             )
             duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             return CommandResult(
@@ -103,7 +147,7 @@ class AllowlistedRunner:
             return CommandResult(
                 command_name=name,
                 exit_code=-1,
-                stdout=e.stdout or "",
+                stdout=(e.stdout.decode("utf-8", errors="ignore") if isinstance(e.stdout, bytes) else (e.stdout or "")),
                 stderr=f"Command timed out after {spec['timeout']}s",
                 duration_ms=duration_ms,
                 success=False,

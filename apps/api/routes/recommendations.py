@@ -15,7 +15,7 @@ router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 class GenerateRecommendationsRequest(BaseModel):
     understanding: ProductUnderstanding
     workflow: Optional[WorkflowSpec] = None
-    provider: str = "mock"
+    provider: str = "gemini"
 
 
 class ApplyRecommendationsRequest(BaseModel):

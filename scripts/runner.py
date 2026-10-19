@@ -3,6 +3,7 @@ Cross-platform command runner for CodeX.
 Operates identically across Windows (PowerShell/CMD), macOS, and Linux.
 """
 
+import importlib.util
 import re
 import subprocess
 import sys
@@ -11,8 +12,12 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 # Detect venv python
-if (ROOT_DIR / ".venv" / "Scripts" / "python.exe").exists():
+if (ROOT_DIR / ".clean_venv" / "Scripts" / "python.exe").exists():
+    PY_BIN = str(ROOT_DIR / ".clean_venv" / "Scripts" / "python.exe")
+elif (ROOT_DIR / ".venv" / "Scripts" / "python.exe").exists():
     PY_BIN = str(ROOT_DIR / ".venv" / "Scripts" / "python.exe")
+elif (ROOT_DIR / ".clean_venv" / "bin" / "python").exists():
+    PY_BIN = str(ROOT_DIR / ".clean_venv" / "bin" / "python")
 elif (ROOT_DIR / ".venv" / "bin" / "python").exists():
     PY_BIN = str(ROOT_DIR / ".venv" / "bin" / "python")
 else:
@@ -72,8 +77,6 @@ def cmd_secret_scan() -> int:
     print("[OK] Zero secret patterns detected in source or generated apps.")
     return 0
 
-
-import importlib.util
 
 def cmd_lint() -> int:
     print("=== Running Linters ===")

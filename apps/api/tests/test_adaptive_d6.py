@@ -19,7 +19,7 @@ def _compile_habit_workflow() -> dict[str, Any]:
         "/api/compiler/compile",
         json={
             "prompt": "Build a daily habit tracker for morning rituals and streak consistency",
-            "provider": "mock",
+            "provider": "fixture",
         },
     )
     assert resp.status_code == 200

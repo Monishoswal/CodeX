@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitFlow | Master your routines</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        nav { padding: 1rem 2rem; display: flex; gap: 2rem; background: #020617; border-bottom: 1px solid #334155; }
+        .nav-link { cursor: pointer; color: var(--text-muted); font-weight: 600; }
+        .nav-link.active { color: var(--primary); }
+        main { padding: 2rem; max-width: 900px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+        .card { background: var(--card); padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; }
+        button { background: var(--primary); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; cursor: pointer; }
+        input { background: #334155; border: 1px solid #475569; color: white; padding: 0.5rem; border-radius: 4px; }
+        .habit-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #334155; }
+        .streak-badge { background: #4338ca; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.8rem; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-link active" onclick="showPage('dashboard')">Dashboard</div>
+    <div class="nav-link" onclick="showPage('admin')">Admin Panel</div>
+</nav>
+
+<main id="dashboard">
+    <h1>My Habits</h1>
+    <div id="habit-list"></div>
+</main>
+
+<main id="admin" class="hidden">
+    <h1>Admin Panel</h1>
+    <div class="card">
+        <h3>Create New Habit</h3>
+        <input type="text" id="habit-name" placeholder="Habit name (e.g. Meditation)">
+        <button onclick="addHabit()">Add Habit</button>
+    </div>
+    <div class="card">
+        <h3>System Data</h3>
+        <pre id="debug-data" style="font-size: 0.7rem; color: var(--text-muted);"></pre>
+    </div>
+</main>
+
+<script>
+    // State Management
+    let state = JSON.parse(localStorage.getItem('habitFlowData')) || {
+        habits: [{ id: 1, name: 'Morning Run', logs: ['2023-10-25', '2023-10-26'] }],
+        logs: []
+    };
+
+    function save() {
+        localStorage.setItem('habitFlowData', JSON.stringify(state));
+        render();
+    }
+
+    // Workflow: Streak Calculation
+    function calculateStreak(habit) {
+        const sortedLogs = [...habit.logs].sort((a, b) => new Date(b) - new Date(a));
+        let streak = 0;
+        let today = new Date().toISOString().split('T')[0];
+        let checkDate = new Date();
+
+        for (let i = 0; i < 30; i++) {
+            let dateStr = checkDate.toISOString().split('T')[0];
+            if (sortedLogs.includes(dateStr)) {
+                streak++;
+                checkDate.setDate(checkDate.getDate() - 1);
+            } else if (i === 0 && dateStr === today) {
+                continue;
+            } else {
+                break;
+            }
+        }
+        return streak;
+    }
+
+    // UI Logic
+    function showPage(page) {
+        document.querySelectorAll('main').forEach(m => m.classList.add('hidden'));
+        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+        document.getElementById(page).classList.remove('hidden');
+        event.target.classList.add('active');
+    }
+
+    function addHabit() {
+        const name = document.getElementById('habit-name').value;
+        if (!name) return;
+        state.habits.push({ id: Date.now(), name, logs: [] });
+        document.getElementById('habit-name').value = '';
+        save();
+    }
+
+    function toggleLog(habitId) {
+        const habit = state.habits.find(h => h.id === habitId);
+        const today = new Date().toISOString().split('T')[0];
+        const idx = habit.logs.indexOf(today);
+        if (idx > -1) habit.logs.splice(idx, 1);
+        else habit.logs.push(today);
+        save();
+    }
+
+    function render() {
+        const list = document.getElementById('habit-list');
+        list.innerHTML = state.habits.map(h => `
+            <div class="card habit-item">
+                <div>
+                    <strong>${h.name}</strong><br>
+                    <span class="streak-badge">Streak: ${calculateStreak(h)} days</span>
+                </div>
+                <button onclick="toggleLog(${h.id})">
+                    ${h.logs.includes(new Date().toISOString().split('T')[0]) ? 'Completed' : 'Mark Done'}
+                </button>
+            </div>
+        `).join('');
+        document.getElementById('debug-data').innerText = JSON.stringify(state, null, 2);
+    }
+
+    render();
+</script>
+</body>
+</html>

@@ -3,15 +3,19 @@ import json
 import logging
 import os
 import time
-from typing import Any, Dict, List, Optional, Type, TypeVar
+from typing import Any, Dict, List, Type, TypeVar
 
 import httpx
 from pydantic import BaseModel
 
+from engine.errors import (
+    EmptyResponseError,
+    FilteredResponseError,
+    TruncatedResponseError,
+)
 from engine.providers.base import (
     ModelProvider,
     ProviderCapability,
-    RateLimitTracker,
     TokenUsage,
     with_retry,
 )
@@ -55,7 +59,6 @@ class GeminiProvider(ModelProvider):
         }
 
         def _call() -> T:
-            t0 = time.perf_counter()
             with httpx.Client(timeout=45.0) as client:
                 resp = client.post(self._get_url(), json=payload)
                 self.rate_limiter.update_from_headers(resp.headers)
@@ -72,9 +75,23 @@ class GeminiProvider(ModelProvider):
 
                 candidates = data.get("candidates", [])
                 if not candidates:
-                    raise ValueError("No candidates returned from Gemini API.")
+                    raise EmptyResponseError("No candidates returned from Gemini API.")
 
-                raw_text = candidates[0]["content"]["parts"][0]["text"].strip()
+                candidate = candidates[0]
+                finish_reason = candidate.get("finishReason")
+                if finish_reason == "MAX_TOKENS":
+                    raise TruncatedResponseError("Gemini structured output was truncated due to token limit.")
+                if finish_reason in ("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII"):
+                    raise FilteredResponseError(f"Gemini structured output was blocked: {finish_reason}")
+
+                parts = candidate.get("content", {}).get("parts", [])
+                if not parts:
+                    raise EmptyResponseError("No content parts in Gemini response candidate.")
+
+                raw_text = parts[0].get("text", "").strip()
+                if not raw_text:
+                    raise EmptyResponseError("Empty raw text from Gemini candidate.")
+
                 if raw_text.startswith("```json"):
                     raw_text = raw_text[7:]
                 if raw_text.startswith("```"):
@@ -110,10 +127,21 @@ class GeminiProvider(ModelProvider):
 
                 candidates = data.get("candidates", [])
                 if not candidates:
-                    raise ValueError("No candidates returned from Gemini.")
-                parts = candidates[0]["content"].get("parts", [])
+                    raise EmptyResponseError("No candidates returned from Gemini.")
+
+                candidate = candidates[0]
+                finish_reason = candidate.get("finishReason")
+                if finish_reason == "MAX_TOKENS":
+                    raise TruncatedResponseError("Gemini output was truncated due to token limit.")
+                if finish_reason in ("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII"):
+                    raise FilteredResponseError(f"Gemini output was blocked: {finish_reason}")
+
+                parts = candidate.get("content", {}).get("parts", [])
                 texts = [p.get("text", "") for p in parts if "text" in p]
                 text = "".join(texts).strip()
+                if not text:
+                    raise EmptyResponseError("Empty text returned from Gemini.")
+
                 if text.startswith("```") and text.endswith("```"):
                     lines = text.splitlines()
                     if len(lines) >= 2:

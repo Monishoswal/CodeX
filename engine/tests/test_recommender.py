@@ -1,8 +1,8 @@
 from engine.compiler.pipeline import draft_workflow
-from engine.tests.mock_provider import MockProvider
 from engine.compiler.schemas import ProductUnderstanding
 from engine.recommender.engine import FeatureRecommender
 from engine.recommender.schemas import FeatureDecision, RecommendationTier
+from engine.tests.mock_provider import MockProvider
 
 
 def test_recommender_produces_four_tiered_features() -> None:

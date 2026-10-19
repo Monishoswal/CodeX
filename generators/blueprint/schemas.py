@@ -272,7 +272,6 @@ class RoleSpec(BaseModel):
 
 class AuthStrategy(str, Enum):
     TOKEN_SESSION = "token_session"
-    LOCAL_OFFLINE = "local_offline"
     NONE = "none"
 
 
@@ -281,7 +280,7 @@ class AuthRequirementsSpec(BaseModel):
     strategy: AuthStrategy = AuthStrategy.TOKEN_SESSION
     roles: list[RoleSpec] = Field(default_factory=list)
     protected_entities: list[str] = Field(default_factory=list)
-    password_min_length: int = 8
+    password_min_length: int = 10
     session_timeout_minutes: int = 1440
     rationale: str = Field(default="Standard session authentication for user workspaces.")
 
@@ -420,37 +419,29 @@ class AppBlueprint(BaseModel):
 
         # 1. Auth Requirements Spec
         if not self.auth.roles:
-            is_csv = self.has_file_ingest_entity()
-            if is_csv:
-                self.auth.required = False
-                self.auth.strategy = AuthStrategy.LOCAL_OFFLINE
-                self.auth.rationale = (
-                    "Local tabular processing utility with client-side data custody."
-                )
-            else:
-                self.auth.required = True
-                self.auth.strategy = AuthStrategy.TOKEN_SESSION
-                self.auth.protected_entities = [p_ent]
-                self.auth.roles = [
-                    RoleSpec(
-                        name="admin",
-                        label="System Administrator",
-                        permissions=["read", "write", "delete", "export", "manage_users"],
-                        description=f"Full administrative control over all {self.app_name} data.",
-                    ),
-                    RoleSpec(
-                        name="member",
-                        label="Active Member",
-                        permissions=["read", "write", "export"],
-                        description=f"Can create and manage personal {p_name} entries.",
-                    ),
-                    RoleSpec(
-                        name="viewer",
-                        label="Auditor / Read-Only",
-                        permissions=["read"],
-                        description="Can view dashboards and reports without modifying data.",
-                    ),
-                ]
+            self.auth.required = True
+            self.auth.strategy = AuthStrategy.TOKEN_SESSION
+            self.auth.protected_entities = [p_ent]
+            self.auth.roles = [
+                RoleSpec(
+                    name="admin",
+                    label="System Administrator",
+                    permissions=["read", "write", "delete", "export", "manage_users"],
+                    description=f"Full administrative control over all {self.app_name} data.",
+                ),
+                RoleSpec(
+                    name="member",
+                    label="Active Member",
+                    permissions=["read", "write", "export"],
+                    description=f"Can create and manage personal {p_name} entries.",
+                ),
+                RoleSpec(
+                    name="viewer",
+                    label="Auditor / Read-Only",
+                    permissions=["read"],
+                    description="Can view dashboards and reports without modifying data.",
+                ),
+            ]
 
         # 2. Security and Privacy Spec
         if not self.security.pii_fields:

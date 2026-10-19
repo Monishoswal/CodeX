@@ -5,17 +5,15 @@ PATCH /api/projects/{id}/features
 """
 
 from typing import Any, List
-from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel
 
-from engine.compiler.schemas import ProductUnderstanding
+from fastapi import APIRouter, HTTPException, status
+
 from engine.features.catalog import (
     FEATURE_CATALOG,
     get_catalog_map,
     resolve_dependencies,
 )
 from engine.features.schemas import (
-    FeatureItem,
     FeaturePatchRequest,
     FeaturePatchResponse,
 )

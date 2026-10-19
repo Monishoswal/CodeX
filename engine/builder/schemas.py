@@ -1,6 +1,7 @@
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from enum import Enum
+from typing import Any, Dict, List, Optional, Union
 
+from pydantic import BaseModel, Field
 
 # ==========================================
 # Stage 1: Product Understanding
@@ -30,7 +31,7 @@ class ProductUnderstanding(BaseModel):
     business_rules: List[UnderstandingItem] = Field(default_factory=list)
     inputs: List[UnderstandingItem] = Field(default_factory=list)
     outputs: List[UnderstandingItem] = Field(default_factory=list)
-    assumptions: List[str] = Field(default_factory=list)
+    assumptions: List[Union[str, UnderstandingItem, Dict[str, Any]]] = Field(default_factory=list)
     clarification_questions: List[ClarificationQuestion] = Field(default_factory=list)
 
 
@@ -78,12 +79,39 @@ class WorkflowStep(BaseModel):
     actor: str = "user"
 
 
+class WorkflowNodeType(str, Enum):
+    TRIGGER = "trigger"
+    ACTION = "action"
+    DECISION = "decision"
+    TRANSFORMATION = "transformation"
+    INTEGRATION = "integration"
+    OUTPUT = "output"
+
+
+class WorkflowNode(BaseModel):
+    node_id: str
+    label: str
+    node_type: WorkflowNodeType = WorkflowNodeType.ACTION
+    description: str = ""
+    inputs: Dict[str, str] = Field(default_factory=dict)
+    outputs: Dict[str, str] = Field(default_factory=dict)
+    implemented_by: Optional[str] = None
+
+
+class WorkflowEdge(BaseModel):
+    from_node: str
+    to_node: str
+    condition: Optional[str] = None
+
+
 class WorkflowDefinition(BaseModel):
     id: str
     name: str
     description: str
     trigger: str
     steps: List[WorkflowStep] = Field(default_factory=list)
+    nodes: List[WorkflowNode] = Field(default_factory=list)
+    edges: List[WorkflowEdge] = Field(default_factory=list)
 
 
 class DesignBrief(BaseModel):
@@ -158,12 +186,30 @@ class VerificationResult(BaseModel):
     test_failures: List[str] = Field(default_factory=list)
 
 
+class FeatureStatus(str, Enum):
+    WORKING = "Working"
+    BUILT_UNTESTED = "Built but untested"
+    NOT_BUILT = "Not built"
+
+
+class FeatureReportItem(BaseModel):
+    feature_id: str
+    feature_name: str
+    status: FeatureStatus
+    details: str = ""
+
+
 class LookReviewResult(BaseModel):
     score_out_of_10: int = 9
     critique: str = ""
     wcag_aa_compliant: bool = True
     needs_repair: bool = False
     repair_suggestions: List[str] = Field(default_factory=list)
+    screenshot_desktop_path: Optional[str] = None
+    screenshot_mobile_path: Optional[str] = None
+    visual_checks: List[VerificationCheck] = Field(default_factory=list)
+    contrast_ratio: float = 4.5
+    has_placeholders: bool = False
 
 
 class BuildReport(BaseModel):
@@ -172,6 +218,9 @@ class BuildReport(BaseModel):
     plan_summary: str
     files_created: List[str] = Field(default_factory=list)
     features_verified: List[str] = Field(default_factory=list)
+    feature_statuses: List[FeatureReportItem] = Field(default_factory=list)
     verification_summary: str
     build_passed: bool
     created_at: str
+    look_review: Optional[LookReviewResult] = None
+

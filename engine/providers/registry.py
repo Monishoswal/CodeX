@@ -1,7 +1,7 @@
 import os
 from typing import Any, Dict, List, Optional
 
-from engine.providers.base import ModelProvider, ProviderCapability
+from engine.providers.base import ModelProvider
 from engine.providers.gemini_provider import GeminiProvider
 from engine.providers.groq_provider import GroqProvider
 
@@ -31,7 +31,11 @@ def create_provider(
 ) -> ModelProvider:
     """Factory creating a configured ModelProvider instance."""
     name = (provider_name or "").lower().strip()
-    if name == "groq":
+    if name in ("fixture", "mock_fixture"):
+        from engine.tests.fixtures.fixture_provider import FixtureProvider
+
+        return FixtureProvider()
+    elif name == "groq":
         return GroqProvider(model_name=model_name or "", api_key=api_key or "")
     elif name == "gemini":
         return GeminiProvider(model_name=model_name or "", api_key=api_key or "")
@@ -54,21 +58,25 @@ def get_provider_for_stage(
     routing variables and provider capability requirements.
     """
     clean_stage = stage.lower().strip()
+    selected = (preferred_provider or os.environ.get("CODEX_LLM_PROVIDER") or "").lower().strip()
+
+    if selected in ("fixture", "mock_fixture"):
+        from engine.tests.fixtures.fixture_provider import FixtureProvider
+
+        return FixtureProvider()
+
     env_var = STAGE_ENV_KEYS.get(clean_stage)
     env_model = os.environ.get(env_var, "").strip() if env_var else ""
-
-    # Check if user explicitly selected a provider (groq vs gemini)
-    selected = (preferred_provider or os.environ.get("CODEX_LLM_PROVIDER") or "").lower().strip()
 
     # Stage 5 (look) requires vision capability
     if clean_stage == "look":
         # Always route to vision capable provider (Gemini)
-        provider = GeminiProvider(
+        return GeminiProvider(
             model_name=env_model or "gemini-2.5-flash",
             api_key=api_key or "",
         )
-        return provider
 
+    provider: ModelProvider
     if selected == "groq":
         provider = GroqProvider(
             model_name=env_model or os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),

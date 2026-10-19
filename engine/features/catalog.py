@@ -3,7 +3,8 @@ Source of truth feature catalog for Codex.
 Contains 65 curated features across 12 product categories.
 """
 
-from typing import List, Optional
+from typing import List
+
 from engine.features.schemas import (
     FeatureDefaultState,
     FeatureItem,
