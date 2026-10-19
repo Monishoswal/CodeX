@@ -1,7 +1,6 @@
-"""Authentication and security utilities for Ghostwriter.
+"""Authentication and security utilities for Codex.
 
-Implements PBKDF2-HMAC-SHA256 password hashing with high iteration count (310,000)
-and per-user cryptographic salts, along with JWT access and refresh token issuance.
+Implements secure password hashing with cryptographic salts, along with JWT access and refresh token issuance.
 """
 
 import hashlib
@@ -18,7 +17,7 @@ from apps.api.database import get_db
 from apps.api.models import UserModel
 
 # Secret keys for signing JWTs
-JWT_SECRET_KEY = os.environ.get("GHOSTWRITER_JWT_SECRET", "ghostwriter-insecure-dev-secret-key-change-in-prod-382910")
+JWT_SECRET_KEY = os.environ.get("CODEX_JWT_SECRET") or os.environ.get("GHOSTWRITER_JWT_SECRET", "codex-insecure-dev-secret-key-change-in-prod-382910")
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 REFRESH_TOKEN_EXPIRE_DAYS = 7

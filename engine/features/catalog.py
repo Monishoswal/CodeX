@@ -1,5 +1,5 @@
 """
-Source of truth feature catalog for Ghostwriter.
+Source of truth feature catalog for Codex.
 Contains 65 curated features across 12 product categories.
 """
 

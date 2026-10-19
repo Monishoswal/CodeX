@@ -5,6 +5,7 @@ from typing import Optional
 from pydantic import BaseModel
 
 from generators.blueprint.schemas import LayoutArchetype, NavPattern, ProductArchetype
+from generators.design.allowlists import FORBIDDEN_PLATFORM_MONOGRAMS
 from generators.design.contrast import (
     hex_to_hsl,
     hsl_to_hex,
@@ -800,7 +801,7 @@ def apply_bounded_adjustments(
             "monogram_letters": (
                 monogram_override.strip().upper()[:3]
                 if monogram_override
-                and monogram_override.strip().upper() not in {"GW", "CX", "CODEX", "GHOSTWRITER"}
+                and monogram_override.strip().upper() not in FORBIDDEN_PLATFORM_MONOGRAMS
                 else direction.brand_mark.monogram_letters
             )
         }

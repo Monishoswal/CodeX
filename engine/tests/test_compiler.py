@@ -3,7 +3,7 @@ from engine.compiler.pipeline import (
     compile_prompt_to_workflow,
     interpret,
 )
-from engine.compiler.providers import MockProvider
+from engine.tests.mock_provider import MockProvider
 from engine.compiler.schemas import ItemAttribution
 from engine.compiler.validator import WorkflowValidator
 from engine.spec import EdgeSpec, NodeSpec, TriggerSpec, WorkflowSpec

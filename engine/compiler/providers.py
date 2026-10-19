@@ -11,183 +11,17 @@ from pydantic import BaseModel
 
 from engine.compiler.schemas import ProductUnderstanding
 from engine.spec import WorkflowSpec
-from generators.blueprint.archetypes import resolve_benchmark_bundle
-from generators.blueprint.schemas import AppBlueprint, DomainAnalysis
-from generators.design.schemas import DesignDirection, DesignProposalSet
 
 load_dotenv()
 
-logger = logging.getLogger("ghostwriter.providers")
+logger = logging.getLogger("codex.providers")
 
 T = TypeVar("T", bound=BaseModel)
 
 
-class ModelProvider(ABC):
-    """
-    Abstract interface for AI model providers proposing structured workflows.
-    All outputs must be strictly validated against Pydantic schemas.
-    """
-
-    @abstractmethod
-    def generate_structured(self, prompt: str, system_prompt: str, schema_class: Type[T]) -> T:
-        pass
-
-    @abstractmethod
-    def repair_structured(
-        self,
-        original_prompt: str,
-        previous_output: dict[str, Any],
-        errors: list[str],
-        schema_class: Type[T],
-    ) -> T:
-        pass
-
-    def generate_text(self, prompt: str, system_prompt: str = "") -> str:
-        return ""
-
-
-class MockProvider(ModelProvider):
-    """
-    Deterministic Mock Provider used for tests, offline mode, and zero-token development.
-    Guarantees reproducible compilation and allows simulated repair sequences.
-    """
-
-    def __init__(
-        self,
-        scripted_workflows: Optional[list[dict[str, Any]]] = None,
-        repair_sequence: Optional[list[dict[str, Any]]] = None,
-    ) -> None:
-        self.scripted_workflows = scripted_workflows or []
-        self.repair_sequence = repair_sequence or []
-        self.workflow_index = 0
-        self.repair_index = 0
-        self.last_prompt = ""
-        self.telemetry_log: list[dict[str, Any]] = []
-
-    def generate_text(self, prompt: str, system_prompt: str = "") -> str:
-        return ""
-
-    def generate_structured(self, prompt: str, system_prompt: str, schema_class: Type[T]) -> T:
-        self.last_prompt = prompt
-        t0 = time.perf_counter()
-
-        if schema_class == ProductUnderstanding:
-            understanding = self._generate_canonical_understanding(prompt)
-            res = schema_class.model_validate(understanding.model_dump())
-            self._log_call("ProductUnderstanding", t0, prompt, "valid")
-            return res
-
-        if schema_class == DomainAnalysis:
-            bundle = resolve_benchmark_bundle(prompt)
-            res = schema_class.model_validate(bundle.domain_analysis.model_dump())
-            self._log_call("StageA_DomainAnalysis", t0, prompt, "valid")
-            return res
-
-        if schema_class == AppBlueprint:
-            bundle = resolve_benchmark_bundle(prompt)
-            res = schema_class.model_validate(bundle.blueprint.model_dump())
-            self._log_call("StageB_AppBlueprint", t0, prompt, "valid")
-            return res
-
-        if schema_class == DesignDirection:
-            bundle = resolve_benchmark_bundle(prompt)
-            res = schema_class.model_validate(bundle.primary_direction.model_dump())
-            self._log_call("StageC_DesignDirection", t0, prompt, "valid")
-            return res
-
-        if schema_class == DesignProposalSet:
-            bundle = resolve_benchmark_bundle(prompt)
-            proposal_set = DesignProposalSet(proposals=bundle.direction_proposals[:3])
-            res = schema_class.model_validate(proposal_set.model_dump())
-            self._log_call("StageC_DesignProposalSet", t0, prompt, "valid")
-            return res
-
-        # Check if an explicit scripted workflow was configured for testing
-        if (
-            schema_class == WorkflowSpec
-            and self.scripted_workflows
-            and self.workflow_index < len(self.scripted_workflows)
-        ):
-            data = self.scripted_workflows[self.workflow_index]
-            self.workflow_index += 1
-            res = schema_class.model_validate(data)
-            self._log_call("WorkflowSpec_Scripted", t0, prompt, "valid")
-            return res
-
-        if schema_class == WorkflowSpec:
-            workflow = self._generate_canonical_workflow(prompt=prompt)
-            res = schema_class.model_validate(workflow.model_dump())
-            self._log_call("WorkflowSpec", t0, prompt, "valid")
-            return res
-
-        raise NotImplementedError(
-            f"MockProvider does not implement schema '{schema_class.__name__}'."
-        )
-
-    def _log_call(self, stage: str, start_time: float, prompt: str, outcome: str) -> None:
-        latency_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
-        entry = {
-            "stage": stage,
-            "provider": "mock",
-            "model": "mock-deterministic-v1",
-            "latency_ms": latency_ms,
-            "input_tokens": max(1, len(prompt) // 4),
-            "output_tokens": 256,
-            "validation_outcome": outcome,
-        }
-        self.telemetry_log.append(entry)
-
-    def repair_structured(
-        self,
-        original_prompt: str,
-        previous_output: dict[str, Any],
-        errors: list[str],
-        schema_class: Type[T],
-    ) -> T:
-        if self.repair_sequence and self.repair_index < len(self.repair_sequence):
-            repaired = self.repair_sequence[self.repair_index]
-            self.repair_index += 1
-            return schema_class.model_validate(repaired)
-
-        if schema_class in (DomainAnalysis, AppBlueprint, DesignDirection, DesignProposalSet):
-            return self.generate_structured(
-                prompt=original_prompt,
-                system_prompt="Repair adaptive schema to canonical valid specification.",
-                schema_class=schema_class,
-            )
-
-        # Default repair logic: resolve known errors on previous output or fallback to valid spec
-        data = dict(previous_output)
-        # Fix missing required columns
-        for node in data.get("nodes", []):
-            if node.get("type") == "validate.required_fields":
-                cfg = node.get("config", {})
-                if not cfg.get("required_columns"):
-                    cfg["required_columns"] = ["date", "amount"]
-                    cfg["rejection_strategy"] = "drop"
-            if node.get("type") == "unknown.invalid_node":
-                node["type"] = "validate.required_fields"
-                node["config"] = {
-                    "required_columns": ["date", "amount"],
-                    "rejection_strategy": "drop",
-                }
-
-        # Return repaired spec or canonical fallback
-        try:
-            return schema_class.model_validate(data)
-        except Exception:
-            return schema_class.model_validate(self._generate_canonical_workflow().model_dump())
-
-    def _generate_canonical_understanding(self, prompt: str) -> ProductUnderstanding:
-        from engine.compiler.domain_profiles import build_domain_understanding
-
-        return build_domain_understanding(prompt)
-
-    def _generate_canonical_workflow(self, prompt: str = "") -> WorkflowSpec:
-        from engine.compiler.domain_profiles import build_domain_workflow
-
-        p_text = prompt or getattr(self, "last_prompt", "")
-        return build_domain_workflow(prompt=p_text)
+from engine.providers.base import ModelProvider, ProviderCapability
+from engine.providers.gemini_provider import GeminiProvider
+from engine.providers.groq_provider import GroqProvider
 
 
 def verify_gemini_model_available(model_name: str, api_key: str) -> bool:
@@ -519,4 +353,45 @@ class OpenAICompatibleProvider(ModelProvider):
             prompt=repair_prompt,
             system_prompt="Repair the invalid workflow JSON based on errors.",
             schema_class=schema_class,
+        )
+
+    def chat_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        system_prompt: str = "",
+    ) -> dict[str, Any]:
+        url = f"{self.base_url.rstrip('/')}/chat/completions"
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+        formatted = []
+        if system_prompt:
+            formatted.append({"role": "system", "content": system_prompt})
+        formatted.extend(messages)
+        payload: dict[str, Any] = {
+            "model": self.model_name,
+            "messages": formatted,
+            "temperature": 0.2,
+        }
+        if tools:
+            payload["tools"] = tools
+            payload["tool_choice"] = "auto"
+        with httpx.Client(timeout=45.0) as client:
+            resp = client.post(url, headers=headers, json=payload)
+            resp.raise_for_status()
+            choices = resp.json().get("choices", [])
+            if not choices:
+                return {"role": "assistant", "content": ""}
+            msg = choices[0]["message"]
+            res: dict[str, Any] = {"role": "assistant", "content": (msg.get("content") or "").strip()}
+            if msg.get("tool_calls"):
+                res["tool_calls"] = msg["tool_calls"]
+            return res
+
+    def test_capabilities(self) -> ProviderCapability:
+        return ProviderCapability(
+            name="openai_compatible",
+            model=self.model_name,
+            supports_structured_output=True,
+            supports_function_calling=True,
+            supports_vision=False,
         )

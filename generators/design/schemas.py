@@ -111,11 +111,11 @@ class PaletteTokens(BaseModel):
         return [_validate_hex(step) for step in v]
 
     @model_validator(mode="after")
-    def reject_ghostwriter_brand_leak(self) -> "PaletteTokens":
+    def reject_codex_brand_leak(self) -> "PaletteTokens":
         if self.primary in CODEX_BRAND_HEXES:
             raise ValueError(
                 f"Primary color '{self.primary}' is reserved for "
-                "CodeX / Ghostwriter's workspace brand"
+                "Codex platform brand"
             )
         return self
 
@@ -176,7 +176,7 @@ class BrandMarkSpec(BaseModel):
         clean = v.strip().upper()
         if clean in FORBIDDEN_PLATFORM_MONOGRAMS:
             raise ValueError(
-                f"monogram_letters cannot be '{clean}' (reserved for CodeX / Ghostwriter)"
+                f"monogram_letters cannot be '{clean}' (reserved for Codex)"
             )
         return clean
 

@@ -1,13 +1,13 @@
 /**
- * Ghostwriter UI Copy Catalog
+ * Codex UI Copy Catalog
  * Centralizes all user-facing terminology in clean, calm, professional language.
- * Internal compiler jargon ("Layer 1/2", "DAG", "Zero Eval", "Deterministic Sandbox", etc.)
- * is strictly banned from user-facing screens and replaced with plain product terms.
  */
+
+export const PRODUCT_NAME = 'Codex';
 
 export const STRINGS = {
   app: {
-    name: 'Ghostwriter',
+    name: PRODUCT_NAME,
     tagline: 'Describe what you need. Get working software.',
     workspaceLabel: 'Workspace',
     defaultWorkspace: 'Untitled Workspace',
@@ -23,42 +23,42 @@ export const STRINGS = {
       code: '01',
       subtitle: 'Explain your idea in plain words',
       heading: 'Describe what you want to build',
-      description: 'Tell Ghostwriter what your software should do, who will use it, and what data it handles.',
+      description: `Tell ${PRODUCT_NAME} what your software should do, who will use it, and what data it handles.`,
     },
     understanding: {
       title: 'Review',
       code: '02',
       subtitle: 'Check goals, records and rules',
       heading: 'Review how we understood your idea',
-      description: 'Here is what Ghostwriter extracted from your description. Edit any field before moving on.',
+      description: `Here is what ${PRODUCT_NAME} extracted from your description. Edit any field before moving on.`,
     },
     recommendations: {
       title: 'Features',
       code: '03',
       subtitle: 'Turn capabilities on or off',
       heading: 'Choose your features',
-      description: 'Toggle the capabilities you want included. Every active switch changes what Ghostwriter builds.',
+      description: `Toggle the capabilities you want included. Every active switch changes what ${PRODUCT_NAME} builds.`,
     },
     specification: {
-      title: 'Blueprint',
+      title: 'Plan',
       code: '04',
-      subtitle: 'Inspect the technical blueprint',
-      heading: 'Technical Architecture & Blueprint',
-      description: 'Structured specification representing data models, permissions, and business logic.',
+      subtitle: 'Inspect the technical architecture plan',
+      heading: 'Technical Architecture & Plan',
+      description: 'Structured AI specification representing data models, permissions, workflows, and business logic.',
     },
     workflow: {
-      title: 'Flow',
+      title: 'Workflows',
       code: '05',
-      subtitle: 'Visual data and logic pipeline',
-      heading: 'Visual Logic Flow',
-      description: 'See how data moves through your application from intake to final outputs.',
+      subtitle: 'AI-generated domain workflows',
+      heading: 'Visual Logic Workflows',
+      description: 'See how data and actions move through your application from intake to final outputs.',
     },
     tests: {
       title: 'Tests',
       code: '06',
       subtitle: 'Automated test suite & verification',
       heading: 'Verification & Test Suite',
-      description: 'Automated tests verifying your data validation, business calculations, and edge cases.',
+      description: 'Automated tests verifying your data validation, business calculations, and acceptance criteria.',
     },
     build: {
       title: 'Built App',
@@ -71,7 +71,6 @@ export const STRINGS = {
   status: {
     ready: 'Ready',
     connecting: 'Connecting...',
-    offline: 'Offline',
     saving: 'Saving...',
     saved: 'Saved',
     failed: 'Failed to process request',
@@ -79,13 +78,14 @@ export const STRINGS = {
   },
   upload: {
     dropzoneTitle: 'Upload sample data or reference screenshots',
-    dropzoneSubtitle: 'Drop CSV/JSON sample data, past system exports, or PNG/JPG reference screens here',
+    dropzoneSubtitle: 'Drop sample data or PNG/JPG reference screens here',
     browseFiles: 'Browse files',
     attached: 'Attached',
   },
   errors: {
-    network: 'Could not connect to the Ghostwriter engine. Please make sure the service is running.',
+    network: `Could not connect to the ${PRODUCT_NAME} service. Please make sure the service is running.`,
     aiFailure: 'The AI could not interpret this description. Please revise your description or try again.',
     uploadFailed: 'Failed to upload attachment. Please check file type and size.',
+    noApiKey: 'The AI service is not configured. Please provide an API key in Settings.',
   },
 };

@@ -8,12 +8,12 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-logger = logging.getLogger("ghostwriter.generate")
+logger = logging.getLogger("codex.generate")
 
 from apps.api.database import SessionLocal
 from apps.api.models import AdaptiveGenerationRecord
 from apps.api.routes.compiler import _get_provider
-from engine.compiler.providers import MockProvider, ModelProvider
+from engine.compiler.providers import ModelProvider
 from engine.compiler.schemas import ProductUnderstanding
 from engine.spec import WorkflowSpec
 from generators.app_generator import AppGenerator
@@ -283,120 +283,30 @@ def api_generate_app(req: GenerateAppRequest) -> GeneratedAppManifest:
             else (req.workflow.name if req.workflow and req.workflow.name else "custom app")
         )
 
-        provider: Optional[ModelProvider] = None
-        try:
-            provider = _get_provider(req.provider, req.api_key)
-        except Exception:
-            provider = None
+        # 1. Honest provider validation - fail fast if credentials missing
+        provider = _get_provider(req.provider, req.api_key)
 
-        active_bp: Optional[AppBlueprint] = None
-        chosen_dir: Optional[DesignDirection] = None
-        proposals: Optional[list[DesignDirection]] = None
+        # 2. Execute 7-stage autonomous AI build
+        from engine.builder.orchestrator import run_autonomous_build
+        target_project_id = req.project_id or f"proj_{int(datetime.now(timezone.utc).timestamp())}"
 
-        if req.blueprint is not None:
-            active_bp = req.blueprint
-            bundle = resolve_benchmark_bundle(
-                f"{active_bp.app_name} {active_bp.domain.product_kind} {active_bp.domain.primary_object} {clean_prompt_lookup}"
-            )
-            proposals = bundle.direction_proposals
-            chosen_dir = bundle.primary_direction
-        else:
-            if provider is not None and not isinstance(provider, MockProvider):
-                try:
-                    compiled_bundle = compile_adaptive_app(
-                        prompt=search_hint,
-                        provider=provider,
-                        max_retries=1,
-                    )
-                    active_bp = compiled_bundle.blueprint
-                    chosen_dir = compiled_bundle.design_direction
-                    proposals = compiled_bundle.direction_proposals
-                except Exception as exc:
-                    logger.warning("LLM compilation unavailable or rate-limited (%s). Falling back to archetype compiler.", exc)
-
-            if active_bp is None or chosen_dir is None:
-                bundle = resolve_benchmark_bundle(clean_prompt_lookup)
-                active_bp = bundle.blueprint
-                chosen_dir = bundle.primary_direction
-                proposals = bundle.direction_proposals
-
-        if req.direction_id:
-            if proposals:
-                for prop in proposals:
-                    if prop.direction_id == req.direction_id:
-                        chosen_dir = prop
-                        break
-            if chosen_dir is None and req.direction_id in CURATED_DIRECTION_PROFILES:
-                chosen_dir = CURATED_DIRECTION_PROFILES[req.direction_id].direction.model_copy(
-                    deep=True
-                )
-
-        bench_sample = resolve_benchmark_bundle(
-            f"{active_bp.app_name} {active_bp.domain.product_kind} {active_bp.domain.primary_object}"
-        ).sample_seed_data
-        seed_data = synthesize_seed_data_for_blueprint(active_bp, bench_sample)
-
-        name_to_use = (
-            req.workflow.name
-            if (req.workflow and req.workflow.name and req.workflow.name != "Custom Workflow")
-            else active_bp.app_name
-        )
-
-        bespoke_html: Optional[str] = None
-        bespoke_react_tsx: Optional[str] = None
-        if provider is not None and not isinstance(provider, MockProvider):
-            try:
-                from generators.gemini_app_synthesizer import (
-                    synthesize_bespoke_standalone_app_with_gemini,
-                    synthesize_bespoke_react_app_with_gemini,
-                )
-
-                bespoke_html = synthesize_bespoke_standalone_app_with_gemini(
-                    prompt=search_hint,
-                    blueprint=active_bp,
-                    direction=chosen_dir,
-                    understanding=req.understanding,
-                    clarifications=req.clarifications,
-                    features=all_features,
-                    provider=provider,
-                )
-            except Exception:
-                pass
-
-            try:
-                from generators.gemini_app_synthesizer import (
-                    synthesize_bespoke_react_app_with_gemini,
-                )
-
-                bespoke_react_tsx = synthesize_bespoke_react_app_with_gemini(
-                    prompt=search_hint,
-                    blueprint=active_bp,
-                    direction=chosen_dir,
-                    understanding=req.understanding,
-                    clarifications=req.clarifications,
-                    features=all_features,
-                    provider=provider,
-                )
-            except Exception:
-                pass
-
-        manifest = AppGenerator.generate_from_blueprint(
-            blueprint=active_bp,
-            direction=chosen_dir,
+        plan, sandbox, verification, report, manifest = run_autonomous_build(
+            prompt=search_hint,
+            project_id=target_project_id,
+            selected_features=all_features,
+            understanding=req.understanding,
+            clarifications=req.clarifications,
+            preferred_provider=req.provider,
+            api_key=req.api_key,
             output_base_dir=req.output_base_dir,
-            project_id_override=req.project_id,
-            name_override=name_to_use,
-            version=req.workflow.version if req.workflow else 1,
-            workflow=req.workflow,
-            sample_seed_data=seed_data,
-            direction_proposals=proposals,
-            custom_standalone_html=bespoke_html,
-            custom_app_tsx=bespoke_react_tsx,
         )
-        _save_adaptive_record(manifest=manifest, workflow=req.workflow, history=[])
+
         return manifest
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Code generation failed: {str(e)}") from e
+        logger.exception("Autonomous build error: %s", e)
+        raise HTTPException(status_code=500, detail=f"Autonomous generation failed: {str(e)}") from e
 
 
 @router.post("/restyle", response_model=GeneratedAppManifest)

@@ -1,0 +1,53 @@
+{
+  "id": "wf-sales-recorded-v1",
+  "name": "Monthly Sales Validation & Reporting Workflow",
+  "version": 1,
+  "description": "Recorded test fixture pipeline for validating, aggregating, and reporting on monthly sales records.",
+  "trigger": {
+    "type": "file_upload",
+    "config": { "pattern": "*.csv" }
+  },
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "ingest.read_csv",
+      "label": "Read CSV File",
+      "category": "ingest",
+      "input_ports": [],
+      "output_ports": [{ "name": "table", "data_type": "table" }],
+      "config": { "delimiter": "," }
+    },
+    {
+      "id": "node-2",
+      "type": "validate.required_fields",
+      "label": "Validate Required Fields",
+      "category": "validate",
+      "input_ports": [{ "name": "table", "data_type": "table" }],
+      "output_ports": [{ "name": "table", "data_type": "table" }],
+      "config": { "required_columns": ["date", "amount"], "rejection_strategy": "drop" }
+    },
+    {
+      "id": "node-3",
+      "type": "aggregate.monthly_totals",
+      "label": "Monthly Totals Aggregator",
+      "category": "aggregate",
+      "input_ports": [{ "name": "table", "data_type": "table" }],
+      "output_ports": [{ "name": "table", "data_type": "table" }],
+      "config": { "date_column": "date", "amount_column": "amount" }
+    },
+    {
+      "id": "node-4",
+      "type": "output.report",
+      "label": "Monthly Totals Report",
+      "category": "output",
+      "input_ports": [{ "name": "table", "data_type": "table" }],
+      "output_ports": [{ "name": "report", "data_type": "report" }],
+      "config": { "title": "Monthly Sales Summary", "chart_type": "bar" }
+    }
+  ],
+  "edges": [
+    { "from_node": "node-1", "from_port": "table", "to_node": "node-2", "to_port": "table" },
+    { "from_node": "node-2", "from_port": "table", "to_node": "node-3", "to_port": "table" },
+    { "from_node": "node-3", "from_port": "table", "to_node": "node-4", "to_port": "table" }
+  ]
+}

@@ -117,13 +117,13 @@ def scan_generated_source_for_leakage(
             if pattern.search(content):
                 violations.append(f"{path}: forbidden {label}")
 
-        # Check CodeX & Ghostwriter platform branding
+        # Check platform branding
         for brand_name in ("CodeX", "Ghostwriter"):
             if re.search(rf"\b{brand_name}\b", content, re.IGNORECASE):
                 if not allow_opt_in_footer:
                     violations.append(f"{path}: forbidden '{brand_name}' branding leak")
                 else:
-                    # Even with opt-in footer, header/title cannot say Powered by CodeX/Ghostwriter
+                    # Even with opt-in footer, header/title cannot say Powered by platform
                     if re.search(rf"<title>[^<]*{brand_name}", content, re.IGNORECASE):
                         violations.append(f"{path}: forbidden '{brand_name}' in <title>")
 

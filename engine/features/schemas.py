@@ -1,5 +1,5 @@
 """
-Pydantic schemas for Ghostwriter's feature catalog and toggle system.
+Pydantic schemas for Codex's feature catalog and toggle system.
 """
 
 from enum import Enum

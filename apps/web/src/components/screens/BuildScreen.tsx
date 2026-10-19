@@ -18,6 +18,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { API_BASE } from '../../api/config';
@@ -183,6 +184,7 @@ export const BuildScreen: React.FC = () => {
     () => (generatedManifest as unknown as GeneratedManifestModel) || null
   );
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState<string | null>(null);
   const [isRestyling, setIsRestyling] = useState(false);
   const [restyleInstruction, setRestyleInstruction] = useState('');
   const [selectedFilePath, setSelectedFilePath] = useState<string>('backend/main.py');
@@ -251,78 +253,30 @@ export const BuildScreen: React.FC = () => {
   };
 
   const generateSoftware = async () => {
-    setIsGenerating(true);
-    try {
-      const payloadWorkflow = await buildPayloadWorkflow();
-      let activeFeatures: string[] = currentProject?.features || [];
-      if (currentProject?.id) {
-        try {
-          const featRes = await fetch(`${API_BASE}/api/projects/${currentProject.id}/features`);
-          if (featRes.ok) {
-            const dbFeats = await featRes.json();
-            if (Array.isArray(dbFeats)) {
-              activeFeatures = dbFeats
-                .filter((f: { enabled?: boolean; id?: string }) => f.enabled)
-                .map((f: { id?: string; name?: string; summary?: string }) =>
-                  f.name ? `${f.name} (${f.summary || ''})` : (f.id || '')
-                );
-            }
-          }
-        } catch {
-          // fallback to project state
-        }
-      }
-
-      const res = await fetch(`${API_BASE}/api/generate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workflow: payloadWorkflow,
-          project_id: currentProject?.id,
-          prompt: promptInput || currentProject?.prompt,
-          understanding: productUnderstanding,
-          clarifications: clarificationAnswers,
-          features: activeFeatures,
-          provider: selectedProvider || 'gemini',
-        }),
-      });
-
-      if (res.ok) {
-        const data: GeneratedManifestModel = await res.json();
-        setManifest(data);
-        setGeneratedManifest(data as unknown as Record<string, unknown>);
-        if (data.files.length > 0 && !data.files.some((f) => f.path === selectedFilePath)) {
-          setSelectedFilePath(data.files[0].path);
-        }
-      } else {
-        // Fallback to deterministic synthesis if LLM returned 429 or error
-        const fallbackRes = await fetch(`${API_BASE}/api/generate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            workflow: payloadWorkflow,
-            project_id: currentProject?.id,
-            prompt: promptInput || currentProject?.prompt,
-            understanding: productUnderstanding,
-            clarifications: clarificationAnswers,
-            features: currentProject?.features || [],
-            provider: 'mock',
-          }),
-        });
-        if (fallbackRes.ok) {
-          const fallbackData: GeneratedManifestModel = await fallbackRes.json();
-          setManifest(fallbackData);
-          setGeneratedManifest(fallbackData as unknown as Record<string, unknown>);
-          if (fallbackData.files.length > 0) {
-            setSelectedFilePath(fallbackData.files[0].path);
-          }
-        }
-      }
-    } catch {
-      // Offline fallback
+      setIsGenerating(true);
+      setGenerationError(null);
       try {
         const payloadWorkflow = await buildPayloadWorkflow();
-        const fallbackRes = await fetch(`${API_BASE}/api/generate`, {
+        let activeFeatures: string[] = currentProject?.features || [];
+        if (currentProject?.id) {
+          try {
+            const featRes = await fetch(`${API_BASE}/api/projects/${currentProject.id}/features`);
+            if (featRes.ok) {
+              const dbFeats = await featRes.json();
+              if (Array.isArray(dbFeats)) {
+                activeFeatures = dbFeats
+                  .filter((f: { enabled?: boolean; id?: string }) => f.enabled)
+                  .map((f: { id?: string; name?: string; summary?: string }) =>
+                    f.name ? `${f.name} (${f.summary || ''})` : (f.id || '')
+                  );
+              }
+            }
+          } catch {
+            // fallback to project state
+          }
+        }
+
+        const res = await fetch(`${API_BASE}/api/generate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -331,22 +285,29 @@ export const BuildScreen: React.FC = () => {
             prompt: promptInput || currentProject?.prompt,
             understanding: productUnderstanding,
             clarifications: clarificationAnswers,
-            features: currentProject?.features || [],
-            provider: 'mock',
+            features: activeFeatures,
+            provider: selectedProvider || 'gemini',
           }),
         });
-        if (fallbackRes.ok) {
-          const fallbackData: GeneratedManifestModel = await fallbackRes.json();
-          setManifest(fallbackData);
-          setGeneratedManifest(fallbackData as unknown as Record<string, unknown>);
+
+        if (res.ok) {
+          const data: GeneratedManifestModel = await res.json();
+          setManifest(data);
+          setGeneratedManifest(data as unknown as Record<string, unknown>);
+          if (data.files.length > 0 && !data.files.some((f) => f.path === selectedFilePath)) {
+            setSelectedFilePath(data.files[0].path);
+          }
+        } else {
+          const errData = await res.json().catch(() => ({ detail: 'Generation failed.' }));
+          const message = errData.detail || errData.message || 'Generation failed. Check your API key and connection.';
+          setGenerationError(message);
         }
-      } catch {
-        // Handled
+      } catch (err: any) {
+        setGenerationError(err?.message || 'Network error while generating application. Please retry.');
+      } finally {
+        setIsGenerating(false);
       }
-    } finally {
-      setIsGenerating(false);
-    }
-  };
+    };
 
   useEffect(() => {
     if (!manifest && !generatedManifest) {
@@ -451,7 +412,9 @@ export const BuildScreen: React.FC = () => {
 
   const selectedFile =
     manifest?.files.find((f) => f.path === selectedFilePath) || manifest?.files[0];
-  const standaloneFile = manifest?.files.find((f) => f.path === 'standalone_app.html');
+  const standaloneFile = manifest?.files.find(
+    (f) => f.path === 'standalone_app.html' || f.path.endsWith('/standalone_app.html') || f.path.endsWith('.html')
+  );
   const bp = manifest?.blueprint;
   const dir = manifest?.design_direction;
   const prevDir = manifest?.previous_design_direction;
@@ -487,7 +450,7 @@ export const BuildScreen: React.FC = () => {
             <span>Final Delivered Application</span>
           </h2>
           <p className="text-sm text-charcoal-muted mt-0.5">
-            Full-stack software synthesized by Gemini with fluid motion animations, live interactive state, and production download package.
+            Full-stack software synthesized by Codex AI with fluid motion animations, live interactive state, and production download package.
           </p>
         </div>
 
@@ -535,6 +498,26 @@ export const BuildScreen: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {generationError && (
+        <div
+          data-testid="generation-error-banner"
+          className="p-4 rounded-xl bg-crimson-soft border border-crimson/30 text-crimson flex items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-2 text-xs">
+            <AlertCircle className="w-4 h-4 shrink-0 text-crimson" />
+            <span className="font-medium">{generationError}</span>
+          </div>
+          <button
+            onClick={generateSoftware}
+            disabled={isGenerating}
+            data-testid="retry-generation-btn"
+            className="px-3 py-1.5 rounded-lg bg-crimson text-ivory text-xs font-semibold hover:bg-crimson/90 active:scale-[0.98] transition-all"
+          >
+            Retry Generation
+          </button>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-border pb-2">
@@ -724,9 +707,54 @@ export const BuildScreen: React.FC = () => {
                     </div>
                   </div>
                 </div>
+              ) : manifest && (manifest.models.length > 0 || manifest.routes.length > 0) ? (
+                <div className="space-y-3 text-xs">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="p-3 rounded-xl bg-ivory border border-border/70">
+                      <div className="text-[10px] text-charcoal-muted uppercase font-medium">Architecture Mode</div>
+                      <div className="font-semibold text-charcoal mt-0.5">Autonomous AI Full-Stack</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-ivory border border-border/70">
+                      <div className="text-[10px] text-charcoal-muted uppercase font-medium">Technology Stack</div>
+                      <div className="font-mono font-semibold text-charcoal mt-0.5">FastAPI + React</div>
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-ivory border border-border/70 space-y-2">
+                    <div className="text-[10px] text-charcoal-muted uppercase font-semibold">
+                      Domain Entities & Models ({manifest.models.length})
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {manifest.models.map((mod, idx) => (
+                        <span
+                          key={idx}
+                          className="px-2.5 py-0.5 rounded-full bg-card border border-border font-mono text-xs text-charcoal"
+                        >
+                          {mod}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-ivory border border-border/70 space-y-2">
+                    <div className="text-[10px] text-charcoal-muted uppercase font-semibold">
+                      API Endpoints ({manifest.routes.length})
+                    </div>
+                    <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                      {manifest.routes.map((route, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center justify-between text-xs bg-card px-2.5 py-1.5 rounded-lg border border-border/70 font-mono text-charcoal"
+                        >
+                          <span>{route}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               ) : (
                 <div className="text-xs text-charcoal-muted py-4 text-center">
-                  Compiling domain analysis and application blueprint...
+                  Compiling domain analysis and application architecture...
                 </div>
               )}
             </div>
@@ -748,61 +776,70 @@ export const BuildScreen: React.FC = () => {
                 )}
               </div>
 
-              <div className="space-y-3">
-                {proposals.map((prop) => {
-                  const isSelected = dir?.direction_id === prop.direction_id;
-                  return (
-                    <button
-                      key={prop.direction_id}
-                      type="button"
-                      data-testid={`direction-option-${prop.direction_id}`}
-                      onClick={() => handleSelectDirection(prop.direction_id)}
-                      disabled={isRestyling}
-                      className={`w-full text-left p-3.5 rounded-xl border transition-all ${
-                        isSelected
-                          ? 'border-forest bg-sage-soft/40 ring-1 ring-forest shadow-sm'
-                          : 'border-border hover:border-forest/40 bg-card'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-charcoal">
-                            {prop.direction_id}
-                          </span>
-                          <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-ivory border border-border text-charcoal-muted font-medium">
-                            {prop.color_mode} · {prop.density} · {prop.shape.radius_class}
+              {proposals.length > 0 ? (
+                <div className="space-y-3">
+                  {proposals.map((prop) => {
+                    const isSelected = dir?.direction_id === prop.direction_id;
+                    return (
+                      <button
+                        key={prop.direction_id}
+                        type="button"
+                        data-testid={`direction-option-${prop.direction_id}`}
+                        onClick={() => handleSelectDirection(prop.direction_id)}
+                        disabled={isRestyling}
+                        className={`w-full text-left p-3.5 rounded-xl border transition-all ${
+                          isSelected
+                            ? 'border-forest bg-sage-soft/40 ring-1 ring-forest shadow-sm'
+                            : 'border-border hover:border-forest/40 bg-card'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-charcoal">
+                              {prop.direction_id}
+                            </span>
+                            <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-ivory border border-border text-charcoal-muted font-medium">
+                              {prop.color_mode} · {prop.density} · {prop.shape.radius_class}
+                            </span>
+                          </div>
+                          {/* Swatches */}
+                          <div className="flex items-center gap-1.5">
+                            {[
+                              prop.palette.surface,
+                              prop.palette.primary,
+                              prop.palette.accent,
+                              prop.palette.text,
+                            ].map((hex, i) => (
+                              <span
+                                key={`${prop.direction_id}-swatch-${i}`}
+                                title={hex}
+                                className="w-4 h-4 rounded-full border border-border/60 inline-block shadow-sm"
+                                style={{ backgroundColor: hex }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        <div className="mt-2 text-xs text-charcoal-muted flex items-center gap-2">
+                          <span>
+                            Font: <strong className="text-charcoal font-semibold">{prop.typography.heading_font}</strong> /{' '}
+                            {prop.typography.body_font}
                           </span>
                         </div>
-                        {/* Swatches */}
-                        <div className="flex items-center gap-1.5">
-                          {[
-                            prop.palette.surface,
-                            prop.palette.primary,
-                            prop.palette.accent,
-                            prop.palette.text,
-                          ].map((hex, i) => (
-                            <span
-                              key={`${prop.direction_id}-swatch-${i}`}
-                              title={hex}
-                              className="w-4 h-4 rounded-full border border-border/60 inline-block shadow-sm"
-                              style={{ backgroundColor: hex }}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                      <div className="mt-2 text-xs text-charcoal-muted flex items-center gap-2">
-                        <span>
-                          Font: <strong className="text-charcoal font-semibold">{prop.typography.heading_font}</strong> /{' '}
-                          {prop.typography.body_font}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-charcoal-muted line-clamp-2">
-                        {prop.rationale}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
+                        <p className="mt-1 text-xs text-charcoal-muted line-clamp-2">
+                          {prop.rationale}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="p-3.5 rounded-xl bg-ivory border border-border/70 text-xs text-charcoal-muted space-y-1.5">
+                  <div className="font-semibold text-charcoal">Bespoke Design Token System</div>
+                  <p className="text-[11px] leading-relaxed">
+                    Styling, typography, motion, and contrast tokens were autonomously crafted specifically for this project domain.
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* 3. Natural-Language Restyle Box */}

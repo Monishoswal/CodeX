@@ -41,7 +41,7 @@ export const AppRouter: React.FC = () => {
     checkAuth();
 
     // Check backend server instance to detect if server was switched off/restarted
-    fetch(`${API_BASE}/api/compiler/status`)
+    fetch(`${API_BASE}/api/health`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.server_instance_id) {

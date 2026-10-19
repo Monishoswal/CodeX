@@ -1,0 +1,54 @@
+{
+  "goal": "Validate CSV records, identify missing fields, calculate monthly totals and create an executive report",
+  "summary": "Automated pipeline for processing monthly sales CSV files, validating schema fidelity, aggregating totals, and exporting reports.",
+  "target_users": ["Finance Analyst", "Operations Lead"],
+  "inputs": [
+    {
+      "id": "in-csv",
+      "title": "Monthly Sales CSV File",
+      "description": "Incoming tabular CSV containing date, amount, and department fields.",
+      "attribution": "user_stated",
+      "editable": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out-report",
+      "title": "Monthly Totals Report",
+      "description": "Executive summary report with calculated totals and KPIs.",
+      "attribution": "user_stated",
+      "editable": true
+    }
+  ],
+  "business_rules": [
+    {
+      "id": "rule-validation",
+      "title": "Mandatory Date and Amount Fields",
+      "description": "Rows with missing date or amount values must be identified and quarantined.",
+      "attribution": "user_stated",
+      "editable": true
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "asm-utf8",
+      "title": "UTF-8 Encoded Ingest",
+      "description": "Incoming files are UTF-8 encoded with standard comma delimiters.",
+      "attribution": "assumption",
+      "editable": true
+    }
+  ],
+  "clarifications": [
+    {
+      "id": "cq-1",
+      "question": "How should invalid rows be handled?",
+      "options": [
+        "Halt entire workflow on first error",
+        "Quarantine invalid rows and process valid entries",
+        "Attempt automated correction"
+      ],
+      "default_choice": "Quarantine invalid rows and process valid entries",
+      "selected_choice": null
+    }
+  ]
+}

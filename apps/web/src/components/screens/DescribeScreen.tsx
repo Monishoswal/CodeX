@@ -37,6 +37,18 @@ export const DescribeScreen: React.FC = () => {
     verifyServerSession,
   } = useProjectStore();
 
+  const providerDisplayName =
+    selectedProvider === 'groq'
+      ? 'Groq'
+      : selectedProvider === 'openai'
+      ? 'OpenAI'
+      : 'Google Gemini';
+  const providerShortName =
+    selectedProvider === 'groq'
+      ? 'Groq'
+      : selectedProvider === 'openai'
+      ? 'OpenAI'
+      : 'Gemini';
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -207,7 +219,7 @@ export const DescribeScreen: React.FC = () => {
             Describe what you want to build
           </h2>
           <p className="text-sm text-[#68736B] mt-1 max-w-2xl leading-relaxed">
-            Tell CodeX what your software should do in simple language. Google Gemini decomposes your instruction into a strictly typed logic workflow and scaffolds a full-stack app.
+            Tell Codex what your software should do in simple language. {providerDisplayName} decomposes your instruction into a strictly typed logic workflow and scaffolds a full-stack app.
           </p>
         </div>
 
@@ -742,11 +754,11 @@ export const DescribeScreen: React.FC = () => {
               {isCompiling ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin text-[#E4E8DF]" />
-                  <span>Analyzing with Gemini...</span>
+                  <span>Analyzing with {providerShortName}...</span>
                 </>
               ) : (
                 <>
-                  <span>Analyze & Compile Workflow with Gemini</span>
+                  <span>Analyze & Compile Workflow with {providerShortName}</span>
                   <ArrowRight className="w-4 h-4 text-[#E4E8DF] transition-transform group-hover:translate-x-1" />
                 </>
               )}
@@ -798,10 +810,10 @@ export const DescribeScreen: React.FC = () => {
               <div className="p-3.5 bg-[#F3F3EC] border border-[#E3E5DD] rounded-lg">
                 <div className="text-[11px] text-[#68736B] uppercase font-semibold">Automated Test Suites</div>
                 <div className="text-[#202A24] font-medium mt-0.5 text-xs">
-                  Gemini Dynamic Test Matrix
+                  {providerShortName} Dynamic Test Matrix
                 </div>
                 <p className="text-xs text-[#68736B] mt-1">
-                  Application-specific edge cases & boundary scenarios synthesized by Gemini.
+                  Application-specific edge cases & boundary scenarios synthesized by {providerShortName}.
                 </p>
               </div>
             </div>
@@ -809,7 +821,7 @@ export const DescribeScreen: React.FC = () => {
 
           <div className="p-3 bg-[#E4E8DF] border border-[#CBD7CE] rounded-lg text-center">
             <span className="text-xs font-semibold text-[#174C3C]">
-              Google Gemini Powered Runtime
+              {providerDisplayName} Powered Runtime
             </span>
           </div>
         </div>

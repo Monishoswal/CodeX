@@ -1,4 +1,6 @@
+import shutil
 import uuid
+from pathlib import Path
 from typing import Optional
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -6,18 +8,28 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # Unique session ID generated on every server startup
 SERVER_INSTANCE_ID = str(uuid.uuid4())
 
+# Auto-migrate ghostwriter.db to codex.db if needed
+_legacy_db = Path("ghostwriter.db")
+_codex_db = Path("codex.db")
+if not _codex_db.exists() and _legacy_db.exists():
+    try:
+        shutil.copy2(_legacy_db, _codex_db)
+    except Exception:
+        pass
+
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "CodeX API"
+    PRODUCT_NAME: str = "Codex"
+    PROJECT_NAME: str = "Codex API"
     VERSION: str = "0.1.0"
     HOST: str = "127.0.0.1"
     PORT: int = 8000
-    DATABASE_URL: str = "sqlite:///./ghostwriter.db"
+    DATABASE_URL: str = "sqlite:///./codex.db"
     ENVIRONMENT: str = "development"
 
     DEFAULT_MODEL_PROVIDER: str = "gemini"
     GEMINI_API_KEY: Optional[str] = None
-    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
+    GEMINI_MODEL: str = "gemini-2.5-flash"
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: Optional[str] = None
     GROQ_API_KEY: Optional[str] = None
@@ -28,4 +40,3 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
-

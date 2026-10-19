@@ -1,5 +1,5 @@
 """
-Unit tests for Ghostwriter's feature catalog integrity and dependency cascade engine.
+Unit tests for Codex's feature catalog integrity and dependency cascade engine.
 """
 
 from engine.features.catalog import (

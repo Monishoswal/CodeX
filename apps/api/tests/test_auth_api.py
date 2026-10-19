@@ -11,7 +11,7 @@ client = TestClient(app)
 def test_auth_registration_and_login_flow():
     # 1. Register a new user
     uid = uuid.uuid4().hex[:8]
-    reg_email = f"architect_{uid}@ghostwriter.dev"
+    reg_email = f"architect_{uid}@codex.dev"
     reg_payload = {
         "email": reg_email,
         "name": "Lead Architect",
@@ -53,7 +53,7 @@ def test_auth_registration_and_login_flow():
 def test_duplicate_registration_fails():
     uid = uuid.uuid4().hex[:8]
     payload = {
-        "email": f"unique_{uid}@ghostwriter.dev",
+        "email": f"unique_{uid}@codex.dev",
         "name": "First User",
         "password": "Password12345!",
     }

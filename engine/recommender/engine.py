@@ -1,6 +1,6 @@
 from typing import Optional
 
-from engine.compiler.providers import MockProvider, ModelProvider
+from engine.compiler.providers import ModelProvider
 from engine.compiler.schemas import ProductUnderstanding
 from engine.recommender.schemas import (
     ComplexitySize,
@@ -29,7 +29,7 @@ class FeatureRecommender:
         provider: Optional[ModelProvider] = None,
     ) -> list[FeatureRecommendation]:
         # 1. If a live AI provider is given, generate strictly project-tailored recommendations
-        if provider is not None and not isinstance(provider, MockProvider):
+        if provider is not None:
             try:
                 prompt_text = (
                     f"Project Goal: {understanding.goal}\n"

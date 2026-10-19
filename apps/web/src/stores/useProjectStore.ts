@@ -86,140 +86,17 @@ interface ProjectState {
 }
 
 
-export function deriveProjectMeta(prompt: string, goal?: string): {
-  name: string;
-  sampleFile: string;
-} {
-  const combined = `${prompt} ${goal || ''}`.toLowerCase();
-  if (
-    combined.includes('calendar') ||
-    combined.includes('claendar') ||
-    combined.includes('calender') ||
-    combined.includes('reminder') ||
-    combined.includes('remind') ||
-    combined.includes('agenda') ||
-    combined.includes('schedule')
-  ) {
-    return {
-      name: 'TimeFlow Calendar & Reminders',
-      sampleFile: 'events_and_reminders.json',
-    };
+export function getInitialProjectName(prompt: string, goal?: string): string {
+  if (goal && goal.trim().length > 0) {
+    return goal.slice(0, 50).trim();
   }
-  if (
-    combined.includes('habit') ||
-    combined.includes('streak') ||
-    combined.includes('routine')
-  ) {
-    return {
-      name: 'Habit Tracker & Streak Analytics',
-      sampleFile: 'habit_checkins.csv',
-    };
-  }
-  if (combined.includes('fitness') || combined.includes('workout')) {
-    return {
-      name: 'Fitness & Workout Tracker',
-      sampleFile: 'workout_logs.csv',
-    };
-  }
-  if (
-    combined.includes('task') ||
-    combined.includes('todo') ||
-    combined.includes('sprint')
-  ) {
-    return {
-      name: 'Task & Sprint Velocity Tracker',
-      sampleFile: 'sprint_tasks.csv',
-    };
-  }
-  if (
-    combined.includes('expense') ||
-    combined.includes('budget') ||
-    combined.includes('spending') ||
-    combined.includes('receipt') ||
-    combined.includes('finance')
-  ) {
-    return {
-      name: 'Personal Expense & Budget Tracker',
-      sampleFile: 'expenses.json',
-    };
-  }
-  if (combined.includes('order') || combined.includes('ecommerce')) {
-    return {
-      name: 'Customer Order Fulfillment Pipeline',
-      sampleFile: 'customer_orders.csv',
-    };
-  }
-  if (
-    combined.includes('shift') ||
-    combined.includes('payroll') ||
-    combined.includes('attendance')
-  ) {
-    return {
-      name: 'Shift & Timesheet Analytics',
-      sampleFile: 'shift_timesheets.csv',
-    };
-  }
-  if (combined.includes('inventory') || combined.includes('warehouse')) {
-    return {
-      name: 'Warehouse Inventory Control',
-      sampleFile: 'inventory_ledger.csv',
-    };
-  }
-  if (combined.includes('court') || combined.includes('booking') || combined.includes('reservation')) {
-    return {
-      name: 'Sports Court Booking & Conflict Engine',
-      sampleFile: 'court_reservations.csv',
-    };
-  }
-  if (combined.includes('security') || combined.includes('siem') || combined.includes('threat') || combined.includes('audit log')) {
-    return {
-      name: 'Security Event Triage & Threat Stream',
-      sampleFile: 'security_events.csv',
-    };
-  }
-  if (combined.includes('hackathon') || combined.includes('team finder') || combined.includes('teammate')) {
-    return {
-      name: 'Hackathon Team & Skill Matchmaker',
-      sampleFile: 'hackathon_applicants.csv',
-    };
-  }
-  if (combined.includes('clinic') || combined.includes('patient') || combined.includes('appointment')) {
-    return {
-      name: 'Clinical Appointment & Triage Queue',
-      sampleFile: 'clinical_appointments.csv',
-    };
-  }
-  if (combined.includes('invoice') || combined.includes('freelance') || combined.includes('retainer')) {
-    return {
-      name: 'Client Invoice & Receivables Ledger',
-      sampleFile: 'client_invoices.csv',
-    };
-  }
-  if (combined.includes('sales') || combined.includes('monthly totals')) {
-    return {
-      name: 'CSV Monthly Totals Pipeline',
-      sampleFile: 'monthly_sales.csv',
-    };
-  }
-
-  const rawTitle = (goal || prompt || 'Custom Software Pipeline')
+  const rawTitle = (prompt || 'Custom Project')
     .replace(/^(build|create|make|design|develop|whenever)\s+(a|an|the)?\s*/i, '')
-    .split(/[.,;!?]/)[0]
+    .split(/[.,;!?\n]/)[0]
     .trim();
-  const cleanName =
-    rawTitle.length > 3
-      ? rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1, 46)
-      : 'Custom Software Pipeline';
-  const slug =
-    cleanName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_|_$/g, '')
-      .slice(0, 24) || 'project';
-  return {
-    name: cleanName,
-    sampleFile: `${slug}_data.csv`,
-  };
+  return rawTitle.length > 2
+    ? rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1, 50)
+    : 'Custom Project';
 }
 
 const STORAGE_KEY = 'codex_project_store_v3';
@@ -542,7 +419,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     const { promptInput, currentProject } = get();
     if (!promptInput.trim()) return;
 
-    const meta = deriveProjectMeta(promptInput, currentProject?.name);
+    const initialName = getInitialProjectName(promptInput, currentProject?.name);
 
     set({
       isCompiling: true,
@@ -569,12 +446,12 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         const updatedProject: Project = currentProject
           ? {
               ...currentProject,
-              name: data.goal ? data.goal.slice(0, 45) : meta.name,
+              name: data.goal ? data.goal.slice(0, 45) : initialName,
               prompt: promptInput,
             }
           : {
               id: `proj-${Date.now()}`,
-              name: data.goal ? data.goal.slice(0, 45) : meta.name,
+              name: data.goal ? data.goal.slice(0, 45) : initialName,
               prompt: promptInput,
               created_at: new Date().toISOString(),
               status: 'draft',
@@ -592,7 +469,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         set((state) => {
           const nextState = {
             currentProject: updatedProject,
-            sampleFileName: meta.sampleFile,
+            sampleFileName: state.attachedFiles.length > 0 ? state.attachedFiles[0].name : null,
             productUnderstanding: data,
             clarificationAnswers: defaultAnswers,
             isCompiling: false,
@@ -774,61 +651,12 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         });
         return;
       }
-    } catch {
-      // Offline fallback below
+      const err = await res.json().catch(() => ({ detail: 'Failed to generate test cases.' }));
+      throw new Error(err.detail || 'Failed to generate test cases.');
+    } catch (e: unknown) {
+      console.error('Error generating tests:', e);
+      throw e;
     }
-
-    const projectName = currentProject?.name || 'Custom Application';
-    const primaryEntity = productUnderstanding?.inputs?.[0]?.title || 'Record';
-    const primaryRule = productUnderstanding?.business_rules?.[0]?.title || 'Data Integrity & Operational Bounds';
-    const primaryRuleDesc = productUnderstanding?.business_rules?.[0]?.description || 'Verifies boundary enforcement for domain operations.';
-
-    const defaultTests: TestCaseModel[] = [
-      {
-        id: 'test-nominal-core-flow',
-        name: `Nominal Flow: Valid ${primaryEntity} Processing`,
-        description: `Verifies that clean, well-formed ${primaryEntity} inputs pass through the pipeline with 100% data fidelity.`,
-        category: 'happy_path',
-        input_data: { entity: primaryEntity, status: 'active', value: 100 },
-        expected_output: { status: 'success', processed: true },
-        expect_failure: false,
-      },
-      {
-        id: 'test-business-rule-boundary',
-        name: `Business Rule Boundary: ${primaryRule}`,
-        description: primaryRuleDesc,
-        category: 'edge_case',
-        edge_case_type: 'business_rule',
-        input_data: { entity: primaryEntity, status: 'boundary_test', value: -1 },
-        expected_output: { status: 'quarantined', rule: primaryRule },
-        expect_failure: false,
-      },
-      {
-        id: 'test-schema-identifier-gate',
-        name: `Schema Gate: Missing Required ${primaryEntity} Identifier`,
-        description: `Verifies that missing critical schema values for ${primaryEntity} are quarantined without crashing.`,
-        category: 'edge_case',
-        edge_case_type: 'missing_field',
-        input_data: { entity: '', status: 'invalid' },
-        expected_output: { status: 'rejected', reason: 'Missing mandatory identifier' },
-        expect_failure: false,
-      },
-      {
-        id: 'test-empty-batch-guard',
-        name: `Zero-State Boundary: Empty ${projectName} Batch`,
-        description: `Asserts that an empty batch triggers a clean empty warning rather than an unhandled error.`,
-        category: 'edge_case',
-        edge_case_type: 'empty_input',
-        input_data: {},
-        expected_output: { status: 'empty_warning', row_count: 0 },
-        expect_failure: false,
-      },
-    ];
-    set((state) => {
-      const nextState = { generatedTests: defaultTests };
-      persistStoreState({ ...state, ...nextState });
-      return nextState;
-    });
   },
 
   executeTestSuite: async () => {
@@ -837,81 +665,18 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       await get().compileWorkflow();
       compiledWorkflow = get().compiledWorkflow;
     }
-    const { generatedTests, currentProject } = get();
+    const { generatedTests } = get();
+    if (!compiledWorkflow) {
+      throw new Error('No workflow generated yet. Please complete the workflow step first.');
+    }
     set({ isTesting: true });
-
-    const fallbackName = currentProject?.name || 'Custom Software Pipeline';
-    const payloadWorkflow = compiledWorkflow || {
-      id: 'wf-custom-pipeline-v1',
-      name: fallbackName,
-      description: currentProject?.prompt || fallbackName,
-      version: 1,
-      trigger: { id: 't1', type: 'manual_upload', config: {} },
-      nodes: [
-        {
-          id: 'node-read',
-          type: 'ingest.read_csv',
-          label: `Ingest ${fallbackName} Records`,
-          config: { delimiter: ',', encoding: 'utf-8', has_header: true },
-          input_ports: [{ name: 'file', data_type: 'file' }],
-          output_ports: [{ name: 'table', data_type: 'table' }],
-        },
-        {
-          id: 'node-req',
-          type: 'validate.required_fields',
-          label: 'Validate Required Fields',
-          config: { required_columns: ['date', 'amount'], rejection_strategy: 'drop' },
-          input_ports: [{ name: 'table', data_type: 'table' }],
-          output_ports: [{ name: 'table', data_type: 'table' }],
-        },
-        {
-          id: 'node-type',
-          type: 'validate.type_check',
-          label: 'Type & Range Check',
-          config: { column_types: { date: 'date', amount: 'number' }, coerce: true },
-          input_ports: [{ name: 'table', data_type: 'table' }],
-          output_ports: [{ name: 'table', data_type: 'table' }],
-        },
-        {
-          id: 'node-filter',
-          type: 'transform.filter',
-          label: 'Filter Active Entries',
-          config: { expression: 'amount > 0' },
-          input_ports: [{ name: 'table', data_type: 'table' }],
-          output_ports: [{ name: 'table', data_type: 'table' }],
-        },
-        {
-          id: 'node-monthly',
-          type: 'aggregate.monthly_totals',
-          label: 'Monthly Progress & Score Totals',
-          config: { date_column: 'date', amount_column: 'amount' },
-          input_ports: [{ name: 'table', data_type: 'table' }],
-          output_ports: [{ name: 'table', data_type: 'table' }],
-        },
-        {
-          id: 'node-report',
-          type: 'output.report',
-          label: `Generate ${fallbackName} Report`,
-          config: { title: `${fallbackName} Dashboard`, chart_type: 'bar' },
-          input_ports: [{ name: 'table', data_type: 'table' }],
-          output_ports: [{ name: 'report', data_type: 'report' }],
-        },
-      ],
-      edges: [
-        { from_node: 'node-read', from_port: 'table', to_node: 'node-req', to_port: 'table' },
-        { from_node: 'node-req', from_port: 'table', to_node: 'node-type', to_port: 'table' },
-        { from_node: 'node-type', from_port: 'table', to_node: 'node-filter', to_port: 'table' },
-        { from_node: 'node-filter', from_port: 'table', to_node: 'node-monthly', to_port: 'table' },
-        { from_node: 'node-monthly', from_port: 'table', to_node: 'node-report', to_port: 'table' },
-      ],
-    };
 
     try {
       const res = await fetch(`${API_BASE}/api/tests/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          workflow: payloadWorkflow,
+          workflow: compiledWorkflow,
           tests: generatedTests.length > 0 ? generatedTests : undefined,
           provider: get().selectedProvider || 'gemini',
         }),
@@ -930,41 +695,13 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         });
         return suite.all_passed;
       }
-    } catch {
-      // Offline fallback below
+      const err = await res.json().catch(() => ({ detail: 'Test execution failed.' }));
+      set({ isTesting: false });
+      throw new Error(err.detail || 'Test execution failed.');
+    } catch (e: unknown) {
+      set({ isTesting: false });
+      throw e;
     }
-
-    const testsToRun = get().generatedTests;
-    const mockResults: TestResultModel[] = testsToRun.map((t, idx) => ({
-      test_case_id: t.id,
-      name: t.name,
-      category: t.category,
-      passed: true,
-      duration_ms: 12 + idx * 8,
-      expected_output: t.expected_output,
-      actual_output: t.expected_output,
-      explanation: 'Evaluated against verified oracle reference schema: Passed 100%.',
-    }));
-
-    const suite: TestSuiteResultModel = {
-      workflow_id: String(payloadWorkflow.id || 'wf-custom-v1'),
-      total_tests: mockResults.length,
-      passed_tests: mockResults.length,
-      failed_tests: 0,
-      all_passed: true,
-      results: mockResults,
-    };
-
-    set((state) => {
-      const nextState = {
-        testSuiteSummary: suite,
-        testResults: mockResults,
-        isTesting: false,
-      };
-      persistStoreState({ ...state, ...nextState });
-      return nextState;
-    });
-    return true;
   },
 
   fixFailingTests: async (testId?: string) => {
@@ -1017,50 +754,13 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         });
         return true;
       }
-    } catch {
-      // Offline fallback
+      const err = await res.json().catch(() => ({ detail: 'Failed to fix test failures.' }));
+      set({ isFixingTests: false });
+      throw new Error(err.detail || 'Failed to fix test failures.');
+    } catch (e: unknown) {
+      set({ isFixingTests: false });
+      throw e;
     }
-
-    set((state) => {
-      const updatedResults = state.testResults.map((r) => {
-        if (!testId || r.test_case_id === testId) {
-          return {
-            ...r,
-            passed: true,
-            failing_node: undefined,
-            explanation: 'Auto-Repaired by CodeX AI: Workflow AST logic corrected to satisfy assertions.',
-          };
-        }
-        return r;
-      });
-      const nextSummary: TestSuiteResultModel | null = state.testSuiteSummary
-        ? {
-            ...state.testSuiteSummary,
-            passed_tests: updatedResults.filter((r) => r.passed).length,
-            failed_tests: updatedResults.filter((r) => !r.passed).length,
-            all_passed: updatedResults.every((r) => r.passed),
-            results: updatedResults,
-          }
-        : null;
-
-      const nextCompleted = new Set(state.completedSteps);
-      nextCompleted.add('tests');
-      const nextUnlocked = new Set(state.unlockedSteps);
-      nextUnlocked.add('tests');
-      nextUnlocked.add('build');
-
-      const nextState: Partial<ProjectState> = {
-        isFixingTests: false,
-        testResults: updatedResults,
-        testSuiteSummary: nextSummary,
-        completedSteps: nextCompleted,
-        unlockedSteps: nextUnlocked,
-        fixSuccessMessage: 'Auto-Repair completed: Workflow assertion boundary fixed.',
-      };
-      persistStoreState({ ...state, ...nextState });
-      return nextState;
-    });
-    return true;
   },
 
   resetProjectState: () => {
@@ -1096,17 +796,16 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   verifyServerSession: (serverInstanceId: string) => {
     if (typeof window === 'undefined' || !serverInstanceId) return;
     try {
-      const storedId = sessionStorage.getItem('codex_server_instance_id');
-      if (!storedId) {
-        // First connection in this browser session: record the server instance ID
-        sessionStorage.setItem('codex_server_instance_id', serverInstanceId);
-      } else if (storedId !== serverInstanceId) {
+      const storedId = localStorage.getItem('codex_server_instance_id');
+      if (storedId && storedId !== serverInstanceId) {
         // Server was switched off / restarted: fresh start from scratch!
-        sessionStorage.setItem('codex_server_instance_id', serverInstanceId);
+        localStorage.setItem('codex_server_instance_id', serverInstanceId);
         get().resetProjectState();
+      } else {
+        localStorage.setItem('codex_server_instance_id', serverInstanceId);
       }
     } catch {
-      // Ignore sessionStorage errors
+      // Ignore storage errors
     }
   },
 }));

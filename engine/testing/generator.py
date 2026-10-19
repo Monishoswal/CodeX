@@ -3,8 +3,7 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
-from engine.compiler.domain_profiles import resolve_domain_profile
-from engine.compiler.providers import MockProvider, ModelProvider
+from engine.compiler.providers import ModelProvider
 from engine.compiler.schemas import ProductUnderstanding
 from engine.spec import WorkflowSpec
 from engine.testing.oracle import IndependentOracle
@@ -940,8 +939,8 @@ class TestCaseGenerator:
         understanding: Optional[ProductUnderstanding] = None,
         provider: Optional[ModelProvider] = None,
     ) -> list[TestCase]:
-        # 1. Attempt dynamic generation using Google Gemini if provider is available
-        if provider is not None and not isinstance(provider, MockProvider):
+        # 1. Attempt dynamic generation using AI provider if available
+        if provider is not None:
             try:
                 gemini_tests = cls._generate_with_gemini(
                     workflow=workflow,
@@ -959,7 +958,7 @@ class TestCaseGenerator:
         import os
 
         api_key = settings.GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY", "")
-        if api_key and not isinstance(provider, MockProvider) and (prompt or understanding):
+        if api_key and (prompt or understanding):
             try:
                 from engine.compiler.providers import GeminiProvider
 

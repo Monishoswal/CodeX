@@ -1,5 +1,5 @@
 from engine.compiler.pipeline import draft_workflow
-from engine.compiler.providers import MockProvider
+from engine.tests.mock_provider import MockProvider
 from engine.compiler.schemas import ProductUnderstanding
 from engine.recommender.engine import FeatureRecommender
 from engine.recommender.schemas import FeatureDecision, RecommendationTier

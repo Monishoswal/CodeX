@@ -10,7 +10,6 @@ from engine.compiler.evolver import WorkflowEvolver
 from engine.compiler.pipeline import clarify, compile_prompt_to_workflow, interpret
 from engine.compiler.providers import (
     GeminiProvider,
-    MockProvider,
     ModelProvider,
 )
 from engine.compiler.schemas import CompilationResult, ProductUnderstanding
@@ -21,8 +20,10 @@ from engine.versioning.diff import WorkflowDiff
 def _get_provider(provider_name: str = "gemini", req_api_key: Optional[str] = None) -> ModelProvider:
     name = (provider_name or settings.DEFAULT_MODEL_PROVIDER or "gemini").lower().strip()
     if name == "mock":
-        # Retained strictly for automated internal test suites
-        return MockProvider()
+        raise HTTPException(
+            status_code=400,
+            detail="Mock provider is disabled. Please configure a live AI provider (Gemini or Groq).",
+        )
 
     if name in ("openai", "ollama"):
         from engine.compiler.providers import OpenAICompatibleProvider
@@ -41,7 +42,7 @@ def _get_provider(provider_name: str = "gemini", req_api_key: Optional[str] = No
         )
 
     if name == "groq":
-        from engine.compiler.providers import OpenAICompatibleProvider
+        from engine.providers.groq_provider import GroqProvider
 
         groq_key = req_api_key or settings.GROQ_API_KEY or os.environ.get("GROQ_API_KEY", "")
         base_url = settings.GROQ_BASE_URL or os.environ.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
@@ -51,7 +52,7 @@ def _get_provider(provider_name: str = "gemini", req_api_key: Optional[str] = No
                 status_code=400,
                 detail="Groq API Key is not configured. Please set GROQ_API_KEY in your .env or configure it in the studio.",
             )
-        return OpenAICompatibleProvider(
+        return GroqProvider(
             api_key=groq_key,
             base_url=base_url,
             model_name=model,
@@ -219,15 +220,6 @@ def api_compile(req: CompileRequest) -> CompilationResult:
     except HTTPException:
         raise
     except Exception as e:
-        if req.provider == "mock":
-            mock_p = MockProvider()
-            return compile_prompt_to_workflow(
-                prompt=req.prompt,
-                answers=req.answers,
-                provider=mock_p,
-                max_repairs=req.max_repairs,
-                understanding=req.understanding,
-            )
         pname = (req.provider or "AI").capitalize()
         raise HTTPException(status_code=500, detail=f"{pname} Compilation Error: {str(e)}") from e
 

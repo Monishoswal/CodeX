@@ -1,5 +1,5 @@
 """
-Features and catalog routes for Ghostwriter.
+Features and catalog routes for Codex.
 GET /api/projects/{id}/features
 PATCH /api/projects/{id}/features
 """

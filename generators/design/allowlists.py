@@ -179,7 +179,4 @@ CODEX_BRAND_HEXES: frozenset[str] = frozenset(
     }
 )
 
-# Retained alias for backward compatibility
-GHOSTWRITER_BRAND_HEXES: frozenset[str] = CODEX_BRAND_HEXES
-
 FORBIDDEN_PLATFORM_MONOGRAMS: frozenset[str] = frozenset({"GW", "CX", "CODEX", "GHOSTWRITER"})

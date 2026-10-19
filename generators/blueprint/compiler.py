@@ -6,7 +6,7 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
-from engine.compiler.providers import MockProvider, ModelProvider
+from engine.compiler.providers import ModelProvider
 from generators.blueprint.archetypes import resolve_benchmark_bundle
 from generators.blueprint.schemas import AppBlueprint, DomainAnalysis
 from generators.design.contrast import validate_and_adjust_palette
@@ -120,7 +120,7 @@ def compile_domain_analysis(
 
 
 def _check_blueprint_domain_hygiene(blueprint: AppBlueprint) -> list[str]:
-    """Ensures non-CSV blueprints do not contain leaked CSV or CodeX/Ghostwriter template copy."""
+    """Ensures non-CSV blueprints do not contain leaked CSV or Codex template copy."""
     errors: list[str] = []
     has_ingest = blueprint.has_file_ingest_entity()
     serialized = json.dumps(blueprint.model_dump())
@@ -367,7 +367,7 @@ def propose_three_directions(
     proposals: list[DesignDirection] = [primary_direction.model_copy(deep=True)]
     seen_ids: set[str] = {primary_direction.direction_id}
 
-    if provider is not None and isinstance(provider, MockProvider):
+    if provider is not None:
         bundle = resolve_benchmark_bundle(prompt)
         for p in bundle.direction_proposals:
             if p.direction_id not in seen_ids and len(proposals) < 3:
@@ -509,7 +509,9 @@ def compile_adaptive_app(
     Full Stage A -> Stage B -> Stage C -> Stage D compilation pipeline.
     Returns validated DomainAnalysis, AppBlueprint, DesignDirection, 3 proposals, and report.
     """
-    active_provider = provider or MockProvider()
+    if provider is None:
+        raise ValueError("ModelProvider is required for compile_adaptive_app.")
+    active_provider = provider
     repair_log: list[StageRepairRecord] = []
 
     domain = compile_domain_analysis(

@@ -14,7 +14,7 @@ from engine.compiler.schemas import ProductUnderstanding
 from generators.blueprint.schemas import AppBlueprint
 from generators.design.schemas import DesignDirection
 
-logger = logging.getLogger("ghostwriter.gemini_synthesizer")
+logger = logging.getLogger("codex.gemini_synthesizer")
 
 FORBIDDEN_LEAKAGE_REPLACEMENTS = [
     (re.compile(r"Production\s+Verified", re.IGNORECASE), "Ready for Deployment"),

@@ -1,6 +1,5 @@
 from typing import Any, Optional, Union
-
-from engine.compiler.providers import MockProvider, ModelProvider
+from engine.compiler.providers import ModelProvider
 from engine.compiler.schemas import (
     ClarificationQuestion,
     CompilationResult,
@@ -26,22 +25,11 @@ def interpret(prompt: str, provider: ModelProvider) -> ProductUnderstanding:
         "Accurately categorize every detail as user_stated, assumption, or ai_recommendation. "
         "If ambiguous, ask up to 3 domain-specific clarification questions."
     )
-    if isinstance(provider, MockProvider):
-        return provider.generate_structured(
-            prompt=prompt,
-            system_prompt=system_prompt,
-            schema_class=ProductUnderstanding,
-        )
-    try:
-        return provider.generate_structured(
-            prompt=prompt,
-            system_prompt=system_prompt,
-            schema_class=ProductUnderstanding,
-        )
-    except Exception:
-        from engine.compiler.domain_profiles import build_domain_understanding
-
-        return build_domain_understanding(prompt)
+    return provider.generate_structured(
+        prompt=prompt,
+        system_prompt=system_prompt,
+        schema_class=ProductUnderstanding,
+    )
 
 
 def clarify(understanding: ProductUnderstanding, answers: dict[str, str]) -> ProductUnderstanding:
@@ -115,18 +103,10 @@ def _normalize_live_workflow(
             if not spec.description:
                 spec.description = understanding.summary or spec.name
             return spec
-        except Exception:
-            pass
+        except Exception as e:
+            raise ValueError(f"AI drafted workflow graph is invalid: {str(e)}") from e
 
-    from engine.compiler.domain_profiles import build_domain_workflow
-
-    base_wf = build_domain_workflow(prompt=prompt, understanding=understanding)
-    if spec and spec.name and "csv ingestion" not in spec.name.lower():
-        base_wf.name = spec.name
-    if spec and spec.description:
-        base_wf.description = spec.description
-
-    return base_wf
+    raise ValueError("AI drafted workflow must contain at least 2 nodes.")
 
 
 def draft_workflow(
@@ -137,9 +117,6 @@ def draft_workflow(
     """
     Stage 3: Draft a typed Directed Acyclic Graph (DAG) WorkflowSpec from understanding.
     """
-    from engine.compiler.domain_profiles import build_domain_workflow, resolve_domain_profile
-
-    profile = resolve_domain_profile(prompt=prompt, understanding=understanding)
     draft_prompt = (
         (f"User Request: {prompt}\n" if prompt else "")
         + f"Goal: {understanding.goal}\n"
@@ -169,25 +146,12 @@ def draft_workflow(
         "input_ports, output_ports, and config. Connect all nodes with valid edges from output port to input port."
     )
 
-    if isinstance(provider, MockProvider):
-        spec = provider.generate_structured(
-            prompt=draft_prompt,
-            system_prompt=system_prompt,
-            schema_class=WorkflowSpec,
-        )
-        if not provider.scripted_workflows:
-            return build_domain_workflow(prompt=prompt, understanding=understanding)
-        return spec
-
-    try:
-        spec = provider.generate_structured(
-            prompt=draft_prompt,
-            system_prompt=system_prompt,
-            schema_class=WorkflowSpec,
-        )
-        return _normalize_live_workflow(spec, understanding, prompt=prompt)
-    except Exception:
-        return build_domain_workflow(prompt=prompt, understanding=understanding)
+    spec = provider.generate_structured(
+        prompt=draft_prompt,
+        system_prompt=system_prompt,
+        schema_class=WorkflowSpec,
+    )
+    return _normalize_live_workflow(spec, understanding, prompt=prompt)
 
 
 def validate_workflow(spec_data: Union[WorkflowSpec, dict[str, Any]]) -> list[str]:
@@ -227,7 +191,9 @@ def compile_prompt_to_workflow(
     End-to-End Compiler Pipeline orchestrating:
     Interpret -> Clarify -> Draft -> Validate (Layer 1) -> Repair (bounded max 3 retries).
     """
-    active_provider = provider or MockProvider()
+    if provider is None:
+        raise ValueError("ModelProvider is required for compilation. None was provided.")
+    active_provider = provider
 
     # Stage 1: Interpret (or reuse existing understanding from Step 2)
     if understanding is None:

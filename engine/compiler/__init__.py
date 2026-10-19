@@ -6,7 +6,6 @@ from engine.compiler.pipeline import (
 )
 from engine.compiler.providers import (
     GeminiProvider,
-    MockProvider,
     ModelProvider,
     OpenAICompatibleProvider,
 )
@@ -25,7 +24,6 @@ __all__ = [
     "CompilationResult",
     "GeminiProvider",
     "ItemAttribution",
-    "MockProvider",
     "ModelProvider",
     "OpenAICompatibleProvider",
     "ProductUnderstanding",

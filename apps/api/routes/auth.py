@@ -1,11 +1,11 @@
-"""Authentication routes for Ghostwriter.
+"""Authentication routes for Codex.
 
 Supports user registration, sign-in, token refresh, current user retrieval, and sign-out.
 """
 
 from typing import Optional
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from apps.api.auth import (
@@ -20,7 +20,6 @@ from apps.api.database import get_db
 from apps.api.models import UserModel
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
-
 
 EMAIL_REGEX = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 
@@ -49,6 +48,18 @@ class AuthTokenResponse(BaseModel):
     user: UserResponse
 
 
+def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
+    # Set primary codex_refresh cookie
+    response.set_cookie(
+        key="codex_refresh",
+        value=refresh_token,
+        httponly=True,
+        samesite="lax",
+        secure=False,  # Set to True in production HTTPS
+        max_age=7 * 24 * 3600,
+    )
+
+
 @router.post("/register", response_model=AuthTokenResponse, status_code=status.HTTP_201_CREATED)
 def register(req: RegisterRequest, response: Response, db: Session = Depends(get_db)) -> AuthTokenResponse:
     existing = db.query(UserModel).filter(UserModel.email == req.email.lower()).first()
@@ -70,17 +81,8 @@ def register(req: RegisterRequest, response: Response, db: Session = Depends(get
     db.refresh(user)
 
     access_token = create_access_token(user_id=user.id, email=user.email)
-    refresh_token = create_refresh_token(user_id=user.id)
-
-    # Set secure HttpOnly cookie for refresh token
-    response.set_cookie(
-        key="ghostwriter_refresh",
-        value=refresh_token,
-        httponly=True,
-        samesite="lax",
-        secure=False,  # Set to True in production HTTPS
-        max_age=7 * 24 * 3600,
-    )
+    refresh_tok = create_refresh_token(user_id=user.id)
+    _set_refresh_cookie(response, refresh_tok)
 
     return AuthTokenResponse(
         access_token=access_token,
@@ -103,16 +105,8 @@ def login(req: LoginRequest, response: Response, db: Session = Depends(get_db)) 
         )
 
     access_token = create_access_token(user_id=user.id, email=user.email)
-    refresh_token = create_refresh_token(user_id=user.id)
-
-    response.set_cookie(
-        key="ghostwriter_refresh",
-        value=refresh_token,
-        httponly=True,
-        samesite="lax",
-        secure=False,
-        max_age=7 * 24 * 3600,
-    )
+    refresh_tok = create_refresh_token(user_id=user.id)
+    _set_refresh_cookie(response, refresh_tok)
 
     return AuthTokenResponse(
         access_token=access_token,
@@ -128,16 +122,18 @@ def login(req: LoginRequest, response: Response, db: Session = Depends(get_db)) 
 @router.post("/refresh", response_model=AuthTokenResponse)
 def refresh_token(
     response: Response,
+    codex_refresh: Optional[str] = Cookie(None),
     ghostwriter_refresh: Optional[str] = Cookie(None),
     db: Session = Depends(get_db),
 ) -> AuthTokenResponse:
-    if not ghostwriter_refresh:
+    token = codex_refresh or ghostwriter_refresh
+    if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Refresh token missing.",
         )
 
-    payload = decode_token(ghostwriter_refresh, expected_type="refresh")
+    payload = decode_token(token, expected_type="refresh")
     user_id = payload.get("sub")
     user = db.query(UserModel).filter(UserModel.id == user_id).first()
     if not user:
@@ -147,16 +143,8 @@ def refresh_token(
         )
 
     new_access_token = create_access_token(user_id=user.id, email=user.email)
-    new_refresh_token = create_refresh_token(user_id=user.id)
-
-    response.set_cookie(
-        key="ghostwriter_refresh",
-        value=new_refresh_token,
-        httponly=True,
-        samesite="lax",
-        secure=False,
-        max_age=7 * 24 * 3600,
-    )
+    new_refresh_tok = create_refresh_token(user_id=user.id)
+    _set_refresh_cookie(response, new_refresh_tok)
 
     return AuthTokenResponse(
         access_token=new_access_token,
@@ -181,5 +169,6 @@ def get_me(current_user: UserModel = Depends(get_current_user)) -> UserResponse:
 
 @router.post("/logout")
 def logout(response: Response) -> dict[str, str]:
+    response.delete_cookie(key="codex_refresh")
     response.delete_cookie(key="ghostwriter_refresh")
     return {"message": "Logged out successfully"}
