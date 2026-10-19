@@ -294,6 +294,7 @@ class AgentTeamCoordinator:
 def run_agent_team_build(
     prompt: str,
     project_id: str,
+    user_id: Optional[str] = None,
     selected_features: Optional[List[str]] = None,
     understanding: Optional[Any] = None,
     clarifications: Optional[Dict[str, str]] = None,
@@ -310,6 +311,7 @@ def run_agent_team_build(
     coordinator = AgentTeamCoordinator(
         sandbox=sandbox,
         project_id=project_id,
+        user_id=user_id,
         preferred_provider=preferred_provider,
         api_key=api_key,
     )

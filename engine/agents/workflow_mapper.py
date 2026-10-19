@@ -27,31 +27,24 @@ class WorkflowMapperAgent(BaseAgent):
 
         logger.info("WorkflowMapperAgent: Indexing code and mapping workflows for '%s'...", plan.app_name)
 
-        # 1. Build AST Code Index of backend functions and routes
+        # 1. Build AST Code Index of all backend functions and routes
         backend_functions: Dict[str, str] = {}  # symbol -> file
-        main_py = "backend/main.py"
-        if tool_ctx.file_exists(main_py):
-            code = tool_ctx.read_file(main_py)
-            try:
-                tree = ast.parse(code)
-                for ast_item in ast.walk(tree):
-                    if isinstance(ast_item, ast.FunctionDef):
-                        backend_functions[ast_item.name.lower()] = f"{main_py}:{ast_item.name}"
-            except Exception as e:
-                logger.warning("Could not parse %s: %s", main_py, e)
-
-        # Index backend test functions
         test_functions: Set[str] = set()
-        test_py = "backend/test_api.py"
-        if tool_ctx.file_exists(test_py):
-            code = tool_ctx.read_file(test_py)
-            try:
-                tree = ast.parse(code)
-                for ast_item in ast.walk(tree):
-                    if isinstance(ast_item, ast.FunctionDef) and ast_item.name.startswith("test_"):
-                        test_functions.add(ast_item.name)
-            except Exception:
-                pass
+
+        for fpath in tool_ctx.list_files():
+            if fpath.startswith("backend/") and fpath.endswith(".py"):
+                code = tool_ctx.read_file(fpath)
+                try:
+                    tree = ast.parse(code)
+                    is_test_file = "test" in fpath.lower()
+                    for ast_item in ast.walk(tree):
+                        if isinstance(ast_item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            if is_test_file and ast_item.name.startswith("test_"):
+                                test_functions.add(ast_item.name)
+                            elif not is_test_file:
+                                backend_functions[ast_item.name.lower()] = f"{fpath}:{ast_item.name}"
+                except Exception as e:
+                    logger.warning("Could not parse %s: %s", fpath, e)
 
 
         # 2. Map workflow steps and nodes

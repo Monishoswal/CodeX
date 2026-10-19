@@ -1,6 +1,7 @@
 import abc
 import time
 import uuid
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 from pydantic import BaseModel
@@ -97,6 +98,7 @@ class BaseAgent(abc.ABC):
         record.error_message = err_msg
         record.latency_ms = latency_ms
         record.output_tokens = total_tokens
+        record.updated_at = datetime.now(timezone.utc).isoformat()
         persist_agent_run(record)
 
         event_type = AgentEventType.AGENT_COMPLETED if success else AgentEventType.AGENT_FAILED

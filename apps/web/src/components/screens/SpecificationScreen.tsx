@@ -157,7 +157,7 @@ export const SpecificationScreen: React.FC = () => {
     setActiveStep('workflow');
   };
 
-  const isVerified = validationErrors.length === 0;
+  const isVerified = (validationErrors?.length ?? 0) === 0;
 
   const nodes = Array.isArray(activeWorkflow?.nodes)
     ? (activeWorkflow.nodes as Array<Record<string, unknown>>)

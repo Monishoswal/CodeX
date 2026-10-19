@@ -4,12 +4,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from apps.api.auth import get_current_user_optional
 from apps.api.database import SessionLocal
-from apps.api.models import AdaptiveGenerationRecord
+from apps.api.models import AdaptiveGenerationRecord, UserModel
 from apps.api.routes.compiler import _get_provider
 from engine.compiler.schemas import ProductUnderstanding
 from engine.spec import WorkflowSpec
@@ -199,7 +200,10 @@ def synthesize_seed_data_for_blueprint(
 
 
 @router.post("", response_model=GeneratedAppManifest)
-def api_generate_app(req: GenerateAppRequest) -> GeneratedAppManifest:
+def api_generate_app(
+    req: GenerateAppRequest,
+    current_user: Optional[UserModel] = Depends(get_current_user_optional),
+) -> GeneratedAppManifest:
     try:
         # Build synthesis prompt from requirements, clarifications, and features
         prompt_parts: list[str] = []
@@ -315,6 +319,7 @@ def api_generate_app(req: GenerateAppRequest) -> GeneratedAppManifest:
             plan, sandbox, verification, report, manifest = run_agent_team_build(
                 prompt=search_hint,
                 project_id=target_project_id,
+                user_id=current_user.id if current_user else None,
                 selected_features=all_features,
                 understanding=req.understanding,
                 clarifications=req.clarifications,

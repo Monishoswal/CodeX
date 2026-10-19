@@ -62,7 +62,9 @@ class SecurityReviewerAgent(BaseAgent):
                 )
 
             # Check for Wildcard CORS with credentials
-            if 'allow_origins=["*"]' in code.replace(" ", "") and "allow_credentials=True" in code.replace(" ", ""):
+            cors_wildcard = bool(re.search(r"allow_origins\s*=\s*\[\s*['\"]\*['\"]\s*\]", code))
+            cors_creds = bool(re.search(r"allow_credentials\s*=\s*True", code))
+            if cors_wildcard and cors_creds:
                 findings.append(
                     SecurityFinding(
                         id="SEC-CORS-WILDCARD",
@@ -80,9 +82,13 @@ class SecurityReviewerAgent(BaseAgent):
                     if ep.auth_required:
                         # Ensure route definition mentions auth or Depends(get_current_user)
                         route_pattern = re.escape(ep.path)
-                        match = re.search(rf"@app\.[a-z]+\([\"']{route_pattern}[\"'].*?\)\s*\n\s*(?:async\s+)?def\s+([a-zA-Z0-9_]+)\((.*?)\):", code, re.DOTALL)
+                        match = re.search(
+                            rf"@(app|router)\.[a-z]+\([\"']{route_pattern}[\"'].*?\)\s*(?:async\s+)?def\s+([a-zA-Z0-9_]+)\((.*?)\):",
+                            code,
+                            re.DOTALL,
+                        )
                         if match:
-                            func_args = match.group(2)
+                            func_args = match.group(3)
                             if "user" not in func_args and "auth" not in func_args and "token" not in func_args:
                                 findings.append(
                                     SecurityFinding(
@@ -95,21 +101,22 @@ class SecurityReviewerAgent(BaseAgent):
                                     )
                                 )
 
-        # 2. Audit frontend code for dangerouslySetInnerHTML
-        app_tsx = "frontend/src/App.tsx"
-        if tool_ctx.file_exists(app_tsx):
-            fe_code = tool_ctx.read_file(app_tsx)
-            if "dangerouslySetInnerHTML" in fe_code:
-                findings.append(
-                    SecurityFinding(
-                        id="SEC-XSS-DANGEROUS-HTML",
-                        severity="high",
-                        category="xss",
-                        file_path=app_tsx,
-                        description="dangerouslySetInnerHTML detected in React component.",
-                        proposed_patch="Use standard React JSX text nodes or DOMPurify.",
+        # 2. Audit frontend code for dangerouslySetInnerHTML across all components/pages
+        for fpath in tool_ctx.list_files():
+            if fpath.startswith("frontend/") and (fpath.endswith(".tsx") or fpath.endswith(".jsx") or fpath.endswith(".ts")):
+                fe_code = tool_ctx.read_file(fpath)
+                if "dangerouslySetInnerHTML" in fe_code:
+                    clean_id = fpath.replace("/", "_").replace(".", "_")
+                    findings.append(
+                        SecurityFinding(
+                            id=f"SEC-XSS-DANGEROUS-HTML-{clean_id}",
+                            severity="high",
+                            category="xss",
+                            file_path=fpath,
+                            description=f"dangerouslySetInnerHTML detected in '{fpath}'.",
+                            proposed_patch="Use standard React JSX text nodes or DOMPurify.",
+                        )
                     )
-                )
 
         report = SecurityFindings(
             findings=findings,

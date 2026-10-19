@@ -102,7 +102,8 @@ def generate_typescript_client(contract: ApiContract) -> str:
             fetch_options.append("body: JSON.stringify(payload)")
 
         opts_str = ", ".join(fetch_options)
-        lines.append(f"  const res = await fetch(`{path_template}`, {{ {opts_str} }});")
+        url_expr = path_template if path_template.startswith("/api") else f"${{API_BASE}}/{path_template.lstrip('/')}"
+        lines.append(f"  const res = await fetch(`{url_expr}`, {{ {opts_str} }});")
         lines.append("  if (!res.ok) {")
         lines.append("    const errText = await res.text();")
         lines.append(f"    throw new Error(`API error ${{res.status}} on {ep.path}: ${{errText}}`);")

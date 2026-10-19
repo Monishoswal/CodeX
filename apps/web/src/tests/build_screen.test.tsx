@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { BuildScreen } from '../components/screens/BuildScreen';
 
 const mockManifest = {
@@ -226,5 +226,22 @@ describe('BuildScreen Milestone D6 Adaptive Controls', () => {
     expect(screen.getByTestId('before-after-token-diff')).toBeDefined();
     expect(screen.getByTestId('revert-look-btn')).toBeDefined();
     expect(screen.getByTestId('regenerate-look-btn')).toBeDefined();
+  });
+
+  it('renders Subagent Team Timeline tab and team toggle', async () => {
+    render(<BuildScreen />);
+
+    const teamTab = screen.getByTestId('tab-subagents-timeline');
+    expect(teamTab).toBeDefined();
+
+    fireEvent.click(teamTab);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('subagents-timeline-section')).toBeDefined();
+    });
+
+    expect(screen.getByText('Codex Specialized Subagent Engineering Team')).toBeDefined();
+    expect(screen.getByLabelText('Use Subagent Team')).toBeDefined();
+    expect(screen.getByText('Subagent Team Ready')).toBeDefined();
   });
 });
