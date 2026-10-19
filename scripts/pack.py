@@ -3,35 +3,54 @@ import shutil
 import zipfile
 from pathlib import Path
 
-src = Path(__file__).resolve().parent.parent
-dest = Path(r"C:\Users\SHUBHANGI\.gemini\antigravity\scratch\ghostwriter.zip")
-artifact_dest = Path(
-    r"C:\Users\SHUBHANGI\.gemini\antigravity\brain\85736784-0def-46b3-a62f-d2f8c6a90b25\ghostwriter.zip"
-)
+# Workspace root
+workspace_root = Path(r"c:\Users\Monish\Downloads\codex_platform")
+dest_workspace = workspace_root / "codex_platform_latest.zip"
+dest_artifact = Path(r"C:\Users\Monish\.gemini\antigravity\brain\01a68e9f-6e33-43b8-8475-ef26de7d55f7\codex_platform_latest.zip")
 
-exclude_dirs = {
+exclude_dir_names = {
+    ".clean_venv",
     ".venv",
     "node_modules",
     "__pycache__",
     ".pytest_cache",
     ".mypy_cache",
     ".ruff_cache",
-    ".git",
     "dist",
+    ".git",
 }
 
-print(f"Creating zip from {src}...")
-with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
-    for root, dirs, files in os.walk(src):
-        dirs[:] = [d for d in dirs if d not in exclude_dirs and not d.endswith(".egg-info")]
+print(f"Creating zip from {workspace_root}...")
+
+included_files_count = 0
+total_uncompressed_bytes = 0
+
+with zipfile.ZipFile(dest_workspace, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+    for root, dirs, files in os.walk(workspace_root):
+        # Filter directories in-place
+        dirs[:] = [d for d in dirs if d not in exclude_dir_names and not d.endswith(".egg-info")]
+        
         for f in files:
             fp = Path(root) / f
-            # Exclude zip itself and temp files
-            if fp.suffix == ".zip" or fp.name.endswith(".pyc"):
+            # Exclude existing zip archives, pyc files, and scratch/lock temp files
+            if fp.suffix in (".zip", ".pyc") or f.endswith("~"):
                 continue
-            arcname = Path("ghostwriter") / fp.relative_to(src)
+            
+            rel_path = fp.relative_to(workspace_root)
+            arcname = str(rel_path).replace("\\", "/")
             zf.write(fp, arcname)
+            included_files_count += 1
+            total_uncompressed_bytes += fp.stat().st_size
 
-shutil.copy2(dest, artifact_dest)
-print(f"Zip successfully created at: {dest} ({dest.stat().st_size / 1024:.1f} KB)")
-print(f"Artifact copy created at: {artifact_dest}")
+# Copy to conversation artifact directory as well
+dest_artifact.parent.mkdir(parents=True, exist_ok=True)
+shutil.copy2(dest_workspace, dest_artifact)
+
+zip_size_mb = dest_workspace.stat().st_size / (1024 * 1024)
+uncompressed_mb = total_uncompressed_bytes / (1024 * 1024)
+
+print(f"[SUCCESS] Packaged {included_files_count} files.")
+print(f"Uncompressed size: {uncompressed_mb:.2f} MB")
+print(f"Compressed size:   {zip_size_mb:.2f} MB")
+print(f"Workspace Zip:     {dest_workspace}")
+print(f"Artifact Zip:      {dest_artifact}")
