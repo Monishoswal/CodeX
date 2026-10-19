@@ -1,0 +1,1039 @@
+{
+  "record": {
+    "run_id": "99d7fc37-3580-4b15-808c-32e1037c05c6",
+    "workflow_id": "habit_tracker_pipeline_01",
+    "workflow_version": 1,
+    "status": "success",
+    "started_at": "2026-10-13T00:20:46.294546+00:00",
+    "completed_at": "2026-10-13T00:20:46.305191+00:00",
+    "total_duration_ms": 10.77,
+    "input_hash": "742c51e603e32998684d8c3d975a6a0815797cbb331f84e2a28b90e586172dc6",
+    "output_hash": "2fff468935db5063ea2b34e31b8b59eddbba1074cb76d6ae6c2ef87017ab0066",
+    "input_snapshot": {
+      "file": "date,amount,category\n2026-01-15,100.00,Morning Meditation\n2026-01-18,60.00,30m Deep Reading\n2026-01-22,90.00,Strength Workout\n2026-02-05,120.00,Morning Meditation\n2026-02-14,75.00,30m Deep Reading\n2026-03-01,110.00,Morning Meditation\n2026-03-20,85.00,Strength Workout\n",
+      "file_in": "date,amount,category\n2026-01-15,100.00,Morning Meditation\n2026-01-18,60.00,30m Deep Reading\n2026-01-22,90.00,Strength Workout\n2026-02-05,120.00,Morning Meditation\n2026-02-14,75.00,30m Deep Reading\n2026-03-01,110.00,Morning Meditation\n2026-03-20,85.00,Strength Workout\n"
+    },
+    "node_results": {
+      "node_ingest_habits": {
+        "node_id": "node_ingest_habits",
+        "status": "success",
+        "duration_ms": 0.5,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "date": "2026-01-15",
+              "amount": "100.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "60.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "90.00",
+              "category": "Strength Workout"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "120.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "75.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "110.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "85.00",
+              "category": "Strength Workout"
+            }
+          ],
+          "table_out": [
+            {
+              "date": "2026-01-15",
+              "amount": "100.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "60.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "90.00",
+              "category": "Strength Workout"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "120.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "75.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "110.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "85.00",
+              "category": "Strength Workout"
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "file": "date,amount,category\n2026-01-15,100.00,Morning Meditation\n2026-01-18,60.00,30m Deep Reading\n2026-01-"
+        },
+        "outputs_summary": {
+          "rows": 7,
+          "columns": [
+            "date",
+            "amount",
+            "category"
+          ]
+        }
+      },
+      "node_validate_fields": {
+        "node_id": "node_validate_fields",
+        "status": "success",
+        "duration_ms": 0.05,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "valid_table": [
+            {
+              "date": "2026-01-15",
+              "amount": "100.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "60.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "90.00",
+              "category": "Strength Workout"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "120.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "75.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "110.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "85.00",
+              "category": "Strength Workout"
+            }
+          ],
+          "valid_out": [
+            {
+              "date": "2026-01-15",
+              "amount": "100.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "60.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "90.00",
+              "category": "Strength Workout"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "120.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "75.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "110.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "85.00",
+              "category": "Strength Workout"
+            }
+          ],
+          "table": [
+            {
+              "date": "2026-01-15",
+              "amount": "100.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "60.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "90.00",
+              "category": "Strength Workout"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "120.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "75.00",
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "110.00",
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "85.00",
+              "category": "Strength Workout"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node_type_check": {
+        "node_id": "node_type_check",
+        "status": "success",
+        "duration_ms": 1.58,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "date": "2026-01-15",
+              "amount": 100.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": 60.0,
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 90.0,
+              "category": "Strength Workout"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": 120.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": 75.0,
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": 110.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": 85.0,
+              "category": "Strength Workout"
+            }
+          ],
+          "valid_out": [
+            {
+              "date": "2026-01-15",
+              "amount": 100.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": 60.0,
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 90.0,
+              "category": "Strength Workout"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": 120.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": 75.0,
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": 110.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": 85.0,
+              "category": "Strength Workout"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node_filter_completed": {
+        "node_id": "node_filter_completed",
+        "status": "success",
+        "duration_ms": 0.35,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "date": "2026-01-15",
+              "amount": 100.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": 60.0,
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 90.0,
+              "category": "Strength Workout"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": 120.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": 75.0,
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": 110.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": 85.0,
+              "category": "Strength Workout"
+            }
+          ],
+          "matched_out": [
+            {
+              "date": "2026-01-15",
+              "amount": 100.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": 60.0,
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 90.0,
+              "category": "Strength Workout"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": 120.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": 75.0,
+              "category": "30m Deep Reading"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": 110.0,
+              "category": "Morning Meditation"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": 85.0,
+              "category": "Strength Workout"
+            }
+          ],
+          "unmatched_out": [],
+          "rejected_table": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "matched_rows": 7,
+          "filtered_rows": 0
+        }
+      },
+      "node_aggregate_monthly": {
+        "node_id": "node_aggregate_monthly",
+        "status": "success",
+        "duration_ms": 0.08,
+        "row_count_in": 7,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 250.0,
+              "record_count": 3,
+              "average_amount": 83.33
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 195.0,
+              "record_count": 2,
+              "average_amount": 97.5
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 195.0,
+              "record_count": 2,
+              "average_amount": 97.5
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 250.0,
+              "record_count": 3,
+              "average_amount": 83.33
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 195.0,
+              "record_count": 2,
+              "average_amount": 97.5
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 195.0,
+              "record_count": 2,
+              "average_amount": 97.5
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "input_rows": 7
+        },
+        "outputs_summary": {
+          "monthly_aggregates": 3,
+          "total_revenue": 640.0
+        }
+      },
+      "node_quality_assert": {
+        "node_id": "node_quality_assert",
+        "status": "success",
+        "duration_ms": 6.33,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 250.0,
+              "record_count": 3,
+              "average_amount": 83.33
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 195.0,
+              "record_count": 2,
+              "average_amount": 97.5
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 195.0,
+              "record_count": 2,
+              "average_amount": 97.5
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 250.0,
+              "record_count": 3,
+              "average_amount": 83.33
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 195.0,
+              "record_count": 2,
+              "average_amount": 97.5
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 195.0,
+              "record_count": 2,
+              "average_amount": 97.5
+            }
+          ],
+          "passed_out": true
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "row_count": 3
+        },
+        "outputs_summary": {
+          "assertion": "passed",
+          "rule": "row_count > 0"
+        }
+      },
+      "node_output_report": {
+        "node_id": "node_output_report",
+        "status": "success",
+        "duration_ms": 0.01,
+        "row_count_in": 3,
+        "row_count_out": 1,
+        "rejected_count": 0,
+        "outputs": {
+          "report": {
+            "title": "Habit Progress & Streak Dashboard",
+            "chart_type": "bar",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 250.0,
+                "record_count": 3,
+                "average_amount": 83.33
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 195.0,
+                "record_count": 2,
+                "average_amount": 97.5
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 195.0,
+                "record_count": 2,
+                "average_amount": 97.5
+              }
+            ]
+          },
+          "report_out": {
+            "title": "Habit Progress & Streak Dashboard",
+            "chart_type": "bar",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 250.0,
+                "record_count": 3,
+                "average_amount": 83.33
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 195.0,
+                "record_count": 2,
+                "average_amount": 97.5
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 195.0,
+                "record_count": 2,
+                "average_amount": 97.5
+              }
+            ]
+          }
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "table_rows": 3
+        },
+        "outputs_summary": {
+          "report_title": "Habit Progress & Streak Dashboard",
+          "records": 3
+        }
+      },
+      "node_export_csv": {
+        "node_id": "node_export_csv",
+        "status": "success",
+        "duration_ms": 0.14,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "file": "month,total_amount,record_count,average_amount\r\n2026-01,250.0,3,83.33\r\n2026-02,195.0,2,97.5\r\n2026-03,195.0,2,97.5\r\n",
+          "file_out": "month,total_amount,record_count,average_amount\r\n2026-01,250.0,3,83.33\r\n2026-02,195.0,2,97.5\r\n2026-03,195.0,2,97.5\r\n",
+          "filename": "export_data.csv"
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "rows_to_export": 3
+        },
+        "outputs_summary": {
+          "filename": "export_data.csv",
+          "bytes": 115
+        }
+      }
+    },
+    "final_outputs": {
+      "report": {
+        "title": "Habit Progress & Streak Dashboard",
+        "chart_type": "bar",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 250.0,
+            "record_count": 3,
+            "average_amount": 83.33
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 195.0,
+            "record_count": 2,
+            "average_amount": 97.5
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 195.0,
+            "record_count": 2,
+            "average_amount": 97.5
+          }
+        ]
+      },
+      "report_out": {
+        "title": "Habit Progress & Streak Dashboard",
+        "chart_type": "bar",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 250.0,
+            "record_count": 3,
+            "average_amount": 83.33
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 195.0,
+            "record_count": 2,
+            "average_amount": 97.5
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 195.0,
+            "record_count": 2,
+            "average_amount": 97.5
+          }
+        ]
+      },
+      "file": "month,total_amount,record_count,average_amount\r\n2026-01,250.0,3,83.33\r\n2026-02,195.0,2,97.5\r\n2026-03,195.0,2,97.5\r\n",
+      "file_out": "month,total_amount,record_count,average_amount\r\n2026-01,250.0,3,83.33\r\n2026-02,195.0,2,97.5\r\n2026-03,195.0,2,97.5\r\n",
+      "filename": "export_data.csv"
+    },
+    "errors": []
+  },
+  "workflow": {
+    "id": "habit_tracker_pipeline_01",
+    "name": "Daily Habit Tracker & Progress Pipeline",
+    "version": 1,
+    "description": "A comprehensive pipeline to ingest, validate, filter, and calculate monthly consistency reports and streak totals for daily habit logs.",
+    "trigger": {
+      "id": "trigger_habit_schedule",
+      "type": "schedule",
+      "config": {
+        "cron": "0 0 * * *"
+      }
+    },
+    "inputs": [
+      {
+        "name": "Habit check-in logs",
+        "data_type": "table",
+        "table_schema": [
+          {
+            "name": "user_id",
+            "data_type": "string",
+            "required": true,
+            "description": "Unique user identifier"
+          },
+          {
+            "name": "habit_id",
+            "data_type": "string",
+            "required": true,
+            "description": "Unique habit identifier"
+          },
+          {
+            "name": "check_in_date",
+            "data_type": "date",
+            "required": true,
+            "description": "Date of the habit check-in"
+          },
+          {
+            "name": "completed",
+            "data_type": "boolean",
+            "required": true,
+            "description": "Flag indicating if habit was completed"
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "node_ingest_habits",
+        "type": "ingest.read_csv",
+        "label": "Ingest Daily Habit Check-Ins",
+        "category": "ingest",
+        "config": {
+          "delimiter": ",",
+          "has_header": true,
+          "encoding": "utf-8"
+        },
+        "input_ports": [
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node_validate_fields",
+        "type": "validate.required_fields",
+        "label": "Validate Habit & Streak Fields",
+        "category": "validate",
+        "config": {
+          "required_columns": [
+            "date",
+            "amount"
+          ],
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_table",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node_type_check",
+        "type": "validate.type_check",
+        "label": "Verify Completion Scores & Types",
+        "category": "validate",
+        "config": {
+          "column_types": {
+            "date": "date",
+            "amount": "number"
+          },
+          "coerce": true
+        },
+        "input_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node_filter_completed",
+        "type": "transform.filter",
+        "label": "Filter Completed Daily Habits",
+        "category": "transform",
+        "config": {
+          "expression": "amount > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node_aggregate_monthly",
+        "type": "aggregate.monthly_totals",
+        "label": "Calculate Monthly Consistency & Streaks",
+        "category": "aggregate",
+        "config": {
+          "date_column": "date",
+          "amount_column": "amount"
+        },
+        "input_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node_quality_assert",
+        "type": "quality.assert",
+        "label": "Assert Habit Log Integrity",
+        "category": "quality",
+        "config": {
+          "rule": "row_count > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node_output_report",
+        "type": "output.report",
+        "label": "Habit Progress & Streak Dashboard",
+        "category": "output",
+        "config": {
+          "title": "Habit Progress & Streak Dashboard",
+          "chart_type": "bar"
+        },
+        "input_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "report",
+            "data_type": "report",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node_export_csv",
+        "type": "output.export_csv",
+        "label": "Export Habit Summary CSV",
+        "category": "output",
+        "config": {
+          "filename": "export_data.csv",
+          "protect_formula_injection": true
+        },
+        "input_ports": [
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-1",
+        "from_node": "node_ingest_habits",
+        "from_port": "table",
+        "to_node": "node_validate_fields",
+        "to_port": "table"
+      },
+      {
+        "id": "e-2",
+        "from_node": "node_validate_fields",
+        "from_port": "valid_table",
+        "to_node": "node_type_check",
+        "to_port": "table"
+      },
+      {
+        "id": "e-3",
+        "from_node": "node_type_check",
+        "from_port": "table",
+        "to_node": "node_filter_completed",
+        "to_port": "table"
+      },
+      {
+        "id": "e-4",
+        "from_node": "node_filter_completed",
+        "from_port": "table",
+        "to_node": "node_aggregate_monthly",
+        "to_port": "table"
+      },
+      {
+        "id": "e-5",
+        "from_node": "node_aggregate_monthly",
+        "from_port": "table",
+        "to_node": "node_quality_assert",
+        "to_port": "table"
+      },
+      {
+        "id": "e-out-1",
+        "from_node": "node_quality_assert",
+        "from_port": "table",
+        "to_node": "node_output_report",
+        "to_port": "table"
+      },
+      {
+        "id": "e-out-2",
+        "from_node": "node_quality_assert",
+        "from_port": "table",
+        "to_node": "node_export_csv",
+        "to_port": "table"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Habit progress report",
+        "data_type": "report",
+        "table_schema": null
+      }
+    ],
+    "tests": [
+      {
+        "id": "test_habit_pipeline_valid",
+        "name": "Test Valid Habit Check-In Aggregation",
+        "category": "unit",
+        "input_snapshot": {
+          "user_id": "usr_001",
+          "habit_id": "hab_meditation",
+          "check_in_date": "2023-10-01",
+          "completed": true
+        },
+        "expected_output": {
+          "completed_days_count": 1
+        },
+        "expect_failure": false,
+        "expected_failure_node": null
+      }
+    ]
+  }
+}

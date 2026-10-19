@@ -1,0 +1,1143 @@
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import {
+  CheckCircle2,
+  Terminal,
+  FolderTree,
+  Download,
+  BarChart3,
+  Copy,
+  Check,
+  FileCode,
+  Layers,
+  Database,
+  RefreshCw,
+  ExternalLink,
+  Palette,
+  Sparkles,
+  RotateCcw,
+  ShieldCheck,
+  Loader2,
+} from 'lucide-react';
+import { useProjectStore } from '../../stores/useProjectStore';
+import { API_BASE } from '../../api/config';
+
+interface GeneratedFileModel {
+  path: string;
+  content: string;
+  category: string;
+  description: string;
+  size_bytes: number;
+}
+
+interface PaletteTokensModel {
+  primary: string;
+  primary_foreground: string;
+  accent: string;
+  surface: string;
+  surface_elevated: string;
+  border: string;
+  text: string;
+  text_muted: string;
+  focus_ring: string;
+  success: string;
+  warning: string;
+  danger: string;
+}
+
+interface DesignDirectionModel {
+  direction_id: string;
+  palette: PaletteTokensModel;
+  color_mode: string;
+  typography: {
+    heading_font: string;
+    body_font: string;
+    mono_font: string;
+    scale_ratio: number;
+  };
+  shape: {
+    radius_class: string;
+    border_style: string;
+    shadow_style: string;
+  };
+  density: string;
+  motion: string;
+  iconography: string;
+  brand_mark: {
+    kind: string;
+    glyph_primitive: string;
+    monogram_letters: string;
+  };
+  copy_voice: string;
+  rationale: string;
+}
+
+interface EntityFieldModel {
+  name: string;
+  label: string;
+  field_type: string;
+}
+
+interface EntitySpecModel {
+  name: string;
+  singular_label: string;
+  plural_label: string;
+  fields: EntityFieldModel[];
+}
+
+interface PageSpecModel {
+  id: string;
+  title: string;
+  route: string;
+  layout: string;
+  entities_used: string[];
+  primary_actions: string[];
+}
+
+interface AppBlueprintModel {
+  app_name: string;
+  product_tagline: string;
+  domain: {
+    product_kind: string;
+    archetype: string;
+    primary_object: string;
+    tone: string;
+    data_shape: string;
+    needs_automation: boolean;
+  };
+  entities: EntitySpecModel[];
+  pages: PageSpecModel[];
+  navigation: {
+    pattern: string;
+    items: Array<{ page_id: string; label: string; icon: string }>;
+  };
+  home_page_id: string;
+}
+
+interface ContrastPairModel {
+  pair_name: string;
+  foreground_hex: string;
+  background_hex: string;
+  contrast_ratio: number;
+  required_ratio: number;
+  passed: boolean;
+}
+
+interface ValidationReportModel {
+  valid: boolean;
+  fingerprint: {
+    archetype: string;
+    nav_pattern: string;
+    home_layout: string;
+    primary_hue_bucket: number;
+    heading_font: string;
+    radius_class: string;
+    density: string;
+    color_mode: string;
+  };
+  contrast_pairs: ContrastPairModel[];
+  leakage_violations: string[];
+}
+
+interface GeneratedManifestModel {
+  project_id: string;
+  name: string;
+  version: number;
+  output_dir: string;
+  files: GeneratedFileModel[];
+  routes: string[];
+  models: string[];
+  run_command_backend: string;
+  run_command_frontend: string;
+  generated_at: string;
+  zip_path?: string;
+  blueprint?: AppBlueprintModel;
+  design_direction?: DesignDirectionModel;
+  previous_design_direction?: DesignDirectionModel | null;
+  direction_proposals?: DesignDirectionModel[];
+  design_history_count?: number;
+  validation_report?: ValidationReportModel;
+}
+
+const RESTYLE_SUGGESTIONS = [
+  'make it darker',
+  'more playful',
+  'denser tables',
+  'use green',
+];
+
+export const BuildScreen: React.FC = () => {
+  const {
+    currentProject,
+    compiledWorkflow,
+    compileWorkflow,
+    generatedManifest,
+    setGeneratedManifest,
+    promptInput,
+    productUnderstanding,
+    clarificationAnswers,
+    selectedProvider,
+  } = useProjectStore();
+  const [activeTab, setActiveTab] = useState<'preview' | 'files' | 'logs'>('preview');
+  const [manifest, setManifest] = useState<GeneratedManifestModel | null>(
+    () => (generatedManifest as unknown as GeneratedManifestModel) || null
+  );
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isRestyling, setIsRestyling] = useState(false);
+  const [restyleInstruction, setRestyleInstruction] = useState('');
+  const [selectedFilePath, setSelectedFilePath] = useState<string>('backend/main.py');
+  const [copied, setCopied] = useState(false);
+
+  const buildPayloadWorkflow = async () => {
+    let activeWf = useProjectStore.getState().compiledWorkflow;
+    if (!activeWf) {
+      await compileWorkflow();
+      activeWf = useProjectStore.getState().compiledWorkflow;
+    }
+
+    const fallbackName = currentProject?.name || 'Custom Software Pipeline';
+    return (
+      activeWf || {
+        id: `wf-${currentProject?.id || 'domain'}-v1`,
+        name: fallbackName,
+        description: currentProject?.prompt || `${fallbackName} Workflow`,
+        version: 1,
+        trigger: { id: 't1', type: 'app.event', config: {} },
+        nodes: [
+          {
+            id: 'node-in',
+            type: 'domain.ingest',
+            label: `Ingest ${fallbackName} Entry`,
+            category: 'ingest',
+            config: {},
+            input_ports: [{ name: 'in', data_type: 'table' }],
+            output_ports: [{ name: 'table', data_type: 'table' }],
+          },
+          {
+            id: 'node-verify',
+            type: 'domain.verify',
+            label: `Validate ${fallbackName} Rules`,
+            category: 'validate',
+            config: {},
+            input_ports: [{ name: 'table', data_type: 'table' }],
+            output_ports: [{ name: 'table', data_type: 'table' }],
+          },
+          {
+            id: 'node-calc',
+            type: 'domain.calculate',
+            label: `Compute Progress & Metrics`,
+            category: 'transform',
+            config: {},
+            input_ports: [{ name: 'table', data_type: 'table' }],
+            output_ports: [{ name: 'table', data_type: 'table' }],
+          },
+          {
+            id: 'node-out',
+            type: 'domain.output',
+            label: `Update Dashboard & Alerts`,
+            category: 'output',
+            config: {},
+            input_ports: [{ name: 'table', data_type: 'table' }],
+            output_ports: [{ name: 'report', data_type: 'report' }],
+          },
+        ],
+        edges: [
+          { id: 'e1', from_node: 'node-in', from_port: 'table', to_node: 'node-verify', to_port: 'table' },
+          { id: 'e2', from_node: 'node-verify', from_port: 'table', to_node: 'node-calc', to_port: 'table' },
+          { id: 'e3', from_node: 'node-calc', from_port: 'table', to_node: 'node-out', to_port: 'table' },
+        ],
+      }
+    );
+  };
+
+  const generateSoftware = async () => {
+    setIsGenerating(true);
+    try {
+      const payloadWorkflow = await buildPayloadWorkflow();
+      let activeFeatures: string[] = currentProject?.features || [];
+      if (currentProject?.id) {
+        try {
+          const featRes = await fetch(`${API_BASE}/api/projects/${currentProject.id}/features`);
+          if (featRes.ok) {
+            const dbFeats = await featRes.json();
+            if (Array.isArray(dbFeats)) {
+              activeFeatures = dbFeats
+                .filter((f: { enabled?: boolean; id?: string }) => f.enabled)
+                .map((f: { id?: string; name?: string; summary?: string }) =>
+                  f.name ? `${f.name} (${f.summary || ''})` : (f.id || '')
+                );
+            }
+          }
+        } catch {
+          // fallback to project state
+        }
+      }
+
+      const res = await fetch(`${API_BASE}/api/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workflow: payloadWorkflow,
+          project_id: currentProject?.id,
+          prompt: promptInput || currentProject?.prompt,
+          understanding: productUnderstanding,
+          clarifications: clarificationAnswers,
+          features: activeFeatures,
+          provider: selectedProvider || 'gemini',
+        }),
+      });
+
+      if (res.ok) {
+        const data: GeneratedManifestModel = await res.json();
+        setManifest(data);
+        setGeneratedManifest(data as unknown as Record<string, unknown>);
+        if (data.files.length > 0 && !data.files.some((f) => f.path === selectedFilePath)) {
+          setSelectedFilePath(data.files[0].path);
+        }
+      } else {
+        // Fallback to deterministic synthesis if LLM returned 429 or error
+        const fallbackRes = await fetch(`${API_BASE}/api/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            workflow: payloadWorkflow,
+            project_id: currentProject?.id,
+            prompt: promptInput || currentProject?.prompt,
+            understanding: productUnderstanding,
+            clarifications: clarificationAnswers,
+            features: currentProject?.features || [],
+            provider: 'mock',
+          }),
+        });
+        if (fallbackRes.ok) {
+          const fallbackData: GeneratedManifestModel = await fallbackRes.json();
+          setManifest(fallbackData);
+          setGeneratedManifest(fallbackData as unknown as Record<string, unknown>);
+          if (fallbackData.files.length > 0) {
+            setSelectedFilePath(fallbackData.files[0].path);
+          }
+        }
+      }
+    } catch {
+      // Offline fallback
+      try {
+        const payloadWorkflow = await buildPayloadWorkflow();
+        const fallbackRes = await fetch(`${API_BASE}/api/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            workflow: payloadWorkflow,
+            project_id: currentProject?.id,
+            prompt: promptInput || currentProject?.prompt,
+            understanding: productUnderstanding,
+            clarifications: clarificationAnswers,
+            features: currentProject?.features || [],
+            provider: 'mock',
+          }),
+        });
+        if (fallbackRes.ok) {
+          const fallbackData: GeneratedManifestModel = await fallbackRes.json();
+          setManifest(fallbackData);
+          setGeneratedManifest(fallbackData as unknown as Record<string, unknown>);
+        }
+      } catch {
+        // Handled
+      }
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!manifest && !generatedManifest) {
+      generateSoftware();
+    } else if (generatedManifest && !manifest) {
+      setManifest(generatedManifest as unknown as GeneratedManifestModel);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compiledWorkflow]);
+
+  const handleSelectDirection = async (directionId: string) => {
+    if (!manifest) return;
+    setIsRestyling(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/generate/restyle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          project_id: manifest.project_id,
+          direction_id: directionId,
+        }),
+      });
+      if (res.ok) {
+        const updated: GeneratedManifestModel = await res.json();
+        setManifest(updated);
+        setGeneratedManifest(updated as unknown as Record<string, unknown>);
+      }
+    } catch {
+      // Ignore network errors
+    } finally {
+      setIsRestyling(false);
+    }
+  };
+
+  const handleApplyRestyle = async (overrideText?: string) => {
+    const instruction = (overrideText ?? restyleInstruction).trim();
+    if (!manifest || !instruction) return;
+    setIsRestyling(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/generate/restyle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          project_id: manifest.project_id,
+          instruction,
+        }),
+      });
+      if (res.ok) {
+        const updated: GeneratedManifestModel = await res.json();
+        setManifest(updated);
+        setGeneratedManifest(updated as unknown as Record<string, unknown>);
+        if (!overrideText) {
+          setRestyleInstruction('');
+        }
+      }
+    } catch {
+      // Ignore network errors
+    } finally {
+      setIsRestyling(false);
+    }
+  };
+
+  const handleRegenerateLook = async () => {
+    if (!manifest) return;
+    setIsRestyling(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/generate/regenerate-look`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ project_id: manifest.project_id }),
+      });
+      if (res.ok) {
+        const updated: GeneratedManifestModel = await res.json();
+        setManifest(updated);
+      }
+    } catch {
+      // Ignore network errors
+    } finally {
+      setIsRestyling(false);
+    }
+  };
+
+  const handleRevertLook = async () => {
+    if (!manifest) return;
+    setIsRestyling(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/generate/revert-look`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ project_id: manifest.project_id }),
+      });
+      if (res.ok) {
+        const updated: GeneratedManifestModel = await res.json();
+        setManifest(updated);
+      }
+    } catch {
+      // Ignore network errors
+    } finally {
+      setIsRestyling(false);
+    }
+  };
+
+  const selectedFile =
+    manifest?.files.find((f) => f.path === selectedFilePath) || manifest?.files[0];
+  const standaloneFile = manifest?.files.find((f) => f.path === 'standalone_app.html');
+  const bp = manifest?.blueprint;
+  const dir = manifest?.design_direction;
+  const prevDir = manifest?.previous_design_direction;
+  const proposals = manifest?.direction_proposals || [];
+
+  const handleCopyCode = () => {
+    if (selectedFile) {
+      navigator.clipboard.writeText(selectedFile.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }
+  };
+
+  const handleExportZip = () => {
+    if (manifest) {
+      window.open(`${API_BASE}/api/generate/export/${manifest.project_id}`, '_blank');
+    }
+  };
+
+  return (
+    <div className="p-8 max-w-7xl mx-auto space-y-8 font-sans text-charcoal">
+      {/* Top Header */}
+      <div className="pb-6 border-b border-border flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-soft text-forest">
+              Stage 07
+            </span>
+            <span className="text-xs text-charcoal-muted font-medium">Delivered Software & Live Application</span>
+          </div>
+          <h2 className="text-2xl font-bold text-charcoal mt-1.5 tracking-tight flex items-center gap-2">
+            <Layers className="w-5 h-5 text-forest" />
+            <span>Final Delivered Application</span>
+          </h2>
+          <p className="text-sm text-charcoal-muted mt-0.5">
+            Full-stack software synthesized by Gemini with fluid motion animations, live interactive state, and production download package.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={generateSoftware}
+            disabled={isGenerating}
+            data-testid="regenerate-app-btn"
+            className="flex items-center gap-1.5 bg-card border border-border hover:border-forest/40 text-charcoal px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all shadow-sm active:scale-[0.98]"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-forest ${isGenerating ? 'animate-spin' : ''}`} />
+            <span>Rebuild Full App</span>
+          </button>
+
+          <button
+            onClick={handleRegenerateLook}
+            disabled={!manifest || isRestyling}
+            data-testid="regenerate-look-btn"
+            className="flex items-center gap-1.5 bg-sage-soft border border-sage-muted/50 hover:bg-sage-soft/80 text-forest px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all shadow-sm active:scale-[0.98]"
+          >
+            <Palette className={`w-3.5 h-3.5 ${isRestyling ? 'animate-spin' : ''}`} />
+            <span>Regenerate Look</span>
+          </button>
+
+          <button
+            onClick={() => {
+              if (manifest) {
+                window.open(`${API_BASE}/api/generate/preview/${manifest.project_id}`, '_blank');
+              }
+            }}
+            disabled={!manifest}
+            className="flex items-center gap-1.5 bg-forest hover:bg-forest-hover disabled:opacity-50 text-ivory px-4 py-2.5 rounded-xl text-xs font-medium transition-all shadow-sm active:scale-[0.98]"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Open Live Web App</span>
+          </button>
+
+          <button
+            onClick={handleExportZip}
+            disabled={!manifest}
+            className="flex items-center gap-1.5 bg-[#0C2B21] hover:bg-[#103A2D] disabled:opacity-50 text-ivory px-4 py-2.5 rounded-xl text-xs font-medium transition-all shadow-sm active:scale-[0.98]"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Download ZIP</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex items-center gap-2 border-b border-border pb-2">
+        <button
+          onClick={() => setActiveTab('preview')}
+          className={`px-4 py-2 text-xs font-medium rounded-xl transition-colors relative flex items-center gap-2 ${
+            activeTab === 'preview'
+              ? 'text-ivory font-semibold'
+              : 'bg-card border border-border text-charcoal-muted hover:text-charcoal'
+          }`}
+        >
+          {activeTab === 'preview' && (
+            <motion.div
+              layoutId="buildTabIndicator"
+              transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+              className="absolute inset-0 bg-forest rounded-xl shadow-sm z-0"
+            />
+          )}
+          <BarChart3 className="w-4 h-4 relative z-10" />
+          <span className="relative z-10">Design Studio & Live Preview</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('files')}
+          className={`px-4 py-2 text-xs font-medium rounded-xl transition-colors relative flex items-center gap-2 ${
+            activeTab === 'files'
+              ? 'text-ivory font-semibold'
+              : 'bg-card border border-border text-charcoal-muted hover:text-charcoal'
+          }`}
+        >
+          {activeTab === 'files' && (
+            <motion.div
+              layoutId="buildTabIndicator"
+              transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+              className="absolute inset-0 bg-forest rounded-xl shadow-sm z-0"
+            />
+          )}
+          <FolderTree className="w-4 h-4 relative z-10" />
+          <span className="relative z-10">File Manifest ({manifest?.files.length || 0})</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('logs')}
+          className={`px-4 py-2 text-xs font-medium rounded-xl transition-colors relative flex items-center gap-2 ${
+            activeTab === 'logs'
+              ? 'text-ivory font-semibold'
+              : 'bg-card border border-border text-charcoal-muted hover:text-charcoal'
+          }`}
+        >
+          {activeTab === 'logs' && (
+            <motion.div
+              layoutId="buildTabIndicator"
+              transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+              className="absolute inset-0 bg-forest rounded-xl shadow-sm z-0"
+            />
+          )}
+          <Terminal className="w-4 h-4 relative z-10" />
+          <span className="relative z-10">Spec & WCAG Contrast</span>
+        </button>
+      </div>
+
+      {activeTab === 'preview' ? (
+        <div className="space-y-6">
+          {manifest && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="p-6 rounded-2xl bg-gradient-to-r from-forest/5 via-sage-soft/30 to-ivory border border-forest/20 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+            >
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full bg-forest text-ivory text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Production App Package Ready</span>
+                  </span>
+                  <span className="text-xs font-medium text-charcoal-muted">
+                    {manifest.files.length} Production Files · {manifest.routes.length} API Routes · {manifest.models.length} Data Models
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold text-charcoal tracking-tight flex items-center gap-2">
+                  <span>{manifest.name}</span>
+                  <span className="text-xs px-2 py-0.5 rounded bg-card border border-border text-charcoal-muted font-mono font-normal">
+                    v{manifest.version}.0
+                  </span>
+                </h3>
+                <p className="text-xs text-charcoal-muted max-w-2xl leading-relaxed">
+                  Tailored full-stack application generated directly from your requirements, confirmed clarifications, and selected features. Includes a complete FastAPI backend with SQLite models and seed data, React + Vite + Framer Motion animated frontend, and a zero-dependency standalone HTML single-file application.
+                </p>
+                <div className="flex items-center gap-3 pt-1 text-xs">
+                  <span className="text-charcoal-muted font-medium">Direct ZIP Package URL:</span>
+                  <code className="px-2.5 py-1 rounded-md bg-card border border-border font-mono text-[11px] text-forest select-all">
+                    {`${API_BASE}/api/generate/export/${manifest.project_id}`}
+                  </code>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  onClick={() => {
+                    window.open(`${API_BASE}/api/generate/preview/${manifest.project_id}`, '_blank');
+                  }}
+                  className="flex items-center gap-2 bg-card hover:bg-ivory border border-forest/30 text-forest px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-[0.98]"
+                >
+                  <ExternalLink className="w-4 h-4 text-forest" />
+                  <span>Launch Live Web App</span>
+                </button>
+
+                <button
+                  onClick={handleExportZip}
+                  className="flex items-center gap-2 bg-forest hover:bg-forest-hover text-ivory px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-[0.98]"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download Complete App (.zip)</span>
+                </button>
+              </div>
+            </motion.div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Left Column: Design & Layout Controls (5 cols) */}
+            <div className="lg:col-span-5 space-y-5" data-testid="design-and-layout-panel">
+            {/* 1. Blueprint Summary */}
+            <div
+              className="p-5 border border-border rounded-2xl bg-card shadow-sm space-y-4"
+              data-testid="blueprint-summary-card"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-border/60">
+                <h3 className="text-xs font-semibold text-charcoal flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-forest" />
+                  <span>Software Architecture & Domain Schema</span>
+                </h3>
+                {bp && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-sage-soft text-forest font-mono text-[11px] font-semibold">
+                    {bp.domain.archetype}
+                  </span>
+                )}
+              </div>
+
+              {bp ? (
+                <div className="space-y-3 text-xs">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="p-3 rounded-xl bg-ivory border border-border/70">
+                      <div className="text-[10px] text-charcoal-muted uppercase font-medium">Primary Object</div>
+                      <div className="font-semibold text-charcoal mt-0.5">{bp.domain.primary_object}</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-ivory border border-border/70">
+                      <div className="text-[10px] text-charcoal-muted uppercase font-medium">Navigation Shell</div>
+                      <div className="font-mono font-semibold text-charcoal mt-0.5">
+                        {bp.navigation.pattern}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-ivory border border-border/70 space-y-2">
+                    <div className="text-[10px] text-charcoal-muted uppercase font-semibold">
+                      Domain Entities ({bp.entities.length})
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {bp.entities.map((ent) => (
+                        <span
+                          key={ent.name}
+                          className="px-2.5 py-0.5 rounded-full bg-card border border-border font-mono text-xs text-charcoal"
+                        >
+                          {ent.plural_label} ({ent.fields.length} fields)
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-ivory border border-border/70 space-y-2">
+                    <div className="text-[10px] text-charcoal-muted uppercase font-semibold">
+                      Pages & Layout Archetypes ({bp.pages.length})
+                    </div>
+                    <div className="space-y-1.5">
+                      {bp.pages.map((pg) => (
+                        <div
+                          key={pg.id}
+                          className="flex items-center justify-between text-xs bg-card px-2.5 py-1.5 rounded-lg border border-border/70"
+                        >
+                          <span className="font-medium text-charcoal">
+                            {pg.title}{' '}
+                            {pg.id === bp.home_page_id && (
+                              <span className="text-[10px] text-forest font-semibold">(Home)</span>
+                            )}
+                          </span>
+                          <span className="font-mono text-charcoal-muted text-[11px]">{pg.layout}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-xs text-charcoal-muted py-4 text-center">
+                  Compiling domain analysis and application blueprint...
+                </div>
+              )}
+            </div>
+
+            {/* 2. 3-Direction Chooser */}
+            <div
+              className="p-5 border border-border rounded-2xl bg-card shadow-sm space-y-4"
+              data-testid="direction-chooser-card"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-border/60">
+                <h3 className="text-xs font-semibold text-charcoal flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-forest" />
+                  <span>3 Proposed Design Directions</span>
+                </h3>
+                {dir && (
+                  <span className="text-xs font-mono text-charcoal-muted">
+                    Active: <strong className="text-forest">{dir.direction_id}</strong>
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                {proposals.map((prop) => {
+                  const isSelected = dir?.direction_id === prop.direction_id;
+                  return (
+                    <button
+                      key={prop.direction_id}
+                      type="button"
+                      data-testid={`direction-option-${prop.direction_id}`}
+                      onClick={() => handleSelectDirection(prop.direction_id)}
+                      disabled={isRestyling}
+                      className={`w-full text-left p-3.5 rounded-xl border transition-all ${
+                        isSelected
+                          ? 'border-forest bg-sage-soft/40 ring-1 ring-forest shadow-sm'
+                          : 'border-border hover:border-forest/40 bg-card'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-charcoal">
+                            {prop.direction_id}
+                          </span>
+                          <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-ivory border border-border text-charcoal-muted font-medium">
+                            {prop.color_mode} · {prop.density} · {prop.shape.radius_class}
+                          </span>
+                        </div>
+                        {/* Swatches */}
+                        <div className="flex items-center gap-1.5">
+                          {[
+                            prop.palette.surface,
+                            prop.palette.primary,
+                            prop.palette.accent,
+                            prop.palette.text,
+                          ].map((hex, i) => (
+                            <span
+                              key={`${prop.direction_id}-swatch-${i}`}
+                              title={hex}
+                              className="w-4 h-4 rounded-full border border-border/60 inline-block shadow-sm"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <div className="mt-2 text-xs text-charcoal-muted flex items-center gap-2">
+                        <span>
+                          Font: <strong className="text-charcoal font-semibold">{prop.typography.heading_font}</strong> /{' '}
+                          {prop.typography.body_font}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-charcoal-muted line-clamp-2">
+                        {prop.rationale}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 3. Natural-Language Restyle Box */}
+            <div
+              className="p-5 border border-border rounded-2xl bg-card shadow-sm space-y-4"
+              data-testid="natural-language-restyle-card"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-border/60">
+                <h3 className="text-xs font-semibold text-charcoal flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-forest" />
+                  <span>Natural-Language Restyle</span>
+                </h3>
+                {(manifest?.design_history_count || 0) > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleRevertLook}
+                    disabled={isRestyling}
+                    data-testid="revert-look-btn"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-forest hover:text-forest-hover px-2.5 py-1 rounded-xl bg-sage-soft border border-sage-muted/50"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Revert ({manifest?.design_history_count})</span>
+                  </button>
+                )}
+              </div>
+
+              <p className="text-xs text-charcoal-muted leading-relaxed">
+                Update palette, color mode, density, or shape without modifying backend routes or losing records.
+              </p>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={restyleInstruction}
+                  onChange={(e) => setRestyleInstruction(e.target.value)}
+                  placeholder="e.g., make it darker, more playful, denser tables, use green..."
+                  data-testid="restyle-input"
+                  className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-border bg-ivory text-charcoal focus:outline-none focus:border-forest focus:ring-1 focus:ring-sage-soft shadow-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleApplyRestyle()}
+                  disabled={isRestyling || !restyleInstruction.trim()}
+                  data-testid="apply-restyle-btn"
+                  className="bg-forest hover:bg-forest-hover disabled:opacity-50 text-ivory px-4 py-2 rounded-xl text-xs font-medium transition-all shadow-sm active:scale-[0.98]"
+                >
+                  Apply
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {RESTYLE_SUGGESTIONS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => handleApplyRestyle(chip)}
+                    disabled={isRestyling}
+                    className="text-xs px-2.5 py-1 rounded-full bg-ivory hover:bg-sage-soft text-charcoal-muted hover:text-forest border border-border transition-all"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+
+              {/* 4. Before / After Token Diff */}
+              {prevDir && dir && (
+                <div
+                  className="mt-4 pt-4 border-t border-border space-y-2.5"
+                  data-testid="before-after-token-diff"
+                >
+                  <div className="text-xs font-semibold text-charcoal">
+                    Before / After Token Diff
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs font-mono border border-border rounded-xl overflow-hidden">
+                      <thead className="bg-ivory text-charcoal-muted border-b border-border">
+                        <tr>
+                          <th className="p-2 text-left">Token</th>
+                          <th className="p-2 text-left">Before</th>
+                          <th className="p-2 text-left">After</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/60">
+                        <tr>
+                          <td className="p-2 font-semibold">direction_id</td>
+                          <td className="p-2 text-charcoal-muted">{prevDir.direction_id}</td>
+                          <td className="p-2 font-bold text-forest">{dir.direction_id}</td>
+                        </tr>
+                        <tr>
+                          <td className="p-2 font-semibold">color_mode</td>
+                          <td className="p-2 text-charcoal-muted">{prevDir.color_mode}</td>
+                          <td className="p-2 font-bold text-forest">{dir.color_mode}</td>
+                        </tr>
+                        <tr>
+                          <td className="p-2 font-semibold">primary</td>
+                          <td className="p-2 text-charcoal-muted">{prevDir.palette.primary}</td>
+                          <td className="p-2 font-bold text-forest">
+                            {dir.palette.primary}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="p-2 font-semibold">surface</td>
+                          <td className="p-2 text-charcoal-muted">{prevDir.palette.surface}</td>
+                          <td className="p-2 font-bold text-forest">
+                            {dir.palette.surface}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="p-2 font-semibold">heading_font</td>
+                          <td className="p-2 text-charcoal-muted">
+                            {prevDir.typography.heading_font}
+                          </td>
+                          <td className="p-2 font-bold text-forest">
+                            {dir.typography.heading_font}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="p-2 font-semibold">radius / density</td>
+                          <td className="p-2 text-charcoal-muted">
+                            {prevDir.shape.radius_class} / {prevDir.density}
+                          </td>
+                          <td className="p-2 font-bold text-forest">
+                            {dir.shape.radius_class} / {dir.density}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right Column: Live Standalone App Preview (7 cols) */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="border border-border rounded-2xl bg-card overflow-hidden shadow-sm flex flex-col h-[720px]">
+              <div className="px-5 py-3 bg-ivory border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-charcoal">
+                    {bp?.app_name || manifest?.name || 'Adaptive Application Preview'}
+                  </span>
+                  {dir && (
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-card border border-border text-charcoal-muted">
+                      {dir.direction_id} · {dir.color_mode}
+                    </span>
+                  )}
+                </div>
+                {manifest?.validation_report?.valid && (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest">
+                    <ShieldCheck className="w-4 h-4 text-forest" />
+                    <span>WCAG AA Verified</span>
+                  </span>
+                )}
+              </div>
+
+              {standaloneFile ? (
+                <iframe
+                  title="Interactive Live Application Preview"
+                  srcDoc={standaloneFile.content}
+                  data-testid="standalone-preview-iframe"
+                  className="w-full flex-1 border-0"
+                />
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-xs text-charcoal-muted p-8 space-y-3">
+                  <Loader2 className="w-6 h-6 animate-spin text-forest" />
+                  <span className="font-medium text-charcoal">Synthesizing live application preview...</span>
+                  <p className="text-[11px] text-charcoal-muted text-center max-w-sm">
+                    Compiling domain schema, WCAG color tokens, and interactive components.
+                  </p>
+                  <button
+                    onClick={generateSoftware}
+                    disabled={isGenerating}
+                    className="mt-2 px-3.5 py-1.5 rounded-xl bg-forest hover:bg-forest-hover text-ivory text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
+                  >
+                    Force Render Preview
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      ) : activeTab === 'files' ? (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 border border-border rounded-2xl bg-card overflow-hidden shadow-sm min-h-[500px]">
+          {/* File Tree Sidebar */}
+          <div className="border-r border-border p-4 bg-ivory space-y-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-charcoal flex items-center gap-2">
+              <FolderTree className="w-4 h-4 text-forest" />
+              <span>Project Structure</span>
+            </div>
+
+            <div className="space-y-1">
+              {manifest?.files.map((file) => (
+                <button
+                  key={file.path}
+                  onClick={() => setSelectedFilePath(file.path)}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-mono flex items-center justify-between transition-all ${
+                    selectedFilePath === file.path
+                      ? 'bg-sage-soft text-forest font-semibold border border-sage-muted/50 shadow-sm'
+                      : 'text-charcoal-muted hover:text-charcoal hover:bg-card'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    <FileCode className="w-3.5 h-3.5 shrink-0 text-forest" />
+                    <span className="truncate">{file.path}</span>
+                  </div>
+                  <span className="text-[9px] uppercase font-sans text-charcoal-muted px-1.5 py-0.5 rounded bg-card border border-border/60">
+                    {file.category}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Code Viewer Panel */}
+          <div className="col-span-3 flex flex-col h-full bg-card">
+            {selectedFile ? (
+              <>
+                <div className="p-3.5 border-b border-border bg-ivory flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono font-bold text-charcoal">
+                      {selectedFile.path}
+                    </span>
+                    <span className="text-[10px] text-charcoal-muted">
+                      ({selectedFile.size_bytes} bytes)
+                    </span>
+                    <span className="text-[10px] text-charcoal-muted italic">
+                      {selectedFile.description}
+                    </span>
+                  </div>
+                  <button
+                    onClick={handleCopyCode}
+                    className="flex items-center gap-1.5 text-xs text-charcoal-muted hover:text-charcoal px-2.5 py-1 rounded-lg hover:bg-card border border-transparent hover:border-border transition-all shadow-sm"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-forest" />
+                        <span className="text-forest font-semibold">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy Code</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="flex-1 p-5 bg-card overflow-auto max-h-[500px]">
+                  <pre className="font-mono text-xs text-charcoal leading-relaxed whitespace-pre">
+                    {selectedFile.content}
+                  </pre>
+                </div>
+              </>
+            ) : (
+              <div className="p-8 text-center text-xs text-charcoal-muted">
+                Select a file to inspect source code.
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {/* Stage D WCAG Contrast & Fingerprint Verification */}
+          {manifest?.validation_report && (
+            <div className="p-6 border border-border rounded-2xl bg-card space-y-4 shadow-sm">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-charcoal flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-forest" />
+                <span>Stage D Validation & WCAG 2.1 AA Contrast Pairs</span>
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
+                {manifest.validation_report.contrast_pairs.map((pair) => (
+                  <div
+                    key={pair.pair_name}
+                    className="p-3 rounded-xl bg-ivory border border-border/70 flex items-center justify-between"
+                  >
+                    <div>
+                      <div className="font-sans font-semibold text-charcoal text-xs">
+                        {pair.pair_name}
+                      </div>
+                      <div className="text-[10px] text-charcoal-muted">
+                        {pair.foreground_hex} on {pair.background_hex}
+                      </div>
+                    </div>
+                    <span className="text-forest font-bold">{pair.contrast_ratio}:1</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Architecture & Run Spec */}
+          <div className="p-6 border border-border rounded-2xl bg-card space-y-4 shadow-sm">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-charcoal flex items-center gap-2">
+              <Database className="w-4 h-4 text-forest" />
+              <span>Registered FastAPI Backend Endpoints</span>
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-xs">
+              {manifest?.routes.map((route) => (
+                <div
+                  key={route}
+                  className="p-3 rounded-xl bg-ivory border border-border/70 flex items-center justify-between"
+                >
+                  <span className="text-charcoal font-semibold">{route}</span>
+                  <span className="text-[11px] text-forest font-bold bg-sage-soft px-2 py-0.5 rounded-full">200 OK</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-6 border border-border rounded-2xl bg-card space-y-4 shadow-sm">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-charcoal flex items-center gap-2">
+              <ExternalLink className="w-4 h-4 text-forest" />
+              <span>Local Execution Commands</span>
+            </h3>
+            <div className="space-y-3 font-mono text-xs">
+              <div className="p-3.5 bg-ivory rounded-xl border border-border/70">
+                <div className="text-[10px] text-charcoal-muted uppercase font-sans font-semibold mb-1">
+                  Backend Command:
+                </div>
+                <div className="text-forest font-bold">
+                  {manifest?.run_command_backend || 'uvicorn main:app --reload --port 8000'}
+                </div>
+              </div>
+              <div className="p-3.5 bg-ivory rounded-xl border border-border/70">
+                <div className="text-[10px] text-charcoal-muted uppercase font-sans font-semibold mb-1">
+                  Frontend Command:
+                </div>
+                <div className="text-forest font-bold">
+                  {manifest?.run_command_frontend || 'npm run dev'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

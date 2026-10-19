@@ -1,0 +1,1220 @@
+{
+  "record": {
+    "run_id": "0c8bab23-6e17-48ee-a112-65cce844c0cf",
+    "workflow_id": "wf-canonical-csv",
+    "workflow_version": 1,
+    "status": "success",
+    "started_at": "2026-10-12T18:09:37.897801+00:00",
+    "completed_at": "2026-10-12T18:09:37.899287+00:00",
+    "total_duration_ms": 1.57,
+    "input_hash": "dfef177add01b516ea293e92d87d4394536d2f6aeba46e14b9d9a133dbec4b13",
+    "output_hash": "e27bf808425c39670d6a844679f916586403a8cd42cd6eb0449383b92e4d8bb6",
+    "input_snapshot": {
+      "file": "date,amount,category,description\n2026-01-05,1200.00,Software,Annual SaaS license\n2026-01-14,350.50,Hardware,Mechanical keyboard\n2026-01-22,890.00,Services,Cloud migration consulting\n2026-02-03,450.00,Hardware,Monitor arm mount\n2026-02-18,2100.00,Software,Security audit tool\n2026-02-27,650.25,Services,DevOps pipeline setup\n2026-03-04,180.00,Hardware,USB-C hub\n2026-03-12,3200.00,Software,Enterprise database tier\n2026-03-25,950.00,Services,Performance tuning\n",
+      "file_in": "date,amount,category,description\n2026-01-05,1200.00,Software,Annual SaaS license\n2026-01-14,350.50,Hardware,Mechanical keyboard\n2026-01-22,890.00,Services,Cloud migration consulting\n2026-02-03,450.00,Hardware,Monitor arm mount\n2026-02-18,2100.00,Software,Security audit tool\n2026-02-27,650.25,Services,DevOps pipeline setup\n2026-03-04,180.00,Hardware,USB-C hub\n2026-03-12,3200.00,Software,Enterprise database tier\n2026-03-25,950.00,Services,Performance tuning\n"
+    },
+    "node_results": {
+      "node-read": {
+        "node_id": "node-read",
+        "status": "success",
+        "duration_ms": 0.23,
+        "row_count_in": 9,
+        "row_count_out": 9,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "date": "2026-01-05",
+              "amount": "1200.00",
+              "category": "Software",
+              "description": "Annual SaaS license"
+            },
+            {
+              "date": "2026-01-14",
+              "amount": "350.50",
+              "category": "Hardware",
+              "description": "Mechanical keyboard"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Services",
+              "description": "Cloud migration consulting"
+            },
+            {
+              "date": "2026-02-03",
+              "amount": "450.00",
+              "category": "Hardware",
+              "description": "Monitor arm mount"
+            },
+            {
+              "date": "2026-02-18",
+              "amount": "2100.00",
+              "category": "Software",
+              "description": "Security audit tool"
+            },
+            {
+              "date": "2026-02-27",
+              "amount": "650.25",
+              "category": "Services",
+              "description": "DevOps pipeline setup"
+            },
+            {
+              "date": "2026-03-04",
+              "amount": "180.00",
+              "category": "Hardware",
+              "description": "USB-C hub"
+            },
+            {
+              "date": "2026-03-12",
+              "amount": "3200.00",
+              "category": "Software",
+              "description": "Enterprise database tier"
+            },
+            {
+              "date": "2026-03-25",
+              "amount": "950.00",
+              "category": "Services",
+              "description": "Performance tuning"
+            }
+          ],
+          "table_out": [
+            {
+              "date": "2026-01-05",
+              "amount": "1200.00",
+              "category": "Software",
+              "description": "Annual SaaS license"
+            },
+            {
+              "date": "2026-01-14",
+              "amount": "350.50",
+              "category": "Hardware",
+              "description": "Mechanical keyboard"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Services",
+              "description": "Cloud migration consulting"
+            },
+            {
+              "date": "2026-02-03",
+              "amount": "450.00",
+              "category": "Hardware",
+              "description": "Monitor arm mount"
+            },
+            {
+              "date": "2026-02-18",
+              "amount": "2100.00",
+              "category": "Software",
+              "description": "Security audit tool"
+            },
+            {
+              "date": "2026-02-27",
+              "amount": "650.25",
+              "category": "Services",
+              "description": "DevOps pipeline setup"
+            },
+            {
+              "date": "2026-03-04",
+              "amount": "180.00",
+              "category": "Hardware",
+              "description": "USB-C hub"
+            },
+            {
+              "date": "2026-03-12",
+              "amount": "3200.00",
+              "category": "Software",
+              "description": "Enterprise database tier"
+            },
+            {
+              "date": "2026-03-25",
+              "amount": "950.00",
+              "category": "Services",
+              "description": "Performance tuning"
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "file": "date,amount,category,description\n2026-01-05,1200.00,Software,Annual SaaS license\n2026-01-14,350.50,H"
+        },
+        "outputs_summary": {
+          "rows": 9,
+          "columns": [
+            "date",
+            "amount",
+            "category",
+            "description"
+          ]
+        }
+      },
+      "node-req": {
+        "node_id": "node-req",
+        "status": "success",
+        "duration_ms": 0.02,
+        "row_count_in": 9,
+        "row_count_out": 9,
+        "rejected_count": 0,
+        "outputs": {
+          "valid_table": [
+            {
+              "date": "2026-01-05",
+              "amount": "1200.00",
+              "category": "Software",
+              "description": "Annual SaaS license"
+            },
+            {
+              "date": "2026-01-14",
+              "amount": "350.50",
+              "category": "Hardware",
+              "description": "Mechanical keyboard"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Services",
+              "description": "Cloud migration consulting"
+            },
+            {
+              "date": "2026-02-03",
+              "amount": "450.00",
+              "category": "Hardware",
+              "description": "Monitor arm mount"
+            },
+            {
+              "date": "2026-02-18",
+              "amount": "2100.00",
+              "category": "Software",
+              "description": "Security audit tool"
+            },
+            {
+              "date": "2026-02-27",
+              "amount": "650.25",
+              "category": "Services",
+              "description": "DevOps pipeline setup"
+            },
+            {
+              "date": "2026-03-04",
+              "amount": "180.00",
+              "category": "Hardware",
+              "description": "USB-C hub"
+            },
+            {
+              "date": "2026-03-12",
+              "amount": "3200.00",
+              "category": "Software",
+              "description": "Enterprise database tier"
+            },
+            {
+              "date": "2026-03-25",
+              "amount": "950.00",
+              "category": "Services",
+              "description": "Performance tuning"
+            }
+          ],
+          "valid_out": [
+            {
+              "date": "2026-01-05",
+              "amount": "1200.00",
+              "category": "Software",
+              "description": "Annual SaaS license"
+            },
+            {
+              "date": "2026-01-14",
+              "amount": "350.50",
+              "category": "Hardware",
+              "description": "Mechanical keyboard"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Services",
+              "description": "Cloud migration consulting"
+            },
+            {
+              "date": "2026-02-03",
+              "amount": "450.00",
+              "category": "Hardware",
+              "description": "Monitor arm mount"
+            },
+            {
+              "date": "2026-02-18",
+              "amount": "2100.00",
+              "category": "Software",
+              "description": "Security audit tool"
+            },
+            {
+              "date": "2026-02-27",
+              "amount": "650.25",
+              "category": "Services",
+              "description": "DevOps pipeline setup"
+            },
+            {
+              "date": "2026-03-04",
+              "amount": "180.00",
+              "category": "Hardware",
+              "description": "USB-C hub"
+            },
+            {
+              "date": "2026-03-12",
+              "amount": "3200.00",
+              "category": "Software",
+              "description": "Enterprise database tier"
+            },
+            {
+              "date": "2026-03-25",
+              "amount": "950.00",
+              "category": "Services",
+              "description": "Performance tuning"
+            }
+          ],
+          "table": [
+            {
+              "date": "2026-01-05",
+              "amount": "1200.00",
+              "category": "Software",
+              "description": "Annual SaaS license"
+            },
+            {
+              "date": "2026-01-14",
+              "amount": "350.50",
+              "category": "Hardware",
+              "description": "Mechanical keyboard"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Services",
+              "description": "Cloud migration consulting"
+            },
+            {
+              "date": "2026-02-03",
+              "amount": "450.00",
+              "category": "Hardware",
+              "description": "Monitor arm mount"
+            },
+            {
+              "date": "2026-02-18",
+              "amount": "2100.00",
+              "category": "Software",
+              "description": "Security audit tool"
+            },
+            {
+              "date": "2026-02-27",
+              "amount": "650.25",
+              "category": "Services",
+              "description": "DevOps pipeline setup"
+            },
+            {
+              "date": "2026-03-04",
+              "amount": "180.00",
+              "category": "Hardware",
+              "description": "USB-C hub"
+            },
+            {
+              "date": "2026-03-12",
+              "amount": "3200.00",
+              "category": "Software",
+              "description": "Enterprise database tier"
+            },
+            {
+              "date": "2026-03-25",
+              "amount": "950.00",
+              "category": "Services",
+              "description": "Performance tuning"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 9
+        },
+        "outputs_summary": {
+          "valid_rows": 9,
+          "rejected_rows": 0
+        }
+      },
+      "node-types": {
+        "node_id": "node-types",
+        "status": "success",
+        "duration_ms": 0.04,
+        "row_count_in": 9,
+        "row_count_out": 9,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "date": "2026-01-05",
+              "amount": 1200.0,
+              "category": "Software",
+              "description": "Annual SaaS license"
+            },
+            {
+              "date": "2026-01-14",
+              "amount": 350.5,
+              "category": "Hardware",
+              "description": "Mechanical keyboard"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 890.0,
+              "category": "Services",
+              "description": "Cloud migration consulting"
+            },
+            {
+              "date": "2026-02-03",
+              "amount": 450.0,
+              "category": "Hardware",
+              "description": "Monitor arm mount"
+            },
+            {
+              "date": "2026-02-18",
+              "amount": 2100.0,
+              "category": "Software",
+              "description": "Security audit tool"
+            },
+            {
+              "date": "2026-02-27",
+              "amount": 650.25,
+              "category": "Services",
+              "description": "DevOps pipeline setup"
+            },
+            {
+              "date": "2026-03-04",
+              "amount": 180.0,
+              "category": "Hardware",
+              "description": "USB-C hub"
+            },
+            {
+              "date": "2026-03-12",
+              "amount": 3200.0,
+              "category": "Software",
+              "description": "Enterprise database tier"
+            },
+            {
+              "date": "2026-03-25",
+              "amount": 950.0,
+              "category": "Services",
+              "description": "Performance tuning"
+            }
+          ],
+          "valid_out": [
+            {
+              "date": "2026-01-05",
+              "amount": 1200.0,
+              "category": "Software",
+              "description": "Annual SaaS license"
+            },
+            {
+              "date": "2026-01-14",
+              "amount": 350.5,
+              "category": "Hardware",
+              "description": "Mechanical keyboard"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 890.0,
+              "category": "Services",
+              "description": "Cloud migration consulting"
+            },
+            {
+              "date": "2026-02-03",
+              "amount": 450.0,
+              "category": "Hardware",
+              "description": "Monitor arm mount"
+            },
+            {
+              "date": "2026-02-18",
+              "amount": 2100.0,
+              "category": "Software",
+              "description": "Security audit tool"
+            },
+            {
+              "date": "2026-02-27",
+              "amount": 650.25,
+              "category": "Services",
+              "description": "DevOps pipeline setup"
+            },
+            {
+              "date": "2026-03-04",
+              "amount": 180.0,
+              "category": "Hardware",
+              "description": "USB-C hub"
+            },
+            {
+              "date": "2026-03-12",
+              "amount": 3200.0,
+              "category": "Software",
+              "description": "Enterprise database tier"
+            },
+            {
+              "date": "2026-03-25",
+              "amount": 950.0,
+              "category": "Services",
+              "description": "Performance tuning"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 9
+        },
+        "outputs_summary": {
+          "valid_rows": 9,
+          "rejected_rows": 0
+        }
+      },
+      "node-filter": {
+        "node_id": "node-filter",
+        "status": "success",
+        "duration_ms": 0.27,
+        "row_count_in": 9,
+        "row_count_out": 9,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "date": "2026-01-05",
+              "amount": 1200.0,
+              "category": "Software",
+              "description": "Annual SaaS license"
+            },
+            {
+              "date": "2026-01-14",
+              "amount": 350.5,
+              "category": "Hardware",
+              "description": "Mechanical keyboard"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 890.0,
+              "category": "Services",
+              "description": "Cloud migration consulting"
+            },
+            {
+              "date": "2026-02-03",
+              "amount": 450.0,
+              "category": "Hardware",
+              "description": "Monitor arm mount"
+            },
+            {
+              "date": "2026-02-18",
+              "amount": 2100.0,
+              "category": "Software",
+              "description": "Security audit tool"
+            },
+            {
+              "date": "2026-02-27",
+              "amount": 650.25,
+              "category": "Services",
+              "description": "DevOps pipeline setup"
+            },
+            {
+              "date": "2026-03-04",
+              "amount": 180.0,
+              "category": "Hardware",
+              "description": "USB-C hub"
+            },
+            {
+              "date": "2026-03-12",
+              "amount": 3200.0,
+              "category": "Software",
+              "description": "Enterprise database tier"
+            },
+            {
+              "date": "2026-03-25",
+              "amount": 950.0,
+              "category": "Services",
+              "description": "Performance tuning"
+            }
+          ],
+          "matched_out": [
+            {
+              "date": "2026-01-05",
+              "amount": 1200.0,
+              "category": "Software",
+              "description": "Annual SaaS license"
+            },
+            {
+              "date": "2026-01-14",
+              "amount": 350.5,
+              "category": "Hardware",
+              "description": "Mechanical keyboard"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 890.0,
+              "category": "Services",
+              "description": "Cloud migration consulting"
+            },
+            {
+              "date": "2026-02-03",
+              "amount": 450.0,
+              "category": "Hardware",
+              "description": "Monitor arm mount"
+            },
+            {
+              "date": "2026-02-18",
+              "amount": 2100.0,
+              "category": "Software",
+              "description": "Security audit tool"
+            },
+            {
+              "date": "2026-02-27",
+              "amount": 650.25,
+              "category": "Services",
+              "description": "DevOps pipeline setup"
+            },
+            {
+              "date": "2026-03-04",
+              "amount": 180.0,
+              "category": "Hardware",
+              "description": "USB-C hub"
+            },
+            {
+              "date": "2026-03-12",
+              "amount": 3200.0,
+              "category": "Software",
+              "description": "Enterprise database tier"
+            },
+            {
+              "date": "2026-03-25",
+              "amount": 950.0,
+              "category": "Services",
+              "description": "Performance tuning"
+            }
+          ],
+          "unmatched_out": [],
+          "rejected_table": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 9
+        },
+        "outputs_summary": {
+          "matched_rows": 9,
+          "filtered_rows": 0
+        }
+      },
+      "node-monthly": {
+        "node_id": "node-monthly",
+        "status": "success",
+        "duration_ms": 0.05,
+        "row_count_in": 9,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 2440.5,
+              "record_count": 3,
+              "average_amount": 813.5
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 3200.25,
+              "record_count": 3,
+              "average_amount": 1066.75
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 4330.0,
+              "record_count": 3,
+              "average_amount": 1443.33
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 2440.5,
+              "record_count": 3,
+              "average_amount": 813.5
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 3200.25,
+              "record_count": 3,
+              "average_amount": 1066.75
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 4330.0,
+              "record_count": 3,
+              "average_amount": 1443.33
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "input_rows": 9
+        },
+        "outputs_summary": {
+          "monthly_aggregates": 3,
+          "total_revenue": 9970.75
+        }
+      },
+      "node-assert": {
+        "node_id": "node-assert",
+        "status": "success",
+        "duration_ms": 0.06,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 2440.5,
+              "record_count": 3,
+              "average_amount": 813.5
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 3200.25,
+              "record_count": 3,
+              "average_amount": 1066.75
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 4330.0,
+              "record_count": 3,
+              "average_amount": 1443.33
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 2440.5,
+              "record_count": 3,
+              "average_amount": 813.5
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 3200.25,
+              "record_count": 3,
+              "average_amount": 1066.75
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 4330.0,
+              "record_count": 3,
+              "average_amount": 1443.33
+            }
+          ],
+          "passed_out": true
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "row_count": 3
+        },
+        "outputs_summary": {
+          "assertion": "passed",
+          "rule": "row_count > 0"
+        }
+      },
+      "node-report": {
+        "node_id": "node-report",
+        "status": "success",
+        "duration_ms": 0.05,
+        "row_count_in": 3,
+        "row_count_out": 1,
+        "rejected_count": 0,
+        "outputs": {
+          "report": {
+            "title": "Monthly Revenue Report",
+            "chart_type": "bar",
+            "total_records": 3,
+            "generated_at": "2026-10-12T18:09:37Z",
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 2440.5,
+                "record_count": 3,
+                "average_amount": 813.5
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 3200.25,
+                "record_count": 3,
+                "average_amount": 1066.75
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 4330.0,
+                "record_count": 3,
+                "average_amount": 1443.33
+              }
+            ]
+          },
+          "report_out": {
+            "title": "Monthly Revenue Report",
+            "chart_type": "bar",
+            "total_records": 3,
+            "generated_at": "2026-10-12T18:09:37Z",
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 2440.5,
+                "record_count": 3,
+                "average_amount": 813.5
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 3200.25,
+                "record_count": 3,
+                "average_amount": 1066.75
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 4330.0,
+                "record_count": 3,
+                "average_amount": 1443.33
+              }
+            ]
+          }
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "table_rows": 3
+        },
+        "outputs_summary": {
+          "report_title": "Monthly Revenue Report",
+          "records": 3
+        }
+      },
+      "node-export": {
+        "node_id": "node-export",
+        "status": "success",
+        "duration_ms": 0.06,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "file": "month,total_amount,record_count,average_amount\r\n2026-01,2440.5,3,813.5\r\n2026-02,3200.25,3,1066.75\r\n2026-03,4330.0,3,1443.33\r\n",
+          "file_out": "month,total_amount,record_count,average_amount\r\n2026-01,2440.5,3,813.5\r\n2026-02,3200.25,3,1066.75\r\n2026-03,4330.0,3,1443.33\r\n",
+          "filename": "export.csv"
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "rows_to_export": 3
+        },
+        "outputs_summary": {
+          "filename": "export.csv",
+          "bytes": 125
+        }
+      }
+    },
+    "final_outputs": {
+      "table": [
+        {
+          "month": "2026-01",
+          "total_amount": 2440.5,
+          "record_count": 3,
+          "average_amount": 813.5
+        },
+        {
+          "month": "2026-02",
+          "total_amount": 3200.25,
+          "record_count": 3,
+          "average_amount": 1066.75
+        },
+        {
+          "month": "2026-03",
+          "total_amount": 4330.0,
+          "record_count": 3,
+          "average_amount": 1443.33
+        }
+      ],
+      "table_out": [
+        {
+          "month": "2026-01",
+          "total_amount": 2440.5,
+          "record_count": 3,
+          "average_amount": 813.5
+        },
+        {
+          "month": "2026-02",
+          "total_amount": 3200.25,
+          "record_count": 3,
+          "average_amount": 1066.75
+        },
+        {
+          "month": "2026-03",
+          "total_amount": 4330.0,
+          "record_count": 3,
+          "average_amount": 1443.33
+        }
+      ],
+      "passed_out": true,
+      "report": {
+        "title": "Monthly Revenue Report",
+        "chart_type": "bar",
+        "total_records": 3,
+        "generated_at": "2026-10-12T18:09:37Z",
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 2440.5,
+            "record_count": 3,
+            "average_amount": 813.5
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 3200.25,
+            "record_count": 3,
+            "average_amount": 1066.75
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 4330.0,
+            "record_count": 3,
+            "average_amount": 1443.33
+          }
+        ]
+      },
+      "report_out": {
+        "title": "Monthly Revenue Report",
+        "chart_type": "bar",
+        "total_records": 3,
+        "generated_at": "2026-10-12T18:09:37Z",
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 2440.5,
+            "record_count": 3,
+            "average_amount": 813.5
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 3200.25,
+            "record_count": 3,
+            "average_amount": 1066.75
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 4330.0,
+            "record_count": 3,
+            "average_amount": 1443.33
+          }
+        ]
+      },
+      "file": "month,total_amount,record_count,average_amount\r\n2026-01,2440.5,3,813.5\r\n2026-02,3200.25,3,1066.75\r\n2026-03,4330.0,3,1443.33\r\n",
+      "file_out": "month,total_amount,record_count,average_amount\r\n2026-01,2440.5,3,813.5\r\n2026-02,3200.25,3,1066.75\r\n2026-03,4330.0,3,1443.33\r\n",
+      "filename": "export.csv"
+    },
+    "errors": []
+  },
+  "workflow": {
+    "id": "wf-canonical-csv",
+    "name": "CSV Ingestion, Validation & Monthly Totals",
+    "version": 1,
+    "description": "Production workflow compiled from plain-English requirements.",
+    "trigger": {
+      "id": "trig-upload",
+      "type": "manual_upload",
+      "config": {
+        "accepted_extensions": [
+          ".csv"
+        ]
+      }
+    },
+    "inputs": [
+      {
+        "name": "file_in",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "node-read",
+        "type": "ingest.read_csv",
+        "label": "Read CSV File",
+        "category": "ingest",
+        "config": {
+          "delimiter": ",",
+          "has_header": true,
+          "encoding": "utf-8"
+        },
+        "input_ports": [
+          {
+            "name": "file_in",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-req",
+        "type": "validate.required_fields",
+        "label": "Validate Required Fields",
+        "category": "validate",
+        "config": {
+          "required_columns": [
+            "date",
+            "amount"
+          ],
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-types",
+        "type": "validate.type_check",
+        "label": "Coerce & Check Types",
+        "category": "validate",
+        "config": {
+          "column_types": {
+            "amount": "number",
+            "date": "string"
+          },
+          "coerce": true
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-filter",
+        "type": "transform.filter",
+        "label": "Filter Positive Amounts",
+        "category": "transform",
+        "config": {
+          "expression": "amount > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "matched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "unmatched_out",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-monthly",
+        "type": "aggregate.monthly_totals",
+        "label": "Calculate Monthly Totals",
+        "category": "aggregate",
+        "config": {
+          "date_column": "date",
+          "amount_column": "amount"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-assert",
+        "type": "quality.assert",
+        "label": "Assert Rows Exist",
+        "category": "quality",
+        "config": {
+          "rule": "row_count > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "passed_out",
+            "data_type": "boolean",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-report",
+        "type": "output.report",
+        "label": "Generate Monthly Report",
+        "category": "output",
+        "config": {
+          "title": "Monthly Revenue Report",
+          "chart_type": "bar"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "report_out",
+            "data_type": "report",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-export",
+        "type": "output.export_csv",
+        "label": "Export Totals CSV",
+        "category": "output",
+        "config": {
+          "filename_template": "monthly_totals.csv"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "file_out",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from_node": "node-read",
+        "from_port": "table_out",
+        "to_node": "node-req",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e2",
+        "from_node": "node-req",
+        "from_port": "valid_out",
+        "to_node": "node-types",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e3",
+        "from_node": "node-types",
+        "from_port": "valid_out",
+        "to_node": "node-filter",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e4",
+        "from_node": "node-filter",
+        "from_port": "matched_out",
+        "to_node": "node-monthly",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e5",
+        "from_node": "node-monthly",
+        "from_port": "table_out",
+        "to_node": "node-assert",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e6",
+        "from_node": "node-monthly",
+        "from_port": "table_out",
+        "to_node": "node-report",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e7",
+        "from_node": "node-monthly",
+        "from_port": "table_out",
+        "to_node": "node-export",
+        "to_port": "table_in"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "report",
+        "data_type": "report",
+        "table_schema": null
+      },
+      {
+        "name": "csv_file",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "tests": []
+  }
+}

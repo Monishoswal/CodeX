@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="light" data-density="comfortable" data-direction="clinical_clean">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VitalsPath Clinic — Outpatient visit timeline, exam-room triage, and guided patient intake</title>
+  <style>
+/* Auto-generated design tokens for direction: clinical_clean */
+:root {
+  --app-primary: #86198F;
+  --app-primary-fg: #FFFFFF;
+  --app-accent: #0B7266;
+  --app-neutral-50: #F9FBFC;
+  --app-neutral-100: #F0F5F9;
+  --app-neutral-200: #E1EBF2;
+  --app-neutral-300: #C5D7E5;
+  --app-neutral-400: #94B2C9;
+  --app-neutral-500: #62829C;
+  --app-neutral-600: #405B73;
+  --app-neutral-700: #243B53;
+  --app-neutral-800: #102A43;
+  --app-surface: #F9FBFC;
+  --app-surface-elevated: #FFFFFF;
+  --app-border: #5A768E;
+  --app-text: #102A43;
+  --app-text-muted: #334E68;
+  --app-focus-ring: #86198F;
+  --app-success: #146C43;
+  --app-warning: #8A5000;
+  --app-danger: #A61B1B;
+
+  --app-font-heading: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --app-font-body: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --app-font-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+  --app-scale-ratio: 1.22;
+
+  --app-radius-card: 8px;
+  --app-radius-control: 6px;
+  --app-shadow-card: 0 1px 0 0 rgba(0, 0, 0, 0.06);
+
+  --app-pad-card: 1.25rem;
+  --app-gap-grid: 0.875rem;
+  --app-pad-control: 0.5rem 1rem;
+  --app-motion-duration: 150ms;
+
+  --color-primary: var(--app-primary);
+  --color-primary-fg: var(--app-primary-fg);
+  --color-accent: var(--app-accent);
+  --color-surface: var(--app-surface);
+  --color-surface-elevated: var(--app-surface-elevated);
+  --color-border: var(--app-border);
+  --color-text: var(--app-text);
+  --color-text-muted: var(--app-text-muted);
+  --color-focus: var(--app-focus-ring);
+  --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
+  --color-danger: var(--app-danger);
+  --font-heading: var(--app-font-heading);
+  --font-body: var(--app-font-body);
+  --font-mono: var(--app-font-mono);
+  --radius-base: var(--app-radius-card);
+  --radius-control: var(--app-radius-control);
+  --shadow-card: var(--app-shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --app-motion-duration: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  font-family: var(--app-font-body);
+  margin: 0;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--app-font-heading);
+}
+
+code, pre, .font-mono {
+  font-family: var(--app-font-mono);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+
+    :root {
+      --color-primary-foreground: var(--app-primary-fg);
+      --color-focus-ring: var(--app-focus-ring);
+      --shape-radius: var(--app-radius-card);
+      --shape-border-width: 1px;
+      --shape-shadow: var(--app-shadow-card);
+      --density-pad: var(--app-pad-card);
+      --density-gap: var(--app-gap-grid);
+      --motion-duration: var(--app-motion-duration);
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      margin: 0;
+      line-height: 1.2;
+    }
+    code, pre, .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.875rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: var(--shape-radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform var(--motion-duration) ease, opacity var(--motion-duration) ease;
+      border: var(--shape-border-width) solid transparent;
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: var(--color-primary-foreground);
+    }
+    .btn-secondary {
+      background-color: var(--color-surface-elevated);
+      color: var(--color-text);
+      border-color: var(--color-border);
+    }
+    .btn-danger {
+      background-color: var(--color-danger);
+      color: var(--color-primary-foreground);
+    }
+    .surface-card {
+      background-color: var(--color-surface-elevated);
+      border: var(--shape-border-width) solid var(--color-border);
+      border-radius: var(--shape-radius);
+      box-shadow: var(--shape-shadow);
+      padding: var(--density-pad);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.6rem;
+      border-radius: var(--shape-radius);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+    }
+    .badge-primary {
+      background-color: var(--color-primary);
+      color: var(--color-primary-foreground);
+      border-color: var(--color-primary);
+    }
+    .badge-success {
+      background-color: var(--color-success);
+      color: var(--color-primary-foreground);
+      border-color: var(--color-success);
+    }
+    .badge-warning {
+      background-color: var(--color-warning);
+      color: var(--color-primary-foreground);
+      border-color: var(--color-warning);
+    }
+    .badge-danger {
+      background-color: var(--color-danger);
+      color: var(--color-primary-foreground);
+      border-color: var(--color-danger);
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--color-text);
+    }
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--shape-radius);
+      background-color: var(--color-primary);
+      color: var(--color-primary-foreground);
+    }
+    /* Shell layouts */
+    .shell-sidebar {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    .shell-sidebar-aside {
+      background-color: var(--color-surface-elevated);
+      border-right: var(--shape-border-width) solid var(--color-border);
+      padding: var(--density-pad);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .shell-top-bar {
+      background-color: var(--color-surface-elevated);
+      border-bottom: var(--shape-border-width) solid var(--color-border);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .shell-split {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: 100vh;
+    }
+    .shell-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--color-surface-elevated);
+      border-top: var(--shape-border-width) solid var(--color-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 0.6rem 1rem;
+      z-index: 20;
+    }
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--shape-radius);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-text-muted);
+      text-align: left;
+    }
+    .nav-item.active {
+      background-color: var(--color-primary);
+      color: var(--color-primary-foreground);
+    }
+    .main-container {
+      padding: 1.5rem 2rem 5rem 2rem;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: var(--shape-border-width) solid var(--color-border);
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: var(--density-gap);
+    }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: var(--density-gap);
+      margin-bottom: 1.25rem;
+    }
+    .grid-kanban {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--density-gap);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th, .data-table td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+    .data-table th {
+      color: var(--color-text-muted);
+      font-weight: 600;
+      background-color: var(--color-surface);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 14, 23, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 480px;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+    .form-input {
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--shape-radius);
+      border: var(--shape-border-width) solid var(--color-border);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+    }
+    .empty-box {
+      text-align: center;
+      padding: 2.75rem 1.5rem;
+      border-style: dashed;
+    }
+    .gw-opt-footer {
+      padding: 0.75rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      border-top: 1px solid var(--color-border);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-mount"></div>
+  
+
+  <script>
+    const PROJECT_ID = "clinic_appointment_scheduling";
+    const BLUEPRINT = {"app_name": "VitalsPath Clinic", "product_tagline": "Outpatient visit timeline, exam-room triage, and guided patient intake", "domain": {"product_kind": "Outpatient Medical Clinic Patient Intake & Appointment Flow", "archetype": "health_log", "audience": {"who": "Clinic care coordinators, triage nurses, and attending physicians", "context_of_use": "Bright clinical nursing station and exam-room tablet check-in", "device_likely_used": "desktop", "tech_comfort": "medium"}, "core_jobs": ["Track patient arrival, vitals triage, and exam room flow on a live timeline", "Register new patient visit intake with chief complaint and clinician assignment", "Coordinate weekly physician consultation slots across exam rooms"], "primary_object": "patient_visit", "tone": "clinical", "data_shape": "calendar", "needs_automation": false, "rationale": "Care coordinators managing exam rooms need a calm, high-legibility patient flow timeline and guided intake wizard with zero visual clutter."}, "entities": [{"name": "patient_visit", "singular_label": "Patient Visit", "plural_label": "Patient Visits", "fields": [{"name": "patient_full_name", "label": "Patient Name", "field_type": "string", "required": true, "unique": false, "enum_values": [], "default_value": null}, {"name": "appointment_slot", "label": "Scheduled Time", "field_type": "string", "required": true, "unique": false, "enum_values": [], "default_value": null}, {"name": "attending_clinician", "label": "Attending Clinician", "field_type": "enum", "required": true, "unique": false, "enum_values": ["Dr. Amara Okafor (Internal Med)", "Dr. Henrik Lindqvist (Cardiology)", "NP Sofia Reyes (Primary Care)"], "default_value": null}, {"name": "visit_stage", "label": "Exam Room Stage", "field_type": "enum", "required": true, "unique": false, "enum_values": ["Checked In - Waiting", "Vitals & Triage (Room B)", "With Physician", "Discharge Complete"], "default_value": null}, {"name": "chief_complaint", "label": "Chief Clinical Reason", "field_type": "string", "required": true, "unique": false, "enum_values": [], "default_value": null}], "relationships": []}, {"name": "exam_room", "singular_label": "Exam Room", "plural_label": "Exam Rooms", "fields": [{"name": "room_code", "label": "Room Identifier", "field_type": "string", "required": true, "unique": false, "enum_values": [], "default_value": null}, {"name": "wing_floor", "label": "Clinic Wing", "field_type": "enum", "required": true, "unique": false, "enum_values": ["North Primary Wing", "Cardio Diagnostics", "Pediatric Suite"], "default_value": null}, {"name": "sanitation_state", "label": "Room Readiness", "field_type": "enum", "required": true, "unique": false, "enum_values": ["Ready for Patient", "Occupied", "Sanitizing"], "default_value": null}], "relationships": []}], "pages": [{"id": "patient-flow-timeline", "title": "Live Patient Flow Timeline", "route": "/patient-flow-timeline", "layout": "timeline", "entities_used": ["patient_visit"], "primary_actions": ["Check In Patient", "Advance Room Stage"], "empty_state": {"headline": "No Patients Checked In for Current Clinic Session", "body": "Register the first arriving patient to start tracking vitals triage and exam room assignment.", "cta_label": "Register Patient Visit", "cta_action_id": "create_patient_visit"}}, {"id": "intake-wizard", "title": "Patient Intake Registration", "route": "/intake-wizard", "layout": "form_wizard", "entities_used": ["patient_visit"], "primary_actions": ["Complete Intake Step"], "empty_state": {"headline": "Guided Patient Check-In Ready", "body": "Walk through demographics, attending clinician, and chief complaint.", "cta_label": "Start Patient Intake", "cta_action_id": "create_patient_visit"}}, {"id": "exam-room-status", "title": "Exam Room Readiness", "route": "/exam-room-status", "layout": "card_grid", "entities_used": ["exam_room"], "primary_actions": ["Update Room Readiness"], "empty_state": {"headline": "No Exam Rooms Configured", "body": "Add your clinic's exam rooms to coordinate sanitation and rooming.", "cta_label": "Add Exam Room", "cta_action_id": "create_exam_room"}}], "navigation": {"pattern": "sidebar", "items": [{"page_id": "patient-flow-timeline", "label": "Patient Timeline", "icon": "stethoscope"}, {"page_id": "intake-wizard", "label": "Intake Wizard", "icon": "check-circle"}, {"page_id": "exam-room-status", "label": "Exam Rooms", "icon": "heart"}]}, "home_page_id": "patient-flow-timeline", "automations": []};
+    const DIRECTION = {"direction_id": "clinical_clean", "palette": {"primary": "#86198F", "primary_foreground": "#FFFFFF", "accent": "#0B7266", "neutral_ramp": ["#F9FBFC", "#F0F5F9", "#E1EBF2", "#C5D7E5", "#94B2C9", "#62829C", "#405B73", "#243B53", "#102A43"], "surface": "#F9FBFC", "surface_elevated": "#FFFFFF", "border": "#5A768E", "text": "#102A43", "text_muted": "#334E68", "focus_ring": "#86198F", "success": "#146C43", "warning": "#8A5000", "danger": "#A61B1B"}, "color_mode": "light", "typography": {"heading_font": "Public Sans", "body_font": "Public Sans", "mono_font": "IBM Plex Mono", "scale_ratio": 1.22}, "shape": {"radius_class": "soft", "border_style": "hairline", "shadow_style": "flat"}, "density": "comfortable", "motion": "subtle", "iconography": "outline", "brand_mark": {"kind": "geometric_glyph", "glyph_primitive": "pulse_wave", "monogram_letters": "VP"}, "copy_voice": "Calm, reassuring, unambiguous clinical and scheduling terminology.", "rationale": "High-legibility Public Sans typography, cool hygienic surfaces, and calm plum-orchid clinical badges give triage nurses instant clarity across exam rooms."};
+    const SAMPLE_SEED = {"patient_visit": [{"id": "vis-101", "patient_full_name": "Arthur Pendelton", "appointment_slot": "09:15 AM", "attending_clinician": "Dr. Henrik Lindqvist (Cardiology)", "visit_stage": "With Physician", "chief_complaint": "Quarterly hypertension follow-up & ECG review"}, {"id": "vis-102", "patient_full_name": "Nadia Al-Mansoor", "appointment_slot": "09:30 AM", "attending_clinician": "Dr. Amara Okafor (Internal Med)", "visit_stage": "Vitals & Triage (Room B)", "chief_complaint": "Persistent seasonal cough and spirometry check"}, {"id": "vis-103", "patient_full_name": "Lucas Meyer", "appointment_slot": "09:45 AM", "attending_clinician": "NP Sofia Reyes (Primary Care)", "visit_stage": "Checked In - Waiting", "chief_complaint": "Annual preventive wellness lab review"}], "exam_room": [{"id": "rm-1", "room_code": "Exam Suite N-204", "wing_floor": "Cardio Diagnostics", "sanitation_state": "Occupied"}, {"id": "rm-2", "room_code": "Exam Suite N-108", "wing_floor": "North Primary Wing", "sanitation_state": "Ready for Patient"}]};
+    const BRAND_SVG = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 12H7L9.5 6L14.5 18L17 12H21\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></svg>";
+    const STORAGE_KEY = "adaptive_app_records_" + PROJECT_ID;
+    const NUM_TYPES = new Set(["currency", "float", "integer"]);
+
+    let activePageId = BLUEPRINT.home_page_id;
+    let isModalOpen = false;
+    let searchFilter = "";
+    let selectedDetailIdx = 0;
+    let recordsByEntity = loadInitialRecords();
+
+    function renderBrandLockup() {
+      return `
+        <div class="brand-lockup">
+          <span class="brand-icon">${BRAND_SVG}</span>
+          <span>${esc(BLUEPRINT.app_name)}</span>
+        </div>
+      `;
+    }
+
+    function loadInitialRecords() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("seed") === "1") {
+        return JSON.parse(JSON.stringify(SAMPLE_SEED));
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (err) {
+        // Ignore storage errors on restricted file:// origins
+      }
+      const emptyState = {};
+      for (const ent of BLUEPRINT.entities) {
+        emptyState[ent.name] = [];
+      }
+      return emptyState;
+    }
+
+    function persistRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(recordsByEntity));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function esc(val) {
+      return String(val === undefined || val === null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getActivePage() {
+      return BLUEPRINT.pages.find((p) => p.id === activePageId) || BLUEPRINT.pages[0];
+    }
+
+    function getActiveEntity(page) {
+      const entName = (page.entities_used && page.entities_used[0]) || BLUEPRINT.entities[0].name;
+      return BLUEPRINT.entities.find((e) => e.name === entName) || BLUEPRINT.entities[0];
+    }
+
+    function renderEmptyState(page, entity) {
+      const es = page.empty_state;
+      return `
+        <div class="surface-card empty-box" data-testid="blueprint-empty-state">
+          <div style="margin-bottom:0.65rem;">
+            <span class="badge badge-primary">${esc(entity.plural_label)}</span>
+          </div>
+          <h2 style="font-size:1.35rem; margin-bottom:0.5rem;">${esc(es.headline)}</h2>
+          <p style="color:var(--color-text-muted); max-width:520px; margin:0 auto 1.25rem auto;">
+            ${esc(es.body)}
+          </p>
+          <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+            <button
+              class="btn btn-primary"
+              data-testid="empty-state-create-btn"
+              onclick="openCreateModal()"
+            >
+              + ${esc(es.cta_label)}
+            </button>
+            <button
+              class="btn btn-secondary"
+              data-testid="load-sample-seed-btn"
+              onclick="loadSampleSeedData()"
+            >
+              Load Sample ${esc(entity.plural_label)}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLayoutBody(page, entity, records) {
+      const layout = page.layout;
+      const fields = entity.fields;
+      const titleField = fields[0];
+      const subtitleField = fields[1] || fields[0];
+      const numField = fields.find((f) => NUM_TYPES.has(f.field_type));
+      const boolField = fields.find((f) => f.field_type === "boolean");
+      const enumField = fields.find((f) => f.field_type === "enum");
+
+      if (records.length === 0 && layout !== "single_form" && layout !== "form_wizard") {
+        return renderEmptyState(page, entity);
+      }
+
+      if (layout === "stat_tiles_with_charts") {
+        const totalVal = numField
+          ? records.reduce((acc, r) => acc + (Number(r[numField.name]) || 0), 0)
+          : records.length;
+        const maxVal = Math.max(
+          1,
+          ...records.map((r) => (numField ? Number(r[numField.name]) || 1 : 1))
+        );
+        const metricLabel = numField ? numField.label : "Cumulative Metric";
+        return `
+          <div data-testid="layout-stat_tiles_with_charts">
+            <div class="grid-stats">
+              <div class="surface-card">
+                <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                  Total ${esc(entity.plural_label)}
+                </div>
+                <div class="mono" style="font-size:1.75rem; font-weight:700; margin-top:0.25rem;">
+                  ${records.length}
+                </div>
+              </div>
+              <div class="surface-card">
+                <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                  ${esc(metricLabel)}
+                </div>
+                <div class="mono" style="font-size:1.75rem; font-weight:700; margin-top:0.25rem;">
+                  ${totalVal.toLocaleString()}
+                </div>
+              </div>
+              <div class="surface-card">
+                <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                  Active Archetype
+                </div>
+                <div style="font-size:1.1rem; font-weight:700; margin-top:0.45rem;">
+                  ${esc(BLUEPRINT.domain.product_kind)}
+                </div>
+              </div>
+            </div>
+            <div class="surface-card">
+              <h3 style="margin-bottom:0.85rem; font-size:1rem;">
+                ${esc(entity.plural_label)} Distribution
+              </h3>
+              <div style="display:flex; flex-direction:column; gap:0.65rem;">
+                ${records.map((r) => {
+                  const val = numField ? Number(r[numField.name]) || 0 : 1;
+                  const pct = Math.min(100, Math.max(10, Math.round((val / maxVal) * 100)));
+                  const barTrack = [
+                    "height:9px",
+                    "background:var(--color-surface)",
+                    "border:1px solid var(--color-border)",
+                    "border-radius:var(--shape-radius)",
+                    "overflow:hidden",
+                  ].join(";");
+                  return `
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+                        <span style="font-weight:600;">${esc(r[titleField.name])}</span>
+                        <span class="mono">${val.toLocaleString()}</span>
+                      </div>
+                      <div style="${barTrack}">
+                        <div style="height:100%; width:${pct}%; background:var(--color-primary);">
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (layout === "checklist_today" || layout === "heatmap_streaks") {
+        const completedCount = boolField
+          ? records.filter((r) => Boolean(r[boolField.name])).length
+          : records.length;
+        const pctConsistency = Math.round(
+          (completedCount / Math.max(1, records.length)) * 100
+        );
+        const colStyle = "display:flex; flex-direction:column; gap:0.85rem;";
+        const rowBetween = "display:flex; justify-content:space-between; align-items:center;";
+        return `
+          <div data-testid="layout-${esc(layout)}" style="${colStyle}">
+            <div class="surface-card" style="${rowBetween}">
+              <div>
+                <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                  Daily Ritual Momentum
+                </div>
+                <h3 style="font-size:1.25rem; margin-top:0.15rem;">
+                  ${completedCount} of ${records.length} ${esc(entity.plural_label)} Complete
+                </h3>
+              </div>
+              <span class="badge badge-success">${pctConsistency}% Consistency</span>
+            </div>
+            ${records.map((r, idx) => {
+              const isDone = boolField ? Boolean(r[boolField.name]) : false;
+              const streakVal = numField ? Number(r[numField.name]) || 1 : idx + 3;
+              const bfName = boolField ? boolField.name : "completed";
+              const strike = isDone ? "text-decoration:line-through; opacity:0.72;" : "";
+              const pips = Array.from({ length: 7 }).map((_, d) => {
+                const bg = d < (streakVal % 8) ? "var(--color-primary)" : "var(--color-surface)";
+                const pipStyle = [
+                  "width:14px",
+                  "height:14px",
+                  "border-radius:3px",
+                  "border:1px solid var(--color-border)",
+                  "background:" + bg,
+                ].join(";");
+                return `<span style="${pipStyle}"></span>`;
+              }).join("");
+              return `
+                <div class="surface-card" style="${rowBetween} gap:1rem;">
+                  <div style="display:flex; align-items:center; gap:0.85rem;">
+                    <input
+                      type="checkbox"
+                      ${isDone ? "checked" : ""}
+                      onchange="toggleBooleanField('${esc(r.id)}', '${esc(bfName)}')"
+                      style="width:1.2rem; height:1.2rem; cursor:pointer;"
+                    />
+                    <div>
+                      <div style="font-weight:700; ${strike}">
+                        ${esc(r[titleField.name])}
+                      </div>
+                      <div style="font-size:0.8rem; color:var(--color-text-muted);">
+                        ${esc(r[subtitleField.name])}
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:0.45rem;">
+                    ${pips}
+                    <span class="badge badge-primary mono">${streakVal}d streak</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      if (layout === "log_stream") {
+        const hdrStyle = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:center",
+          "padding-bottom:0.75rem",
+          "margin-bottom:0.75rem",
+          "border-bottom:1px solid var(--color-border)",
+        ].join(";");
+        const rowStyle = [
+          "display:flex",
+          "align-items:center",
+          "justify-content:space-between",
+          "gap:0.75rem",
+          "padding:0.55rem 0.75rem",
+          "background:var(--color-surface)",
+          "border:1px solid var(--color-border)",
+          "border-radius:var(--shape-radius)",
+          "font-size:0.8rem",
+        ].join(";");
+        return `
+          <div class="surface-card mono" data-testid="layout-log_stream">
+            <div style="${hdrStyle}">
+              <span style="font-weight:700; font-size:0.82rem;">
+                LIVE STREAM // ${esc(entity.plural_label.toUpperCase())}
+              </span>
+              <span class="badge badge-primary">${records.length} EVENTS</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.45rem;">
+              ${records.map((r) => {
+                const sev = String(enumField ? r[enumField.name] : "INFO").toUpperCase();
+                const badgeCls = sev.includes("CRIT") || sev.includes("ERR")
+                  ? "badge-danger"
+                  : sev.includes("WARN") || sev.includes("HIGH")
+                    ? "badge-warning"
+                    : "badge-primary";
+                const metaText = fields.slice(1).map((f) => esc(r[f.name])).join(" · ");
+                return `
+                  <div style="${rowStyle}">
+                    <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+                      <span class="badge ${badgeCls}">${esc(sev)}</span>
+                      <span style="color:var(--color-text-muted);">
+                        ${esc(r[titleField.name])}
+                      </span>
+                      <span style="font-weight:600;">${metaText}</span>
+                    </div>
+                    <button
+                      class="btn btn-secondary"
+                      style="padding:0.2rem 0.55rem; font-size:0.72rem;"
+                      onclick="deleteRecord('${esc(r.id)}')"
+                    >
+                      Ack
+                    </button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (layout === "calendar_week_agenda" || layout === "calendar_month") {
+        const cardStyle = [
+          "display:flex",
+          "flex-direction:column",
+          "justify-content:space-between",
+          "gap:0.75rem",
+        ].join(";");
+        return `
+          <div data-testid="layout-${esc(layout)}">
+            <div class="grid-cards">
+              ${records.map((r) => {
+                const priceTag = numField
+                  ? `<span class="mono" style="font-weight:700;">$`
+                    + Number(r[numField.name] || 0).toFixed(2)
+                    + `</span>`
+                  : "";
+                const extraRows = fields.slice(2).map(
+                  (f) => `<div><strong>${esc(f.label)}:</strong> ${esc(r[f.name])}</div>`
+                ).join("");
+                return `
+                  <div class="surface-card" style="${cardStyle}">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                        <span class="badge badge-primary mono">
+                          ${esc(r[subtitleField.name])}
+                        </span>
+                        ${priceTag}
+                      </div>
+                      <h3 style="font-size:1.05rem; margin-bottom:0.35rem;">
+                        ${esc(r[titleField.name])}
+                      </h3>
+                      <div style="font-size:0.82rem; color:var(--color-text-muted);">
+                        ${extraRows}
+                      </div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                      <button class="btn btn-secondary" onclick="deleteRecord('${esc(r.id)}')">
+                        Cancel Slot
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (layout === "kanban_board") {
+        const lanes = enumField && enumField.enum_values && enumField.enum_values.length > 0
+          ? enumField.enum_values
+          : ["Backlog", "Active", "Completed"];
+        return `
+          <div class="grid-kanban" data-testid="layout-kanban_board">
+            ${lanes.map((lane) => {
+              const laneItems = enumField
+                ? records.filter((r) => String(r[enumField.name]) === lane)
+                : records;
+              return `
+                <div class="surface-card" style="background:var(--color-surface);">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.75rem;">
+                    <h3 style="font-size:0.92rem;">${esc(lane)}</h3>
+                    <span class="badge badge-primary">${laneItems.length}</span>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:0.6rem;">
+                    ${laneItems.map((r) => {
+                      const subMeta = fields.slice(1, 4).map(
+                        (f) => `${esc(f.label)}: ${esc(r[f.name])}`
+                      ).join(" · ");
+                      return `
+                        <div class="surface-card">
+                          <div style="font-weight:700; font-size:0.9rem; margin-bottom:0.25rem;">
+                            ${esc(r[titleField.name])}
+                          </div>
+                          <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                            ${subMeta}
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      if (layout === "master_detail") {
+        const activeRec = records[selectedDetailIdx] || records[0];
+        const splitGrid = "display:grid; grid-template-columns: 320px 1fr; gap:var(--density-gap);";
+        const detailHdr = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:flex-start",
+          "margin-bottom:1rem",
+          "padding-bottom:0.75rem",
+          "border-bottom:1px solid var(--color-border)",
+        ].join(";");
+        const cellStyle = [
+          "padding:0.75rem",
+          "background:var(--color-surface)",
+          "border:1px solid var(--color-border)",
+          "border-radius:var(--shape-radius)",
+        ].join(";");
+        return `
+          <div data-testid="layout-master_detail" style="${splitGrid}">
+            <div class="surface-card" style="display:flex; flex-direction:column; gap:0.45rem;">
+              <div style="font-size:0.78rem; font-weight:700; color:var(--color-text-muted);">
+                ${esc(entity.plural_label.toUpperCase())} (${records.length})
+              </div>
+              ${records.map((r, idx) => `
+                <button
+                  class="nav-item ${idx === selectedDetailIdx ? "active" : ""}"
+                  style="width:100%; justify-content:space-between;"
+                  onclick="selectDetail(${idx})"
+                >
+                  <span>${esc(r[titleField.name])}</span>
+                  <span class="mono" style="font-size:0.75rem;">
+                    ${esc(r[subtitleField.name])}
+                  </span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="surface-card">
+              <div style="${detailHdr}">
+                <div>
+                  <span class="badge badge-primary">${esc(entity.singular_label)} Inspector</span>
+                  <h3 style="font-size:1.35rem; margin-top:0.35rem;">
+                    ${esc(activeRec[titleField.name])}
+                  </h3>
+                </div>
+                <button class="btn btn-danger" onclick="deleteRecord('${esc(activeRec.id)}')">
+                  Remove
+                </button>
+              </div>
+              <div class="grid-stats">
+                ${fields.map((f) => `
+                  <div style="${cellStyle}">
+                    <div style="font-size:0.74rem; color:var(--color-text-muted);">
+                      ${esc(f.label)}
+                    </div>
+                    <div class="mono" style="font-weight:700; font-size:0.95rem; margin-top:4px;">
+                      ${esc(activeRec[f.name])}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (layout === "timeline" || layout === "feed" || layout === "leaderboard") {
+        const cardLeftBorder = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:flex-start",
+          "gap:1rem",
+          "border-left:4px solid var(--color-primary)",
+        ].join(";");
+        return `
+          <div
+            data-testid="layout-${esc(layout)}"
+            style="display:flex; flex-direction:column; gap:0.85rem;"
+          >
+            ${records.map((r, idx) => {
+              const extraMeta = fields.slice(2).map(
+                (f) => `<span><strong>${esc(f.label)}:</strong> ${esc(r[f.name])}</span>`
+              ).join(" · ");
+              return `
+                <div class="surface-card" style="${cardLeftBorder}">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:4px;">
+                      <span class="badge badge-primary mono">#${idx + 1}</span>
+                      <span style="font-size:0.8rem; color:var(--color-text-muted);">
+                        ${esc(r[subtitleField.name])}
+                      </span>
+                    </div>
+                    <h3 style="font-size:1.1rem; margin-bottom:0.35rem;">
+                      ${esc(r[titleField.name])}
+                    </h3>
+                    <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.84rem;">
+                      ${extraMeta}
+                    </div>
+                  </div>
+                  <button class="btn btn-secondary" onclick="deleteRecord('${esc(r.id)}')">
+                    Archive
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      if (layout === "report_document") {
+        const docHdr = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:flex-start",
+          "padding-bottom:1rem",
+          "margin-bottom:1rem",
+          "border-bottom:2px solid var(--color-border)",
+        ].join(";");
+        return `
+          <div
+            data-testid="layout-report_document"
+            style="display:flex; flex-direction:column; gap:1rem;"
+          >
+            ${records.map((r) => `
+              <article class="surface-card" style="padding:1.75rem;">
+                <div style="${docHdr}">
+                  <div>
+                    <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.08em;">
+                      Official ${esc(entity.singular_label)} Statement
+                    </div>
+                    <h3 style="font-size:1.4rem; margin-top:0.25rem;">
+                      ${esc(r[titleField.name])}
+                    </h3>
+                  </div>
+                  <span class="badge badge-primary mono">${esc(r[subtitleField.name])}</span>
+                </div>
+                <div class="grid-stats">
+                  ${fields.map((f) => `
+                    <div>
+                      <div style="font-size:0.75rem; color:var(--color-text-muted);">
+                        ${esc(f.label)}
+                      </div>
+                      <div class="mono" style="font-weight:700; font-size:0.95rem;">
+                        ${esc(r[f.name])}
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (layout === "data_table_with_filters") {
+        const filtered = records.filter((r) =>
+          !searchFilter || JSON.stringify(r).toLowerCase().includes(searchFilter.toLowerCase())
+        );
+        const barStyle = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:center",
+          "margin-bottom:0.85rem",
+          "gap:1rem",
+        ].join(";");
+        return `
+          <div class="surface-card" data-testid="layout-data_table_with_filters">
+            <div style="${barStyle}">
+              <input
+                class="form-input"
+                style="max-width:320px; width:100%;"
+                placeholder="Filter ${esc(entity.plural_label)}..."
+                value="${esc(searchFilter)}"
+                oninput="updateSearch(this.value)"
+              />
+              <span class="badge">${filtered.length} records</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    ${fields.map((f) => `<th>${esc(f.label)}</th>`).join("")}
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.map((r) => {
+                    const cells = fields.map((f) => {
+                      const cls = NUM_TYPES.has(f.field_type) ? "mono" : "";
+                      return `<td class="${cls}">${esc(r[f.name])}</td>`;
+                    }).join("");
+                    return `
+                      <tr>
+                        ${cells}
+                        <td>
+                          <button
+                            class="btn btn-secondary"
+                            style="padding:0.25rem 0.6rem; font-size:0.75rem;"
+                            onclick="deleteRecord('${esc(r.id)}')"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      // Default card_grid / map_or_location_list / form layouts
+      const defCardStyle = [
+        "display:flex",
+        "flex-direction:column",
+        "justify-content:space-between",
+        "gap:0.85rem",
+      ].join(";");
+      return `
+        <div class="grid-cards" data-testid="layout-${esc(layout)}">
+          ${records.map((r) => {
+            const subRows = fields.slice(2).map(
+              (f) => `<div><strong>${esc(f.label)}:</strong> ${esc(r[f.name])}</div>`
+            ).join("");
+            return `
+              <div class="surface-card" style="${defCardStyle}">
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                    <span class="badge badge-primary">${esc(r[subtitleField.name])}</span>
+                  </div>
+                  <h3 style="font-size:1.1rem; margin-bottom:0.4rem;">
+                    ${esc(r[titleField.name])}
+                  </h3>
+                  <div style="font-size:0.83rem; color:var(--color-text-muted);">
+                    ${subRows}
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end;">
+                  <button class="btn btn-secondary" onclick="deleteRecord('${esc(r.id)}')">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderModal(entity) {
+      if (!isModalOpen) return "";
+      const hdrStyle = [
+        "display:flex",
+        "justify-content:space-between",
+        "align-items:center",
+        "margin-bottom:1rem",
+      ].join(";");
+      return `
+        <div class="modal-backdrop" data-testid="create-entity-modal">
+          <div class="surface-card modal-panel">
+            <div style="${hdrStyle}">
+              <h3 style="font-size:1.15rem;">New ${esc(entity.singular_label)}</h3>
+              <button class="btn btn-secondary" onclick="closeCreateModal()">Close</button>
+            </div>
+            <form onsubmit="submitCreateForm(event)">
+              ${entity.fields.map((fld) => {
+                if (fld.field_type === "enum" && fld.enum_values && fld.enum_values.length > 0) {
+                  const opts = fld.enum_values.map(
+                    (v) => `<option value="${esc(v)}">${esc(v)}</option>`
+                  ).join("");
+                  return `
+                    <div class="form-field">
+                      <label style="font-weight:600; font-size:0.8rem;">${esc(fld.label)}</label>
+                      <select class="form-input" name="${esc(fld.name)}">
+                        ${opts}
+                      </select>
+                    </div>
+                  `;
+                }
+                const inputType = NUM_TYPES.has(fld.field_type)
+                  ? "number"
+                  : fld.field_type === "date"
+                    ? "date"
+                    : "text";
+                return `
+                  <div class="form-field">
+                    <label style="font-weight:600; font-size:0.8rem;">${esc(fld.label)}</label>
+                    <input
+                      class="form-input"
+                      name="${esc(fld.name)}"
+                      type="${inputType}"
+                      step="any"
+                      required="${fld.required ? "required" : ""}"
+                      placeholder="Enter ${esc(fld.label)}"
+                    />
+                  </div>
+                `;
+              }).join("")}
+              <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeCreateModal()">
+                  Cancel
+                </button>
+                <button type="submit" class="btn btn-primary" data-testid="submit-entity-btn">
+                  Save ${esc(entity.singular_label)}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      const page = getActivePage();
+      const entity = getActiveEntity(page);
+      const records = recordsByEntity[entity.name] || [];
+      const navPattern = BLUEPRINT.navigation.pattern;
+      const primaryCta =
+        (page.primary_actions && page.primary_actions[0]) || ("New " + entity.singular_label);
+
+      const navButtons = BLUEPRINT.navigation.items.map((item) => `
+        <button
+          class="nav-item ${item.page_id === page.id ? "active" : ""}"
+          data-testid="nav-item-${esc(item.page_id)}"
+          onclick="selectPage('${esc(item.page_id)}')"
+        >
+          <span>${esc(item.label)}</span>
+        </button>
+      `).join("");
+
+      const seedBtn = records.length === 0
+        ? `<button class="btn btn-secondary" onclick="loadSampleSeedData()">`
+          + `Load Sample Data</button>`
+        : "";
+
+      const mainContent = `
+        <main class="main-container">
+          <header class="page-header">
+            <div>
+              <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em;">
+                ${esc(BLUEPRINT.product_tagline)}
+              </div>
+              <h1 style="font-size:1.65rem; margin-top:0.2rem;">${esc(page.title)}</h1>
+            </div>
+            <div style="display:flex; gap:0.6rem; align-items:center;">
+              ${seedBtn}
+              <button
+                class="btn btn-primary"
+                data-testid="header-primary-action-btn"
+                onclick="openCreateModal()"
+              >
+                + ${esc(primaryCta)}
+              </button>
+            </div>
+          </header>
+          ${renderLayoutBody(page, entity, records)}
+        </main>
+      `;
+
+      const brandHtml = renderBrandLockup();
+      let shellHtml = "";
+      if (navPattern === "sidebar") {
+        shellHtml = `
+          <div class="shell-sidebar" data-testid="shell-sidebar">
+            <aside class="shell-sidebar-aside">
+              <div>
+                <div style="margin-bottom:1.5rem;">${brandHtml}</div>
+                <nav style="display:flex; flex-direction:column; gap:0.35rem;">${navButtons}</nav>
+              </div>
+              <div style="font-size:0.75rem; color:var(--color-text-muted);">
+                ${esc(BLUEPRINT.domain.product_kind)}
+              </div>
+            </aside>
+            <div>${mainContent}</div>
+          </div>
+        `;
+      } else if (navPattern === "split_master_detail") {
+        shellHtml = `
+          <div class="shell-split" data-testid="shell-split_master_detail">
+            <aside class="shell-sidebar-aside">
+              <div>
+                <div style="margin-bottom:1.25rem;">${brandHtml}</div>
+                <div style="font-size:0.74rem; color:var(--color-text-muted); margin-bottom:10px;">
+                  WORKSPACE VIEWS
+                </div>
+                <nav style="display:flex; flex-direction:column; gap:0.35rem;">${navButtons}</nav>
+              </div>
+              <div style="font-size:0.75rem; color:var(--color-text-muted);">
+                ${esc(entity.plural_label)}: ${records.length}
+              </div>
+            </aside>
+            <div>${mainContent}</div>
+          </div>
+        `;
+      } else if (navPattern === "bottom_tabs") {
+        shellHtml = `
+          <div data-testid="shell-bottom_tabs">
+            <header class="shell-top-bar">
+              <div>${brandHtml}</div>
+              <span class="badge badge-primary">${esc(BLUEPRINT.domain.tone)}</span>
+            </header>
+            ${mainContent}
+            <nav class="shell-bottom-bar">${navButtons}</nav>
+          </div>
+        `;
+      } else if (navPattern === "command_palette_plus_minimal_top") {
+        shellHtml = `
+          <div data-testid="shell-command_palette_plus_minimal_top">
+            <header class="shell-top-bar">
+              <div style="display:flex; align-items:center; gap:1rem;">
+                <div>${brandHtml}</div>
+                <span class="badge mono">CMD+K // ${esc(page.route)}</span>
+              </div>
+              <nav style="display:flex; gap:0.4rem; flex-wrap:wrap;">${navButtons}</nav>
+            </header>
+            ${mainContent}
+          </div>
+        `;
+      } else {
+        shellHtml = `
+          <div data-testid="shell-top_tabs">
+            <header class="shell-top-bar">
+              <div>${brandHtml}</div>
+              <nav style="display:flex; gap:0.4rem; flex-wrap:wrap;">${navButtons}</nav>
+            </header>
+            ${mainContent}
+          </div>
+        `;
+      }
+
+      document.getElementById("app-mount").innerHTML = shellHtml + renderModal(entity);
+    }
+
+    window.selectPage = function(pageId) {
+      activePageId = pageId;
+      selectedDetailIdx = 0;
+      renderApp();
+    };
+
+    window.selectDetail = function(idx) {
+      selectedDetailIdx = idx;
+      renderApp();
+    };
+
+    window.updateSearch = function(val) {
+      searchFilter = val;
+      renderApp();
+    };
+
+    window.openCreateModal = function() {
+      isModalOpen = true;
+      renderApp();
+    };
+
+    window.closeCreateModal = function() {
+      isModalOpen = false;
+      renderApp();
+    };
+
+    window.loadSampleSeedData = function() {
+      recordsByEntity = JSON.parse(JSON.stringify(SAMPLE_SEED));
+      persistRecords();
+      renderApp();
+    };
+
+    window.deleteRecord = function(recordId) {
+      const page = getActivePage();
+      const entity = getActiveEntity(page);
+      recordsByEntity[entity.name] = (recordsByEntity[entity.name] || []).filter(
+        (r) => String(r.id) !== String(recordId)
+      );
+      persistRecords();
+      renderApp();
+    };
+
+    window.toggleBooleanField = function(recordId, fieldName) {
+      const page = getActivePage();
+      const entity = getActiveEntity(page);
+      recordsByEntity[entity.name] = (recordsByEntity[entity.name] || []).map((r) =>
+        String(r.id) === String(recordId)
+          ? Object.assign({}, r, { [fieldName]: !r[fieldName] })
+          : r
+      );
+      persistRecords();
+      renderApp();
+    };
+
+    window.submitCreateForm = function(ev) {
+      ev.preventDefault();
+      const page = getActivePage();
+      const entity = getActiveEntity(page);
+      const formData = new FormData(ev.target);
+      const newRec = { id: entity.name + "-" + Date.now() };
+      for (const fld of entity.fields) {
+        const raw = formData.get(fld.name);
+        if (NUM_TYPES.has(fld.field_type)) {
+          newRec[fld.name] = Number(raw || 0);
+        } else if (fld.field_type === "boolean") {
+          newRec[fld.name] = Boolean(raw);
+        } else {
+          newRec[fld.name] = String(raw || "");
+        }
+      }
+      recordsByEntity[entity.name] = [newRec].concat(recordsByEntity[entity.name] || []);
+      isModalOpen = false;
+      persistRecords();
+      renderApp();
+    };
+
+    renderApp();
+  </script>
+</body>
+</html>

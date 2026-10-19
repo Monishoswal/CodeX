@@ -1,0 +1,87 @@
+/* Auto-generated design tokens for direction: console_dark */
+:root {
+  --app-primary: #334155;
+  --app-primary-fg: #89B1D8;
+  --app-accent: #FBBF24;
+  --app-neutral-50: #0B0F17;
+  --app-neutral-100: #111827;
+  --app-neutral-200: #1F2937;
+  --app-neutral-300: #374151;
+  --app-neutral-400: #4B5563;
+  --app-neutral-500: #6B7280;
+  --app-neutral-600: #9CA3AF;
+  --app-neutral-700: #D1D5DB;
+  --app-neutral-800: #F9FAFB;
+  --app-surface: #0B0F17;
+  --app-surface-elevated: #141C2B;
+  --app-border: #64748B;
+  --app-text: #F1F5F9;
+  --app-text-muted: #94A3B8;
+  --app-focus-ring: #4C617E;
+  --app-success: #34D399;
+  --app-warning: #FBBF24;
+  --app-danger: #F87171;
+
+  --app-font-heading: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --app-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --app-font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --app-scale-ratio: 1.18;
+
+  --app-radius-card: 2px;
+  --app-radius-control: 2px;
+  --app-shadow-card: none;
+
+  --app-pad-card: 0.75rem;
+  --app-gap-grid: 0.5rem;
+  --app-pad-control: 0.375rem 0.75rem;
+  --app-motion-duration: 0ms;
+
+  --color-primary: var(--app-primary);
+  --color-primary-fg: var(--app-primary-fg);
+  --color-accent: var(--app-accent);
+  --color-surface: var(--app-surface);
+  --color-surface-elevated: var(--app-surface-elevated);
+  --color-border: var(--app-border);
+  --color-text: var(--app-text);
+  --color-text-muted: var(--app-text-muted);
+  --color-focus: var(--app-focus-ring);
+  --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
+  --color-danger: var(--app-danger);
+  --font-heading: var(--app-font-heading);
+  --font-body: var(--app-font-body);
+  --font-mono: var(--app-font-mono);
+  --radius-base: var(--app-radius-card);
+  --radius-control: var(--app-radius-control);
+  --shadow-card: var(--app-shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --app-motion-duration: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  font-family: var(--app-font-body);
+  margin: 0;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--app-font-heading);
+}
+
+code, pre, .font-mono {
+  font-family: var(--app-font-mono);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}

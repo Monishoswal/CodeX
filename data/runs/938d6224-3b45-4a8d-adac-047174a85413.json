@@ -1,0 +1,1094 @@
+{
+  "record": {
+    "run_id": "938d6224-3b45-4a8d-adac-047174a85413",
+    "workflow_id": "wf-client-invoice-ledger",
+    "workflow_version": 1,
+    "status": "success",
+    "started_at": "2026-10-13T08:10:22.318396+00:00",
+    "completed_at": "2026-10-13T08:10:22.325453+00:00",
+    "total_duration_ms": 7.92,
+    "input_hash": "b6aaae289d18a37bd00bad51753c96381f6bbb92d84452c0f08df3341ab96f4d",
+    "output_hash": "1f68d13499e93142d2848eb8c3865e5085008a8102b47cd0b1d0599ff219d39b",
+    "input_snapshot": {
+      "file": "issue_date,invoice_amount,billing_type\n2026-01-15,4500.00,Monthly Retainer\n2026-01-18,2800.00,Fixed Milestone\n2026-01-22,6200.00,Advisory Sprint\n2026-02-05,3500.00,Monthly Retainer\n2026-02-14,5000.00,Fixed Milestone\n2026-03-01,4200.00,Monthly Retainer\n2026-03-20,3100.00,Advisory Sprint\n",
+      "file_in": "issue_date,invoice_amount,billing_type\n2026-01-15,4500.00,Monthly Retainer\n2026-01-18,2800.00,Fixed Milestone\n2026-01-22,6200.00,Advisory Sprint\n2026-02-05,3500.00,Monthly Retainer\n2026-02-14,5000.00,Fixed Milestone\n2026-03-01,4200.00,Monthly Retainer\n2026-03-20,3100.00,Advisory Sprint\n"
+    },
+    "node_results": {
+      "node-read": {
+        "node_id": "node-read",
+        "status": "success",
+        "duration_ms": 0.86,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "issue_date": "2026-01-15",
+              "invoice_amount": "4500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-01-18",
+              "invoice_amount": "2800.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-01-22",
+              "invoice_amount": "6200.00",
+              "billing_type": "Advisory Sprint"
+            },
+            {
+              "issue_date": "2026-02-05",
+              "invoice_amount": "3500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-02-14",
+              "invoice_amount": "5000.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-03-01",
+              "invoice_amount": "4200.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-03-20",
+              "invoice_amount": "3100.00",
+              "billing_type": "Advisory Sprint"
+            }
+          ],
+          "table_out": [
+            {
+              "issue_date": "2026-01-15",
+              "invoice_amount": "4500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-01-18",
+              "invoice_amount": "2800.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-01-22",
+              "invoice_amount": "6200.00",
+              "billing_type": "Advisory Sprint"
+            },
+            {
+              "issue_date": "2026-02-05",
+              "invoice_amount": "3500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-02-14",
+              "invoice_amount": "5000.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-03-01",
+              "invoice_amount": "4200.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-03-20",
+              "invoice_amount": "3100.00",
+              "billing_type": "Advisory Sprint"
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "file": "issue_date,invoice_amount,billing_type\n2026-01-15,4500.00,Monthly Retainer\n2026-01-18,2800.00,Fixed "
+        },
+        "outputs_summary": {
+          "rows": 7,
+          "columns": [
+            "issue_date",
+            "invoice_amount",
+            "billing_type"
+          ]
+        }
+      },
+      "node-req": {
+        "node_id": "node-req",
+        "status": "success",
+        "duration_ms": 0.06,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "valid_table": [
+            {
+              "issue_date": "2026-01-15",
+              "invoice_amount": "4500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-01-18",
+              "invoice_amount": "2800.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-01-22",
+              "invoice_amount": "6200.00",
+              "billing_type": "Advisory Sprint"
+            },
+            {
+              "issue_date": "2026-02-05",
+              "invoice_amount": "3500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-02-14",
+              "invoice_amount": "5000.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-03-01",
+              "invoice_amount": "4200.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-03-20",
+              "invoice_amount": "3100.00",
+              "billing_type": "Advisory Sprint"
+            }
+          ],
+          "valid_out": [
+            {
+              "issue_date": "2026-01-15",
+              "invoice_amount": "4500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-01-18",
+              "invoice_amount": "2800.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-01-22",
+              "invoice_amount": "6200.00",
+              "billing_type": "Advisory Sprint"
+            },
+            {
+              "issue_date": "2026-02-05",
+              "invoice_amount": "3500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-02-14",
+              "invoice_amount": "5000.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-03-01",
+              "invoice_amount": "4200.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-03-20",
+              "invoice_amount": "3100.00",
+              "billing_type": "Advisory Sprint"
+            }
+          ],
+          "table": [
+            {
+              "issue_date": "2026-01-15",
+              "invoice_amount": "4500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-01-18",
+              "invoice_amount": "2800.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-01-22",
+              "invoice_amount": "6200.00",
+              "billing_type": "Advisory Sprint"
+            },
+            {
+              "issue_date": "2026-02-05",
+              "invoice_amount": "3500.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-02-14",
+              "invoice_amount": "5000.00",
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-03-01",
+              "invoice_amount": "4200.00",
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-03-20",
+              "invoice_amount": "3100.00",
+              "billing_type": "Advisory Sprint"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-types": {
+        "node_id": "node-types",
+        "status": "success",
+        "duration_ms": 2.63,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "issue_date": "2026-01-15",
+              "invoice_amount": 4500.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-01-18",
+              "invoice_amount": 2800.0,
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-01-22",
+              "invoice_amount": 6200.0,
+              "billing_type": "Advisory Sprint"
+            },
+            {
+              "issue_date": "2026-02-05",
+              "invoice_amount": 3500.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-02-14",
+              "invoice_amount": 5000.0,
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-03-01",
+              "invoice_amount": 4200.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-03-20",
+              "invoice_amount": 3100.0,
+              "billing_type": "Advisory Sprint"
+            }
+          ],
+          "valid_out": [
+            {
+              "issue_date": "2026-01-15",
+              "invoice_amount": 4500.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-01-18",
+              "invoice_amount": 2800.0,
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-01-22",
+              "invoice_amount": 6200.0,
+              "billing_type": "Advisory Sprint"
+            },
+            {
+              "issue_date": "2026-02-05",
+              "invoice_amount": 3500.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-02-14",
+              "invoice_amount": 5000.0,
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-03-01",
+              "invoice_amount": 4200.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-03-20",
+              "invoice_amount": 3100.0,
+              "billing_type": "Advisory Sprint"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-filter": {
+        "node_id": "node-filter",
+        "status": "success",
+        "duration_ms": 0.62,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "issue_date": "2026-01-15",
+              "invoice_amount": 4500.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-01-18",
+              "invoice_amount": 2800.0,
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-01-22",
+              "invoice_amount": 6200.0,
+              "billing_type": "Advisory Sprint"
+            },
+            {
+              "issue_date": "2026-02-05",
+              "invoice_amount": 3500.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-02-14",
+              "invoice_amount": 5000.0,
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-03-01",
+              "invoice_amount": 4200.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-03-20",
+              "invoice_amount": 3100.0,
+              "billing_type": "Advisory Sprint"
+            }
+          ],
+          "matched_out": [
+            {
+              "issue_date": "2026-01-15",
+              "invoice_amount": 4500.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-01-18",
+              "invoice_amount": 2800.0,
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-01-22",
+              "invoice_amount": 6200.0,
+              "billing_type": "Advisory Sprint"
+            },
+            {
+              "issue_date": "2026-02-05",
+              "invoice_amount": 3500.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-02-14",
+              "invoice_amount": 5000.0,
+              "billing_type": "Fixed Milestone"
+            },
+            {
+              "issue_date": "2026-03-01",
+              "invoice_amount": 4200.0,
+              "billing_type": "Monthly Retainer"
+            },
+            {
+              "issue_date": "2026-03-20",
+              "invoice_amount": 3100.0,
+              "billing_type": "Advisory Sprint"
+            }
+          ],
+          "unmatched_out": [],
+          "rejected_table": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "matched_rows": 7,
+          "filtered_rows": 0
+        }
+      },
+      "node-monthly": {
+        "node_id": "node-monthly",
+        "status": "success",
+        "duration_ms": 0.13,
+        "row_count_in": 7,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 13500.0,
+              "record_count": 3,
+              "average_amount": 4500.0
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 8500.0,
+              "record_count": 2,
+              "average_amount": 4250.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 7300.0,
+              "record_count": 2,
+              "average_amount": 3650.0
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 13500.0,
+              "record_count": 3,
+              "average_amount": 4500.0
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 8500.0,
+              "record_count": 2,
+              "average_amount": 4250.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 7300.0,
+              "record_count": 2,
+              "average_amount": 3650.0
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "input_rows": 7
+        },
+        "outputs_summary": {
+          "monthly_aggregates": 3,
+          "total_revenue": 29300.0
+        }
+      },
+      "node-assert": {
+        "node_id": "node-assert",
+        "status": "success",
+        "duration_ms": 0.16,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 13500.0,
+              "record_count": 3,
+              "average_amount": 4500.0
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 8500.0,
+              "record_count": 2,
+              "average_amount": 4250.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 7300.0,
+              "record_count": 2,
+              "average_amount": 3650.0
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 13500.0,
+              "record_count": 3,
+              "average_amount": 4500.0
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 8500.0,
+              "record_count": 2,
+              "average_amount": 4250.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 7300.0,
+              "record_count": 2,
+              "average_amount": 3650.0
+            }
+          ],
+          "passed_out": true
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "row_count": 3
+        },
+        "outputs_summary": {
+          "assertion": "passed",
+          "rule": "row_count > 0"
+        }
+      },
+      "node-report": {
+        "node_id": "node-report",
+        "status": "success",
+        "duration_ms": 0.01,
+        "row_count_in": 3,
+        "row_count_out": 1,
+        "rejected_count": 0,
+        "outputs": {
+          "report": {
+            "title": "Generate Expense Summary Dashboard",
+            "chart_type": "bar",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 13500.0,
+                "record_count": 3,
+                "average_amount": 4500.0
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 8500.0,
+                "record_count": 2,
+                "average_amount": 4250.0
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 7300.0,
+                "record_count": 2,
+                "average_amount": 3650.0
+              }
+            ]
+          },
+          "report_out": {
+            "title": "Generate Expense Summary Dashboard",
+            "chart_type": "bar",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 13500.0,
+                "record_count": 3,
+                "average_amount": 4500.0
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 8500.0,
+                "record_count": 2,
+                "average_amount": 4250.0
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 7300.0,
+                "record_count": 2,
+                "average_amount": 3650.0
+              }
+            ]
+          }
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "table_rows": 3
+        },
+        "outputs_summary": {
+          "report_title": "Generate Expense Summary Dashboard",
+          "records": 3
+        }
+      },
+      "node-export": {
+        "node_id": "node-export",
+        "status": "success",
+        "duration_ms": 0.17,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "file": "month,total_amount,record_count,average_amount\r\n2026-01,13500.0,3,4500.0\r\n2026-02,8500.0,2,4250.0\r\n2026-03,7300.0,2,3650.0\r\n",
+          "file_out": "month,total_amount,record_count,average_amount\r\n2026-01,13500.0,3,4500.0\r\n2026-02,8500.0,2,4250.0\r\n2026-03,7300.0,2,3650.0\r\n",
+          "filename": "client_receivables_ledger.csv"
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "rows_to_export": 3
+        },
+        "outputs_summary": {
+          "filename": "client_receivables_ledger.csv",
+          "bytes": 124
+        }
+      }
+    },
+    "final_outputs": {
+      "report": {
+        "title": "Generate Expense Summary Dashboard",
+        "chart_type": "bar",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 13500.0,
+            "record_count": 3,
+            "average_amount": 4500.0
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 8500.0,
+            "record_count": 2,
+            "average_amount": 4250.0
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 7300.0,
+            "record_count": 2,
+            "average_amount": 3650.0
+          }
+        ]
+      },
+      "report_out": {
+        "title": "Generate Expense Summary Dashboard",
+        "chart_type": "bar",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 13500.0,
+            "record_count": 3,
+            "average_amount": 4500.0
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 8500.0,
+            "record_count": 2,
+            "average_amount": 4250.0
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 7300.0,
+            "record_count": 2,
+            "average_amount": 3650.0
+          }
+        ]
+      },
+      "file": "month,total_amount,record_count,average_amount\r\n2026-01,13500.0,3,4500.0\r\n2026-02,8500.0,2,4250.0\r\n2026-03,7300.0,2,3650.0\r\n",
+      "file_out": "month,total_amount,record_count,average_amount\r\n2026-01,13500.0,3,4500.0\r\n2026-02,8500.0,2,4250.0\r\n2026-03,7300.0,2,3650.0\r\n",
+      "filename": "client_receivables_ledger.csv"
+    },
+    "errors": []
+  },
+  "workflow": {
+    "id": "wf-client-invoice-ledger",
+    "name": "Personal Expense Tracker Pipeline",
+    "version": 1,
+    "description": "Pipeline to ingest, validate, aggregate, and report personal expense transactions and budget allocations.",
+    "trigger": {
+      "id": "trig-freelance_invoic",
+      "type": "invoice_ledger_dispatch",
+      "config": {
+        "payment_terms": "Net-15",
+        "currency": "USD"
+      }
+    },
+    "inputs": [
+      {
+        "name": "file_in",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "node-read",
+        "type": "ingest.read_csv",
+        "label": "Read Expense Transactions CSV",
+        "category": "ingest",
+        "config": {
+          "delimiter": ",",
+          "has_header": true,
+          "encoding": "utf-8"
+        },
+        "input_ports": [
+          {
+            "name": "file_in",
+            "data_type": "file",
+            "table_schema": null
+          },
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-req",
+        "type": "validate.required_fields",
+        "label": "Validate Required Expense Fields",
+        "category": "validate",
+        "config": {
+          "required_columns": [
+            "issue_date",
+            "invoice_amount"
+          ],
+          "rejection_strategy": "drop",
+          "record_rejections": true
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-types",
+        "type": "validate.type_check",
+        "label": "Validate Expense Data Types",
+        "category": "validate",
+        "config": {
+          "column_types": {
+            "invoice_amount": "number",
+            "issue_date": "date"
+          },
+          "coerce": true,
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-filter",
+        "type": "transform.filter",
+        "label": "Filter Valid Expense Transactions",
+        "category": "transform",
+        "config": {
+          "expression": "invoice_amount > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "matched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "unmatched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-monthly",
+        "type": "aggregate.monthly_totals",
+        "label": "Aggregate Monthly Expense Totals",
+        "category": "aggregate",
+        "config": {
+          "date_column": "issue_date",
+          "amount_column": "invoice_amount",
+          "group_by_columns": [
+            "billing_type"
+          ]
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-assert",
+        "type": "quality.assert",
+        "label": "Assert Budget Thresholds",
+        "category": "quality",
+        "config": {
+          "rule": "row_count > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-report",
+        "type": "output.report",
+        "label": "Generate Expense Summary Dashboard",
+        "category": "output",
+        "config": {
+          "title": "Generate Expense Summary Dashboard",
+          "chart_type": "bar",
+          "summary_columns": [
+            "issue_date",
+            "invoice_amount",
+            "billing_type"
+          ],
+          "show_trend": true
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "report_out",
+            "data_type": "report",
+            "table_schema": null
+          },
+          {
+            "name": "report",
+            "data_type": "report",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-export",
+        "type": "output.export_csv",
+        "label": "Export Transaction History Report",
+        "category": "output",
+        "config": {
+          "filename": "client_receivables_ledger.csv",
+          "protect_formula_injection": true
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "file_out",
+            "data_type": "file",
+            "table_schema": null
+          },
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from_node": "node-read",
+        "from_port": "table_out",
+        "to_node": "node-req",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e2",
+        "from_node": "node-req",
+        "from_port": "valid_out",
+        "to_node": "node-types",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e3",
+        "from_node": "node-types",
+        "from_port": "valid_out",
+        "to_node": "node-filter",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e4",
+        "from_node": "node-filter",
+        "from_port": "matched_out",
+        "to_node": "node-monthly",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e5",
+        "from_node": "node-monthly",
+        "from_port": "table_out",
+        "to_node": "node-assert",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e6",
+        "from_node": "node-assert",
+        "from_port": "table_out",
+        "to_node": "node-report",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e7",
+        "from_node": "node-assert",
+        "from_port": "table_out",
+        "to_node": "node-export",
+        "to_port": "table_in"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "report",
+        "data_type": "report",
+        "table_schema": null
+      },
+      {
+        "name": "csv_file",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "tests": []
+  }
+}

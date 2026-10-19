@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LedgerFlow | Monthly Totals & Habit Tracker</title>
+    <style>
+        :root {
+            --primary: #0F3D5E;
+            --accent: #0B6E66;
+            --surface: #F8FAFC;
+            --text: #0F172A;
+            --bg: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'IBM Plex Sans', sans-serif; background: var(--surface); color: var(--text); line-height: 1.5; }
+
+        /* Layout */
+        .app-container { display: flex; flex-direction: column; min-height: 100vh; }
+        header { background: #fff; padding: 1rem 2rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        main { padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+        /* Components */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .card { background: #fff; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); transition: var(--transition); }
+        .card:hover { transform: translateY(-4px); }
+        
+        .btn { background: var(--primary); color: #fff; padding: 0.6rem 1.2rem; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: var(--transition); }
+        .btn:hover { background: var(--accent); }
+
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        
+        /* Animations */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate { animation: fadeInUp 0.6s ease-out forwards; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-content { background: #fff; padding: 2rem; border-radius: 12px; width: 400px; }
+        
+        input, select { width: 100%; padding: 0.8rem; margin: 0.5rem 0; border: 1px solid var(--border); border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>LedgerFlow</h1>
+        <div style="display:flex; gap:1rem;">
+            <input type="text" id="search" placeholder="Search habits..." style="width: 200px;">
+            <button class="btn" onclick="toggleModal()">+ New Habit</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="grid" id="stats-grid">
+            <div class="card animate"><h3>Active Habits</h3><p id="stat-active">0</p></div>
+            <div class="card animate"><h3>Total Streak</h3><p id="stat-streak">0 days</p></div>
+            <div class="card animate"><h3>Completion Rate</h3><p id="stat-rate">0%</p></div>
+        </div>
+
+        <table id="habit-table">
+            <thead><tr><th>Habit</th><th>Target</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="habit-body"></tbody>
+        </table>
+    </main>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2>Add New Habit</h2>
+        <input type="text" id="h-title" placeholder="Habit Title">
+        <input type="text" id="h-target" placeholder="Target (e.g. 20 mins)">
+        <button class="btn" onclick="addHabit()" style="width: 100%; margin-top: 1rem;">Save Habit</button>
+    </div>
+</div>
+
+<script>
+    let habits = [
+        { id: 1, title: 'Morning Meditation', target: '15 mins', category: 'Wellness', status: 'Pending' },
+        { id: 2, title: 'Code Review', target: '1 hour', category: 'Work', status: 'Completed' },
+        { id: 3, title: 'Hydration', target: '8 glasses', category: 'Health', status: 'Pending' }
+    ];
+
+    function render() {
+        const body = document.getElementById('habit-body');
+        body.innerHTML = habits.map(h => `
+            <tr>
+                <td>${h.title}</td>
+                <td>${h.target}</td>
+                <td>${h.category}</td>
+                <td><span style="color:${h.status === 'Completed' ? '#0B6E66' : '#d97706'}">${h.status}</span></td>
+                <td><button onclick="deleteHabit(${h.id})">Delete</button></td>
+            </tr>
+        `).join('');
+        
+        document.getElementById('stat-active').innerText = habits.length;
+        document.getElementById('stat-streak').innerText = '12 days';
+        document.getElementById('stat-rate').innerText = '84%';
+    }
+
+    function toggleModal() {
+        const m = document.getElementById('modal');
+        m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    function addHabit() {
+        const title = document.getElementById('h-title').value;
+        const target = document.getElementById('h-target').value;
+        if(!title) return;
+        habits.push({ id: Date.now(), title, target, category: 'General', status: 'Pending' });
+        render();
+        toggleModal();
+    }
+
+    function deleteHabit(id) {
+        habits = habits.filter(h => h.id !== id);
+        render();
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#habit-body tr');
+        rows.forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(val) ? '' : 'none';
+        });
+    });
+
+    render();
+</script>
+</body>
+</html>

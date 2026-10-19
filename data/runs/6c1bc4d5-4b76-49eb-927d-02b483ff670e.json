@@ -1,0 +1,1022 @@
+{
+  "record": {
+    "run_id": "6c1bc4d5-4b76-49eb-927d-02b483ff670e",
+    "workflow_id": "wf-simple-reminder-planner-buil",
+    "workflow_version": 1,
+    "status": "success",
+    "started_at": "2026-10-13T08:06:20.544496+00:00",
+    "completed_at": "2026-10-13T08:06:20.549658+00:00",
+    "total_duration_ms": 5.35,
+    "input_hash": "ef1b6e1a28d8ae0134b7bcc88b497ac0da4fee4fb2af31e5031006a269c62d58",
+    "output_hash": "26975cc043f750f1cd2da0688e9547bfade9f242c21e507f2f83bfe5006ca465",
+    "input_snapshot": {
+      "file": "reminder_date,reminder_priority,reminder_stage\n2026-01-15,80.00,Primary Wf Simple Reminder Planner Buil\n2026-01-18,45.00,Active Wf Simple Reminder Planner Buil\n2026-01-22,95.00,Priority Wf Simple Reminder Planner Buil\n2026-02-05,110.00,Primary Wf Simple Reminder Planner Buil\n2026-02-14,60.00,Active Wf Simple Reminder Planner Buil\n2026-03-01,85.00,Primary Wf Simple Reminder Planner Buil\n2026-03-20,70.00,Priority Wf Simple Reminder Planner Buil\n",
+      "file_in": "reminder_date,reminder_priority,reminder_stage\n2026-01-15,80.00,Primary Wf Simple Reminder Planner Buil\n2026-01-18,45.00,Active Wf Simple Reminder Planner Buil\n2026-01-22,95.00,Priority Wf Simple Reminder Planner Buil\n2026-02-05,110.00,Primary Wf Simple Reminder Planner Buil\n2026-02-14,60.00,Active Wf Simple Reminder Planner Buil\n2026-03-01,85.00,Primary Wf Simple Reminder Planner Buil\n2026-03-20,70.00,Priority Wf Simple Reminder Planner Buil\n"
+    },
+    "node_results": {
+      "node-read": {
+        "node_id": "node-read",
+        "status": "success",
+        "duration_ms": 0.51,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": "80.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": "45.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": "95.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": "110.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": "60.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": "85.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": "70.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "table_out": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": "80.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": "45.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": "95.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": "110.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": "60.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": "85.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": "70.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "file": "reminder_date,reminder_priority,reminder_stage\n2026-01-15,80.00,Primary Wf Simple Reminder Planner B"
+        },
+        "outputs_summary": {
+          "rows": 7,
+          "columns": [
+            "reminder_date",
+            "reminder_priority",
+            "reminder_stage"
+          ]
+        }
+      },
+      "node-req": {
+        "node_id": "node-req",
+        "status": "success",
+        "duration_ms": 0.05,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "valid_table": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": "80.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": "45.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": "95.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": "110.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": "60.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": "85.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": "70.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "valid_out": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": "80.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": "45.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": "95.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": "110.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": "60.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": "85.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": "70.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "table": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": "80.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": "45.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": "95.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": "110.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": "60.00",
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": "85.00",
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": "70.00",
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-types": {
+        "node_id": "node-types",
+        "status": "success",
+        "duration_ms": 1.48,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": 80.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": 45.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": 95.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": 110.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": 60.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": 85.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": 70.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "valid_out": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": 80.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": 45.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": 95.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": 110.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": 60.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": 85.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": 70.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-filter": {
+        "node_id": "node-filter",
+        "status": "success",
+        "duration_ms": 0.51,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": 80.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": 45.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": 95.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": 110.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": 60.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": 85.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": 70.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "matched_out": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": 80.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": 45.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": 95.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": 110.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": 60.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": 85.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": 70.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "unmatched_out": [],
+          "rejected_table": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "matched_rows": 7,
+          "filtered_rows": 0
+        }
+      },
+      "node-assert": {
+        "node_id": "node-assert",
+        "status": "success",
+        "duration_ms": 0.62,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": 80.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": 45.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": 95.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": 110.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": 60.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": 85.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": 70.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "table_out": [
+            {
+              "reminder_date": "2026-01-15",
+              "reminder_priority": 80.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-18",
+              "reminder_priority": 45.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-01-22",
+              "reminder_priority": 95.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-05",
+              "reminder_priority": 110.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-02-14",
+              "reminder_priority": 60.0,
+              "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-01",
+              "reminder_priority": 85.0,
+              "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+            },
+            {
+              "reminder_date": "2026-03-20",
+              "reminder_priority": 70.0,
+              "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+            }
+          ],
+          "passed_out": true
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "row_count": 7
+        },
+        "outputs_summary": {
+          "assertion": "passed",
+          "rule": "row_count > 0"
+        }
+      },
+      "node-report": {
+        "node_id": "node-report",
+        "status": "success",
+        "duration_ms": 0.01,
+        "row_count_in": 7,
+        "row_count_out": 1,
+        "rejected_count": 0,
+        "outputs": {
+          "report": {
+            "title": "Generate Daily Agenda View",
+            "chart_type": "bar",
+            "total_records": 7,
+            "data": [
+              {
+                "reminder_date": "2026-01-15",
+                "reminder_priority": 80.0,
+                "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-01-18",
+                "reminder_priority": 45.0,
+                "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-01-22",
+                "reminder_priority": 95.0,
+                "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-02-05",
+                "reminder_priority": 110.0,
+                "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-02-14",
+                "reminder_priority": 60.0,
+                "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-03-01",
+                "reminder_priority": 85.0,
+                "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-03-20",
+                "reminder_priority": 70.0,
+                "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+              }
+            ]
+          },
+          "report_out": {
+            "title": "Generate Daily Agenda View",
+            "chart_type": "bar",
+            "total_records": 7,
+            "data": [
+              {
+                "reminder_date": "2026-01-15",
+                "reminder_priority": 80.0,
+                "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-01-18",
+                "reminder_priority": 45.0,
+                "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-01-22",
+                "reminder_priority": 95.0,
+                "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-02-05",
+                "reminder_priority": 110.0,
+                "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-02-14",
+                "reminder_priority": 60.0,
+                "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-03-01",
+                "reminder_priority": 85.0,
+                "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+              },
+              {
+                "reminder_date": "2026-03-20",
+                "reminder_priority": 70.0,
+                "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+              }
+            ]
+          }
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "table_rows": 7
+        },
+        "outputs_summary": {
+          "report_title": "Generate Daily Agenda View",
+          "records": 7
+        }
+      }
+    },
+    "final_outputs": {
+      "report": {
+        "title": "Generate Daily Agenda View",
+        "chart_type": "bar",
+        "total_records": 7,
+        "data": [
+          {
+            "reminder_date": "2026-01-15",
+            "reminder_priority": 80.0,
+            "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-01-18",
+            "reminder_priority": 45.0,
+            "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-01-22",
+            "reminder_priority": 95.0,
+            "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-02-05",
+            "reminder_priority": 110.0,
+            "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-02-14",
+            "reminder_priority": 60.0,
+            "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-03-01",
+            "reminder_priority": 85.0,
+            "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-03-20",
+            "reminder_priority": 70.0,
+            "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+          }
+        ]
+      },
+      "report_out": {
+        "title": "Generate Daily Agenda View",
+        "chart_type": "bar",
+        "total_records": 7,
+        "data": [
+          {
+            "reminder_date": "2026-01-15",
+            "reminder_priority": 80.0,
+            "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-01-18",
+            "reminder_priority": 45.0,
+            "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-01-22",
+            "reminder_priority": 95.0,
+            "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-02-05",
+            "reminder_priority": 110.0,
+            "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-02-14",
+            "reminder_priority": 60.0,
+            "reminder_stage": "Active Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-03-01",
+            "reminder_priority": 85.0,
+            "reminder_stage": "Primary Wf Simple Reminder Planner Buil"
+          },
+          {
+            "reminder_date": "2026-03-20",
+            "reminder_priority": 70.0,
+            "reminder_stage": "Priority Wf Simple Reminder Planner Buil"
+          }
+        ]
+      }
+    },
+    "errors": []
+  },
+  "workflow": {
+    "id": "wf-simple-reminder-planner-buil",
+    "name": "Reminder and Planner Processing Pipeline",
+    "version": 1,
+    "description": "Workflow for ingesting, validating, transforming, and reporting on reminders, daily schedules, and notifications.",
+    "trigger": {
+      "id": "trig-custom_reminder",
+      "type": "reminder_event_ingest",
+      "config": {
+        "domain": "reminder",
+        "realtime_validation": true
+      }
+    },
+    "inputs": [
+      {
+        "name": "file_in",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "node-read",
+        "type": "ingest.read_csv",
+        "label": "Ingest Reminder Dataset",
+        "category": "ingest",
+        "config": {
+          "delimiter": ",",
+          "has_header": true,
+          "encoding": "utf-8"
+        },
+        "input_ports": [
+          {
+            "name": "file_in",
+            "data_type": "file",
+            "table_schema": null
+          },
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-req",
+        "type": "validate.required_fields",
+        "label": "Validate Required Reminder Fields",
+        "category": "validate",
+        "config": {
+          "required_columns": [
+            "reminder_date",
+            "reminder_priority"
+          ],
+          "rejection_strategy": "drop",
+          "record_rejections": true
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-types",
+        "type": "validate.type_check",
+        "label": "Validate Reminder Field Types",
+        "category": "validate",
+        "config": {
+          "column_types": {
+            "reminder_priority": "number",
+            "reminder_date": "date"
+          },
+          "coerce": true,
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-filter",
+        "type": "transform.filter",
+        "label": "Filter Active Daily Reminders",
+        "category": "transform",
+        "config": {
+          "expression": "reminder_priority > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "matched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "unmatched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-assert",
+        "type": "quality.assert",
+        "label": "Assert Reminder Data Integrity",
+        "category": "quality",
+        "config": {
+          "rule": "row_count > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-report",
+        "type": "output.report",
+        "label": "Generate Daily Agenda View",
+        "category": "output",
+        "config": {
+          "title": "Generate Daily Agenda View",
+          "chart_type": "bar",
+          "summary_columns": [
+            "reminder_date",
+            "reminder_priority",
+            "reminder_stage"
+          ],
+          "show_trend": true
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "report_out",
+            "data_type": "report",
+            "table_schema": null
+          },
+          {
+            "name": "report",
+            "data_type": "report",
+            "table_schema": null
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from_node": "node-read",
+        "from_port": "table_out",
+        "to_node": "node-req",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e2",
+        "from_node": "node-req",
+        "from_port": "valid_out",
+        "to_node": "node-types",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e3",
+        "from_node": "node-types",
+        "from_port": "valid_out",
+        "to_node": "node-filter",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e4",
+        "from_node": "node-filter",
+        "from_port": "matched_out",
+        "to_node": "node-assert",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e5",
+        "from_node": "node-assert",
+        "from_port": "table_out",
+        "to_node": "node-report",
+        "to_port": "table_in"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "report",
+        "data_type": "report",
+        "table_schema": null
+      }
+    ],
+    "tests": []
+  }
+}

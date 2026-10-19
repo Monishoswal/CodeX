@@ -1,0 +1,1021 @@
+{
+  "record": {
+    "run_id": "39f96d95-e4f0-4ad4-a0af-34583e4dac56",
+    "workflow_id": "wf-supermarket-app",
+    "workflow_version": 1,
+    "status": "success",
+    "started_at": "2026-10-18T19:27:06.413581+00:00",
+    "completed_at": "2026-10-18T19:27:06.415976+00:00",
+    "total_duration_ms": 2.44,
+    "input_hash": "4e66ee7752935023d3d50a291ad00dd49ce17b21728b1d8c2930d822094135f1",
+    "output_hash": "e80b712eddfd339ee94499b5a8bd10e5b95f6710c255ae0f598f6d268cc9dce2",
+    "input_snapshot": {
+      "file": "supermarket_date,supermarket_metric,supermarket_type\n2026-01-15,80.00,Primary Wf Supermarket App Supermarket App\n2026-01-18,45.00,Active Wf Supermarket App Supermarket App\n2026-01-22,95.00,Priority Wf Supermarket App Supermarket App\n2026-02-05,110.00,Primary Wf Supermarket App Supermarket App\n2026-02-14,60.00,Active Wf Supermarket App Supermarket App\n2026-03-01,85.00,Primary Wf Supermarket App Supermarket App\n2026-03-20,70.00,Priority Wf Supermarket App Supermarket App\n",
+      "file_in": "supermarket_date,supermarket_metric,supermarket_type\n2026-01-15,80.00,Primary Wf Supermarket App Supermarket App\n2026-01-18,45.00,Active Wf Supermarket App Supermarket App\n2026-01-22,95.00,Priority Wf Supermarket App Supermarket App\n2026-02-05,110.00,Primary Wf Supermarket App Supermarket App\n2026-02-14,60.00,Active Wf Supermarket App Supermarket App\n2026-03-01,85.00,Primary Wf Supermarket App Supermarket App\n2026-03-20,70.00,Priority Wf Supermarket App Supermarket App\n"
+    },
+    "node_results": {
+      "node-read": {
+        "node_id": "node-read",
+        "status": "success",
+        "duration_ms": 0.23,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "supermarket_date": "2026-01-15",
+              "supermarket_metric": "80.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-18",
+              "supermarket_metric": "45.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-22",
+              "supermarket_metric": "95.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-05",
+              "supermarket_metric": "110.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-14",
+              "supermarket_metric": "60.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-01",
+              "supermarket_metric": "85.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-20",
+              "supermarket_metric": "70.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            }
+          ],
+          "table_out": [
+            {
+              "supermarket_date": "2026-01-15",
+              "supermarket_metric": "80.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-18",
+              "supermarket_metric": "45.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-22",
+              "supermarket_metric": "95.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-05",
+              "supermarket_metric": "110.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-14",
+              "supermarket_metric": "60.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-01",
+              "supermarket_metric": "85.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-20",
+              "supermarket_metric": "70.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "file": "supermarket_date,supermarket_metric,supermarket_type\n2026-01-15,80.00,Primary Wf Supermarket App Sup"
+        },
+        "outputs_summary": {
+          "rows": 7,
+          "columns": [
+            "supermarket_date",
+            "supermarket_metric",
+            "supermarket_type"
+          ]
+        }
+      },
+      "node-req": {
+        "node_id": "node-req",
+        "status": "success",
+        "duration_ms": 0.02,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "valid_table": [
+            {
+              "supermarket_date": "2026-01-15",
+              "supermarket_metric": "80.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-18",
+              "supermarket_metric": "45.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-22",
+              "supermarket_metric": "95.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-05",
+              "supermarket_metric": "110.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-14",
+              "supermarket_metric": "60.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-01",
+              "supermarket_metric": "85.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-20",
+              "supermarket_metric": "70.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            }
+          ],
+          "valid_out": [
+            {
+              "supermarket_date": "2026-01-15",
+              "supermarket_metric": "80.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-18",
+              "supermarket_metric": "45.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-22",
+              "supermarket_metric": "95.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-05",
+              "supermarket_metric": "110.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-14",
+              "supermarket_metric": "60.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-01",
+              "supermarket_metric": "85.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-20",
+              "supermarket_metric": "70.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            }
+          ],
+          "table": [
+            {
+              "supermarket_date": "2026-01-15",
+              "supermarket_metric": "80.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-18",
+              "supermarket_metric": "45.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-22",
+              "supermarket_metric": "95.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-05",
+              "supermarket_metric": "110.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-14",
+              "supermarket_metric": "60.00",
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-01",
+              "supermarket_metric": "85.00",
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-20",
+              "supermarket_metric": "70.00",
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-types": {
+        "node_id": "node-types",
+        "status": "success",
+        "duration_ms": 0.86,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "supermarket_date": "2026-01-15",
+              "supermarket_metric": 80.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-18",
+              "supermarket_metric": 45.0,
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-22",
+              "supermarket_metric": 95.0,
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-05",
+              "supermarket_metric": 110.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-14",
+              "supermarket_metric": 60.0,
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-01",
+              "supermarket_metric": 85.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-20",
+              "supermarket_metric": 70.0,
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            }
+          ],
+          "valid_out": [
+            {
+              "supermarket_date": "2026-01-15",
+              "supermarket_metric": 80.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-18",
+              "supermarket_metric": 45.0,
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-22",
+              "supermarket_metric": 95.0,
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-05",
+              "supermarket_metric": 110.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-14",
+              "supermarket_metric": 60.0,
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-01",
+              "supermarket_metric": 85.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-20",
+              "supermarket_metric": 70.0,
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-filter": {
+        "node_id": "node-filter",
+        "status": "success",
+        "duration_ms": 0.37,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "supermarket_date": "2026-01-15",
+              "supermarket_metric": 80.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-18",
+              "supermarket_metric": 45.0,
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-22",
+              "supermarket_metric": 95.0,
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-05",
+              "supermarket_metric": 110.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-14",
+              "supermarket_metric": 60.0,
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-01",
+              "supermarket_metric": 85.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-20",
+              "supermarket_metric": 70.0,
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            }
+          ],
+          "matched_out": [
+            {
+              "supermarket_date": "2026-01-15",
+              "supermarket_metric": 80.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-18",
+              "supermarket_metric": 45.0,
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-01-22",
+              "supermarket_metric": 95.0,
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-05",
+              "supermarket_metric": 110.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-02-14",
+              "supermarket_metric": 60.0,
+              "supermarket_type": "Active Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-01",
+              "supermarket_metric": 85.0,
+              "supermarket_type": "Primary Wf Supermarket App Supermarket App"
+            },
+            {
+              "supermarket_date": "2026-03-20",
+              "supermarket_metric": 70.0,
+              "supermarket_type": "Priority Wf Supermarket App Supermarket App"
+            }
+          ],
+          "unmatched_out": [],
+          "rejected_table": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "matched_rows": 7,
+          "filtered_rows": 0
+        }
+      },
+      "node-monthly": {
+        "node_id": "node-monthly",
+        "status": "success",
+        "duration_ms": 0.06,
+        "row_count_in": 7,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 220.0,
+              "record_count": 3,
+              "average_amount": 73.33
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 170.0,
+              "record_count": 2,
+              "average_amount": 85.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 155.0,
+              "record_count": 2,
+              "average_amount": 77.5
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 220.0,
+              "record_count": 3,
+              "average_amount": 73.33
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 170.0,
+              "record_count": 2,
+              "average_amount": 85.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 155.0,
+              "record_count": 2,
+              "average_amount": 77.5
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "input_rows": 7
+        },
+        "outputs_summary": {
+          "monthly_aggregates": 3,
+          "total_revenue": 545.0
+        }
+      },
+      "node-assert": {
+        "node_id": "node-assert",
+        "status": "success",
+        "duration_ms": 0.11,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 220.0,
+              "record_count": 3,
+              "average_amount": 73.33
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 170.0,
+              "record_count": 2,
+              "average_amount": 85.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 155.0,
+              "record_count": 2,
+              "average_amount": 77.5
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 220.0,
+              "record_count": 3,
+              "average_amount": 73.33
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 170.0,
+              "record_count": 2,
+              "average_amount": 85.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 155.0,
+              "record_count": 2,
+              "average_amount": 77.5
+            }
+          ],
+          "passed_out": true
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "row_count": 3
+        },
+        "outputs_summary": {
+          "assertion": "passed",
+          "rule": "row_count > 0"
+        }
+      },
+      "node-report": {
+        "node_id": "node-report",
+        "status": "success",
+        "duration_ms": 0.0,
+        "row_count_in": 3,
+        "row_count_out": 1,
+        "rejected_count": 0,
+        "outputs": {
+          "report": {
+            "title": "Supermarket App Activity & KPI Report",
+            "chart_type": "line",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 220.0,
+                "record_count": 3,
+                "average_amount": 73.33
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 170.0,
+                "record_count": 2,
+                "average_amount": 85.0
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 155.0,
+                "record_count": 2,
+                "average_amount": 77.5
+              }
+            ]
+          },
+          "report_out": {
+            "title": "Supermarket App Activity & KPI Report",
+            "chart_type": "line",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 220.0,
+                "record_count": 3,
+                "average_amount": 73.33
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 170.0,
+                "record_count": 2,
+                "average_amount": 85.0
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 155.0,
+                "record_count": 2,
+                "average_amount": 77.5
+              }
+            ]
+          }
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "table_rows": 3
+        },
+        "outputs_summary": {
+          "report_title": "Supermarket App Activity & KPI Report",
+          "records": 3
+        }
+      }
+    },
+    "final_outputs": {
+      "report": {
+        "title": "Supermarket App Activity & KPI Report",
+        "chart_type": "line",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 220.0,
+            "record_count": 3,
+            "average_amount": 73.33
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 170.0,
+            "record_count": 2,
+            "average_amount": 85.0
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 155.0,
+            "record_count": 2,
+            "average_amount": 77.5
+          }
+        ]
+      },
+      "report_out": {
+        "title": "Supermarket App Activity & KPI Report",
+        "chart_type": "line",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 220.0,
+            "record_count": 3,
+            "average_amount": 73.33
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 170.0,
+            "record_count": 2,
+            "average_amount": 85.0
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 155.0,
+            "record_count": 2,
+            "average_amount": 77.5
+          }
+        ]
+      }
+    },
+    "errors": []
+  },
+  "workflow": {
+    "id": "wf-supermarket-app",
+    "name": "Supermarket App Automation & Verification Pipeline",
+    "version": 1,
+    "description": "Ingests supermarket app records, validates supermarket_date and supermarket_metric, enforces domain filter rules, and publishes the Supermarket App dashboard.",
+    "trigger": {
+      "id": "trig-custom_supermark",
+      "type": "supermarket_event_ingest",
+      "config": {
+        "domain": "supermarket",
+        "realtime_validation": true
+      }
+    },
+    "inputs": [
+      {
+        "name": "file_in",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "node-read",
+        "type": "ingest.read_csv",
+        "label": "Ingest Supermarket App Records",
+        "category": "ingest",
+        "config": {
+          "delimiter": ",",
+          "has_header": true,
+          "encoding": "utf-8"
+        },
+        "input_ports": [
+          {
+            "name": "file_in",
+            "data_type": "file",
+            "table_schema": null
+          },
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-req",
+        "type": "validate.required_fields",
+        "label": "Validate supermarket_date & supermarket_metric",
+        "category": "validate",
+        "config": {
+          "required_columns": [
+            "supermarket_date",
+            "supermarket_metric"
+          ],
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-types",
+        "type": "validate.type_check",
+        "label": "Verify Supermarket App Schema Types",
+        "category": "validate",
+        "config": {
+          "column_types": {
+            "supermarket_metric": "number",
+            "supermarket_date": "date"
+          },
+          "coerce": true,
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-filter",
+        "type": "transform.filter",
+        "label": "Filter Active Supermarket App Items",
+        "category": "transform",
+        "config": {
+          "expression": "supermarket_metric > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "matched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "unmatched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-monthly",
+        "type": "aggregate.monthly_totals",
+        "label": "Aggregate Supermarket App Metrics",
+        "category": "aggregate",
+        "config": {
+          "date_column": "supermarket_date",
+          "amount_column": "supermarket_metric",
+          "group_by_columns": [
+            "supermarket_type"
+          ]
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-assert",
+        "type": "quality.assert",
+        "label": "Assert Supermarket App Integrity",
+        "category": "quality",
+        "config": {
+          "rule": "row_count > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-report",
+        "type": "output.report",
+        "label": "Supermarket App Live Dashboard",
+        "category": "output",
+        "config": {
+          "title": "Supermarket App Activity & KPI Report",
+          "chart_type": "line",
+          "summary_columns": [
+            "supermarket_date",
+            "supermarket_metric",
+            "supermarket_type"
+          ]
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "report_out",
+            "data_type": "report",
+            "table_schema": null
+          },
+          {
+            "name": "report",
+            "data_type": "report",
+            "table_schema": null
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from_node": "node-read",
+        "from_port": "table_out",
+        "to_node": "node-req",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e2",
+        "from_node": "node-req",
+        "from_port": "valid_out",
+        "to_node": "node-types",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e3",
+        "from_node": "node-types",
+        "from_port": "valid_out",
+        "to_node": "node-filter",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e4",
+        "from_node": "node-filter",
+        "from_port": "matched_out",
+        "to_node": "node-monthly",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e5",
+        "from_node": "node-monthly",
+        "from_port": "table_out",
+        "to_node": "node-assert",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e6",
+        "from_node": "node-assert",
+        "from_port": "table_out",
+        "to_node": "node-report",
+        "to_port": "table_in"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "report",
+        "data_type": "report",
+        "table_schema": null
+      }
+    ],
+    "tests": []
+  }
+}

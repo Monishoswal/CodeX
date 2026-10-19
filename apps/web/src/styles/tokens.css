@@ -1,0 +1,84 @@
+:root {
+  /* ==========================================================================
+     IVORY & FOREST GREEN DESIGN SYSTEM
+     Premium, calm, modern AI developer platform palette.
+     ========================================================================== */
+
+  /* Application Surfaces & Backgrounds */
+  --bg: #F7F5EF;              /* Warm Ivory application canvas */
+  --bg-subtle: #F0EDE4;       /* Slightly deeper ivory for contrast */
+  --surface: #FFFEFA;         /* Warm near-white cards and panels */
+  --surface-2: #F3F3EC;       /* Input & secondary control background */
+  --surface-elevated: #FFFFFF;/* Elevated modals, popovers & dialogs */
+  --surface-selected: #E4E8DF;/* Pale muted botanical green for active cards */
+  --surface-sage: #D2DDD4;    /* Soft sage background tint */
+
+  /* Sidebar & Primary Brand Surfaces */
+  --sidebar-bg: #174C3C;      /* Deep Forest Green sidebar */
+  --sidebar-active: #28624E;  /* Lighter forest green for selected nav pill */
+  --sidebar-hover: #1E5443;   /* Gentle hover state for sidebar items */
+  --sidebar-text: #F7F5EF;    /* Warm ivory text on dark green */
+  --sidebar-text-muted: #A3C2B3; /* Muted sage for secondary sidebar text */
+
+  /* Borders & Dividers */
+  --border: #E3E5DD;          /* Soft neutral warm border */
+  --border-subtle: #ECEEE7;   /* Faint internal line border */
+  --border-bright: #CBD0C4;   /* High-contrast border on hover */
+  --border-green: #76B69A;    /* Sage highlight border */
+  --border-forest: #174C3C;   /* Deep forest accent border */
+
+  /* Typography Colors */
+  --text: #202A24;            /* Deep green-charcoal primary text */
+  --text-muted: #68736B;      /* Muted grey-green supporting text */
+  --text-dim: #8E9991;        /* Low-emphasis captions and timestamps */
+  --text-inverse: #F7F5EF;    /* Warm ivory text on dark surfaces */
+
+  /* Brand Accents & Button States */
+  --primary: #174C3C;         /* Primary Forest Green button */
+  --primary-hover: #103A2D;   /* Darker Forest Green hover */
+  --accent: #76B69A;          /* Sage green secondary accent */
+  --accent-soft: #E4E8DF;     /* Muted botanical green */
+  --focus-ring: #76B69A;      /* Sage green focus indicator */
+
+  /* Extended Primary Scale (Semantic mapping for components) */
+  --primary-50: #F2F6F3;
+  --primary-100: #E4E8DF;
+  --primary-200: #CBD7CE;
+  --primary-300: #A3C2B3;
+  --primary-400: #76B69A;
+  --primary-500: #3D7F68;
+  --primary-600: #174C3C;
+  --primary-700: #103A2D;
+  --primary-800: #0C2B21;
+  --primary-900: #081D17;
+
+  /* Status Telemetry */
+  --success: #287A50;
+  --success-bg: #EAF4EE;
+  --success-border: #9DD2B3;
+  
+  --warning: #B7791F;
+  --warning-bg: #FEF7EC;
+  --warning-border: #F3CA8A;
+  
+  --danger: #B84242;
+  --danger-bg: #FDF2F2;
+  --danger-border: #E8A4A4;
+  
+  --info: #426B86;
+  --info-bg: #F0F5F8;
+  --info-border: #A9C6D8;
+
+  /* Modern Radius System */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* Lightweight SaaS Shadows */
+  --shadow-subtle: 0 1px 3px 0 rgba(32, 42, 36, 0.05), 0 1px 2px 0 rgba(32, 42, 36, 0.03);
+  --shadow-card: 0 4px 6px -1px rgba(32, 42, 36, 0.04), 0 2px 4px -1px rgba(32, 42, 36, 0.02);
+  --shadow-elevated: 0 12px 24px -4px rgba(23, 76, 60, 0.08), 0 4px 8px -2px rgba(23, 76, 60, 0.03);
+  --shadow-node: 0 2px 4px rgba(32, 42, 36, 0.04), 0 0 0 1px #E3E5DD;
+}

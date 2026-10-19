@@ -1,0 +1,6 @@
+date,amount,category,description
+2026-01-05,1200.00,Software,Annual SaaS license
+2026-01-14,,Hardware,Missing amount field
+2026-01-22,invalid_number,Services,Corrupted non-numeric value
+2026-02-03,450.00,Hardware,Monitor arm mount
+2026-02-18,-150.00,Software,Negative refund transaction

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentistFlow | Practice Management</title>
+    <style>
+        :root {
+            --primary: #86198F;
+            --accent: #0B7266;
+            --surface: #F9FBFC;
+            --text: #102A43;
+            --bg: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Public Sans', sans-serif; background: var(--surface); color: var(--text); line-height: 1.5; }
+
+        /* Animations */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-card { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Layout */
+        header { background: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        
+        /* Components */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .card { background: white; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-4px); }
+        
+        button { cursor: pointer; border: none; border-radius: 8px; padding: 0.6rem 1.2rem; font-weight: 600; transition: all 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:active { transform: scale(0.95); }
+
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+
+        /* Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; }
+        .modal { background: white; padding: 2rem; border-radius: 16px; width: 400px; }
+
+        .toast { position: fixed; bottom: 20px; right: 20px; background: var(--accent); color: white; padding: 1rem 2rem; border-radius: 8px; transform: translateY(100px); transition: transform 0.3s; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="var(--primary)"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <h1 style="font-size: 1.5rem;">DentistFlow</h1>
+    </div>
+    <div style="display: flex; gap: 1rem;">
+        <input type="text" id="search" placeholder="Search patients..." style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px;">
+        <button class="btn-primary" onclick="toggleModal(true)">+ New Appointment</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="grid" id="stats">
+        <div class="card animate-card"><h3>Total Appointments</h3><p id="stat-appts" style="font-size: 2rem; font-weight: bold;">0</p></div>
+        <div class="card animate-card"><h3>Pending Payments</h3><p id="stat-billing" style="font-size: 2rem; font-weight: bold;">$0</p></div>
+        <div class="card animate-card"><h3>Active Patients</h3><p id="stat-patients" style="font-size: 2rem; font-weight: bold;">0</p></div>
+    </div>
+
+    <table id="appt-table">
+        <thead><tr><th>Patient</th><th>Time</th><th>Status</th><th>Billing</th><th>Action</th></tr></thead>
+        <tbody id="table-body"></tbody>
+    </table>
+    <button onclick="exportData()" style="margin-top: 1rem; background: none; text-decoration: underline;">Export Data (JSON)</button>
+</div>
+
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <h2>New Appointment</h2>
+        <input type="text" id="p-name" placeholder="Patient Name" style="width: 100%; margin: 10px 0; padding: 8px;">
+        <input type="number" id="p-amt" placeholder="Amount ($)" style="width: 100%; margin: 10px 0; padding: 8px;">
+        <button class="btn-primary" onclick="addAppointment()" style="width: 100%;">Save</button>
+    </div>
+</div>
+
+<div id="toast" class="toast">Action completed!</div>
+
+<script>
+    let data = [
+        { id: 1, name: "Alice Freeman", time: "09:00 AM", status: "Confirmed", amount: 150 },
+        { id: 2, name: "Bob Smith", time: "10:30 AM", status: "Pending", amount: 200 },
+        { id: 3, name: "Charlie Day", time: "01:00 PM", status: "Confirmed", amount: 75 }
+    ];
+
+    function render() {
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+        data.forEach(item => {
+            tbody.innerHTML += `<tr><td>${item.name}</td><td>${item.time}</td><td>${item.status}</td><td>$${item.amount}</td><td><button onclick="deleteItem(${item.id})">🗑️</button></td></tr>`;
+        });
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById('stat-appts').innerText = data.length;
+        document.getElementById('stat-billing').innerText = '$' + data.reduce((acc, curr) => acc + curr.amount, 0);
+        document.getElementById('stat-patients').innerText = new Set(data.map(d => d.name)).size;
+    }
+
+    function toggleModal(show) { document.getElementById('modal').style.display = show ? 'flex' : 'none'; }
+
+    function addAppointment() {
+        const name = document.getElementById('p-name').value;
+        const amount = parseInt(document.getElementById('p-amt').value);
+        data.push({ id: Date.now(), name, time: "TBD", status: "New", amount });
+        toggleModal(false);
+        render();
+        showToast("Appointment added successfully");
+    }
+
+    function deleteItem(id) {
+        data = data.filter(d => d.id !== id);
+        render();
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.transform = 'translateY(0)';
+        setTimeout(() => t.style.transform = 'translateY(100px)', 2000);
+    }
+
+    function exportData() {
+        const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'dentistflow_data.json'; a.click();
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('tbody tr');
+        rows.forEach(r => r.style.display = r.innerText.toLowerCase().includes(val) ? '' : 'none');
+    });
+
+    render();
+</script>
+</body>
+</html>

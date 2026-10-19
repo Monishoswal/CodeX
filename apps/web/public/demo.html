@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI COMMON｜経営者のためのAI顧問</title>
+<meta name="description" content="AI COMMON は、経営者のためのAI顧問です。どの仕事をAIに任せ、どの仕事を人が磨くか。その線引きを社長と一緒に決めます。">
+<meta name="theme-color" content="#0a0a09">
+<meta property="og:title" content="AI COMMON｜経営者のためのAI顧問">
+<meta property="og:description" content="経営者のためのAI顧問。">
+<meta property="og:type" content="website">
+<!-- 書体：creamu.co.jp と同じ指定（Adobe Fonts「aicommon.creamu.co.jp」liz7stk の helvetica-neue-lt-pro → Noto Sans JP） -->
+<link rel="preconnect" href="https://use.typekit.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://use.typekit.net/liz7stk.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap">
+<link rel="stylesheet" href="assets/css/style.css?v=smooth-reveal-20260926-2">
+<script>/* テキストのリビール準備（読み込み中のちらつき防止） */(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-rv','is-loading');setTimeout(function(){if(!d.classList.contains('rv-ready'))d.classList.remove('js-rv')},4000);setTimeout(function(){d.classList.remove('is-loading')},7000)})(document.documentElement)</script>
+<script>
+  /* お問い合わせ先と GA4 の設定 */
+  window.AICOMMON = { ga4: 'G-H4MTNWCW47', booking: '' };
+</script>
+<style>
+/* 各セクション上部の区切り線を非表示 */
+.sec::before{display:none}
+.way__col,.month,.month li,.flow li,.site-footer__bottom{border-top:0}
+.photo > picture{display:block;overflow:hidden}
+.photo__credit{position:relative;background:var(--bg);color:var(--muted);font-family:var(--en);font-size:clamp(10px,.86vw,14px);letter-spacing:.04em;line-height:1.5;padding:12px var(--gut) 14px;text-align:right}
+
+/* Keep photo reveals and scroll motion on separate layers. */
+.js-rv .photo[data-rv],.js-rv .photo[data-rv].is-in{transform:none}
+.js-rv .photo[data-rv].is-in{animation:photoFadeIn 1s ease-out both}
+@keyframes photoFadeIn{from{opacity:0}to{opacity:1}}
+.photo.is-parallax > picture > img{display:block;will-change:transform;backface-visibility:hidden;transition:none}
+@media(prefers-reduced-motion:reduce){.photo.is-parallax > picture > img{transform:none!important;will-change:auto}}
+.contact__note{font-size:14px;line-height:1.8;color:var(--muted);margin:24px 0}
+
+/* AI COMMON dedicated inquiry form */
+.inquiry{margin-top:clamp(40px,5vw,80px);max-width:100%}
+.inquiry__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+.inquiry__field{min-width:0}.inquiry__field--wide{grid-column:1/-1}
+.inquiry label{display:flex;align-items:center;gap:4px;font-size:clamp(14px,1.15vw,20px);line-height:1.6;margin-bottom:12px}
+.inquiry label span{color:var(--ink);font-size:16px;font-weight:400;line-height:1;letter-spacing:0}
+.inquiry input,.inquiry textarea{display:block;box-sizing:border-box;width:100%;border:1px solid #36332d;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:16px;line-height:1.7;padding:14px 16px;outline-offset:4px;-webkit-appearance:none;appearance:none}
+.inquiry textarea{resize:vertical;min-height:180px}.inquiry input::placeholder,.inquiry textarea::placeholder{color:#59574f;opacity:1}
+.inquiry input:focus,.inquiry textarea:focus{outline:none;box-shadow:none}
+.inquiry__field:focus-within label{color:var(--ink)}
+.inquiry input:-webkit-autofill,.inquiry input:-webkit-autofill:hover,.inquiry input:-webkit-autofill:focus,.inquiry textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--bg) inset;box-shadow:0 0 0 1000px var(--bg) inset;-webkit-text-fill-color:var(--ink);caret-color:var(--ink)}
+.inquiry [aria-invalid="true"]{border-color:#d99e87}
+.inquiry__error{display:block;color:#e5b5a1;font-size:13px;line-height:1.6;margin-top:7px;min-height:0}.inquiry__error:empty{display:none}
+.inquiry__privacy,.inquiry__fallback{font-size:13px;line-height:1.9;color:var(--muted);margin:24px 0}
+.inquiry__copy{appearance:none;background:none;border:0;border-radius:0;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere;cursor:pointer;user-select:text;-webkit-user-select:text}.inquiry__copy:focus-visible{outline:2px solid var(--soft);outline-offset:4px}.inquiry__email-wrap{display:inline-block;position:relative}.inquiry__copy{ text-decoration:none;transition:color .3s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.inquiry__copy:hover{color:var(--ink)}.inquiry__copy-status{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:var(--soft);border-radius:4px;color:var(--bg);font-size:12px;line-height:1.5;padding:6px 12px;white-space:nowrap;pointer-events:none;z-index:10;opacity:0;transition:opacity .3s ease}.inquiry__copy-status.is-visible{opacity:.95}.inquiry__copy-status[data-error="true"]{white-space:normal;width:230px}
+.inquiry__submit{font:inherit;cursor:pointer;margin-top:24px;max-width:100%}.inquiry__submit:disabled{opacity:.55;cursor:wait}
+.inquiry__status{font-size:15px;line-height:1.8;white-space:pre-line;margin:24px 0 0}.inquiry__status:empty{display:none}
+.inquiry__status[data-state="error"]{color:#e5b5a1}.inquiry__status[data-state="success"]{color:#c8bc9e}
+@media(max-width:640px){.inquiry__grid{grid-template-columns:1fr;gap:24px}.inquiry__submit{width:auto;justify-self:start}.inquiry__privacy,.inquiry__fallback{font-size:12px}}
+.site-footer__brand{width:100%}.site-footer__outline{width:100vw;max-width:none;position:relative;left:50%;transform:translateX(-50%);aspect-ratio:2560/1080;overflow:hidden;align-self:flex-start;color:#756044}.site-footer__outline svg{display:block;width:100%;height:100%;overflow:visible}
+</style>
+
+<style id="soft-corners">
+:root{--radius-panel:clamp(16px,1.6vw,24px);--radius-image:clamp(20px,2.2vw,32px);--radius-control:6px}
+.card,.plan{border-radius:var(--radius-panel)}
+.photo{border-radius:0;isolation:isolate;clip-path:inset(0)}
+.profile__photo{border-radius:0}
+.inquiry input,.inquiry textarea{border-radius:var(--radius-control)}
+.btn{border-radius:14px}
+.btn.inquiry__submit{border-radius:9999px;font-size:calc(14*var(--u));line-height:1.4;padding:calc(15*var(--u)) calc(28*var(--u));min-height:44px}
+.inquiry__copy-status{border-radius:8px}
+</style>
+<style id="hero-link-style">
+.link-arrow[href="#contact"]{border-bottom:0;text-decoration:none}
+</style>
+<style id="photo-height-refinement">
+.photo--philosophy img{height:clamp(calc(255*var(--u)),42.5vw,calc(544*var(--u)))}
+.photo--contact img{height:clamp(calc(221*var(--u)),37.1875vw,calc(476*var(--u)))}
+</style>
+<style id="wide-screen-scale">
+/* Scale with the viewport from the 1280px design, up to 2x. */
+:root{--u:clamp(1px,calc(100vw / 1280),2px)}
+@media (min-width:2560px){
+  :root{--label-col:39.666667%}
+  .wrap,.site-header__inner,.hero__foot{max-width:none}
+}
+</style>
+<style id="body-text-alignment">
+main :is(p,li,dd):not(.label),.site-footer p{text-align:left;text-justify:auto}
+.hero :is(p,li,dd):not(.label){text-align:center}
+</style>
+<style id="pricing-footer-alignment">
+@media (min-width:901px){
+  .plans{row-gap:0}
+  .plans>.plan{display:grid;grid-template-rows:subgrid;grid-row:span 6;row-gap:0}
+  .plans .plan__note,.plans .plan>.link-arrow{margin-top:calc(26*var(--u));padding-top:0;align-self:start}
+  .plans .plan>.link-arrow{justify-self:start}
+}
+</style>
+<style id="faq-optical-alignment">
+.faq__head .h-xl{margin-left:-.1em;text-align:left}
+</style>
+<style id="inquiry-responsive-scale">
+.inquiry{margin-top:clamp(calc(40*var(--u)),5vw,calc(80*var(--u)))}
+.inquiry__grid{gap:calc(28*var(--u)) calc(24*var(--u))}
+.inquiry label{font-size:calc(15*var(--u));gap:calc(4*var(--u));margin-bottom:calc(12*var(--u))}
+.inquiry label span{font-size:calc(16*var(--u))}
+.inquiry input,.inquiry textarea{font-size:calc(16*var(--u));padding:calc(14*var(--u)) calc(16*var(--u))}
+.inquiry textarea{min-height:calc(180*var(--u))}
+.inquiry__error{font-size:calc(13*var(--u));margin-top:calc(7*var(--u))}
+.inquiry__privacy,.inquiry__fallback{font-size:calc(13*var(--u));margin:calc(24*var(--u)) 0}
+.inquiry__status{font-size:calc(15*var(--u));margin:calc(24*var(--u)) 0 0}
+.inquiry__submit{margin-top:calc(24*var(--u))}
+.inquiry__copy-status{font-size:calc(12*var(--u));padding:calc(6*var(--u)) calc(12*var(--u));bottom:calc(100% + 6*var(--u))}
+.inquiry__copy-status[data-error="true"]{width:calc(230*var(--u))}
+@media(max-width:640px){.inquiry__grid{gap:24px}.inquiry label{font-size:14px}.inquiry__privacy,.inquiry__fallback{font-size:12px}}
+</style>
+<style id="hero-bottom-spacing">
+.hero__foot{bottom:calc(20*var(--u) + env(safe-area-inset-bottom,0px))}
+</style>
+<style id="topics-mobile-heading">
+@media(max-width:560px){
+  #topics.sec{grid-template-columns:calc(48*var(--u)) minmax(0,1fr);column-gap:0}
+  #topics .h-xl{text-wrap:initial;word-break:normal;font-size:clamp(22px,6.4vw,34px)}
+  #topics .topics-heading-tail{display:block;white-space:nowrap}
+}
+</style>
+<style id="mobile-card-headings">
+@media(max-width:560px){.cards .card h3{font-size:clamp(21px,5.6vw,24px);line-height:1.5}}
+</style>
+<style id="mobile-section-spacing">
+@media(max-width:640px){
+  :root{--sec-top:64px;--sec-bottom:64px}
+  .site-footer{padding-top:80px}
+}
+</style>
+<style id="footer-bottom-spacing">
+.site-footer{padding-bottom:calc(32*var(--u) + env(safe-area-inset-bottom,0px))}
+</style>
+<style id="report-heading-wrap">
+.report-heading-phrase{white-space:nowrap}
+</style>
+<style id="footer-viewport-center">
+.site-footer{position:relative;height:100vh;height:100dvh;padding:0;overflow:hidden}
+.site-footer>.wrap{position:relative;height:100%}
+.site-footer__brand{position:absolute;left:0;top:0;height:100%;justify-content:center}
+.site-footer__bottom{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(32*var(--u) + env(safe-area-inset-bottom,0px));margin-top:0;padding-top:0}
+</style>
+<style id="typewriter-loader">
+.loader__type{text-align:center;font-family:var(--en);font-size:clamp(14px,1.15vw,18px);font-weight:400;line-height:1.5;letter-spacing:.03em;color:var(--ink)}
+.loader__line{display:block;white-space:nowrap}
+.loader__char{opacity:0}
+@keyframes loaderTypeChar{to{opacity:1}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/yakuhanjp@4.1.1/dist/css/yakuhanjp.css">
+<style id="line-start-punctuation">
+.line-start-bracket{font-family:YakuHanJP,var(--font)}
+.line-start-quote{margin-left:-.08em}
+@media(max-width:560px){.line-start-bracket--desktop{font-family:inherit}}
+</style>
+<style id="flow-tablet-heading">
+@media (min-width:641px) and (max-width:1400px){
+  .flow-contact-heading{line-height:1.4!important}
+  .flow-contact-separator{display:none}
+  .flow-contact-next{display:block}
+}
+</style>
+<style id="loader-curtain-motion">
+.is-loading .loader,.loader.is-done{opacity:1;background:transparent;transform:none;clip-path:none;transition:none;isolation:isolate}
+.loader::before,.loader::after{content:"";position:absolute;inset:0;clip-path:inset(0);will-change:clip-path;pointer-events:none}
+.loader::before{z-index:-2;background:#756044;transition:clip-path 1.1s cubic-bezier(.77,0,.175,1) .08s}
+.loader::after{z-index:-1;background:#050504;transition:clip-path 1s cubic-bezier(.77,0,.175,1)}
+.loader.is-done{opacity:1;pointer-events:none}
+.loader.is-done::before,.loader.is-done::after{clip-path:inset(0 0 100% 0)}
+.loader__type{opacity:1;transition:opacity 1s cubic-bezier(.77,0,.175,1);will-change:opacity}
+.loader.is-done .loader__type{opacity:0}
+:root.from-loader{--hero-d:.65s;--sphere-d:.4s}
+@media(prefers-reduced-motion:reduce){.loader,.loader::before,.loader::after,.loader__type{transition:none!important}}
+</style>
+<style id="mobile-footer-leading">
+@media(max-width:640px){.site-footer__bottom{row-gap:4px;line-height:1.4}.site-footer__bottom p{line-height:inherit;margin:0}}
+</style>
+<style id="loader-brand-color">.loader__brand-char{color:#756044}</style>
+<style id="heading-brand-color">main :is(h1,h2,h3,h4,h5,h6){color:#756044}</style>
+<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=20260929">
+<meta name="google-site-verification" content="cPJ-hVR9D_4h9NrEDHbot4RGBR4ug8ZnyeTkPJCnPhg" />
+<link rel="canonical" href="https://aicommon.creamu.co.jp/">
+<!-- Structured data: keep FAQ answers and plan details in sync with visible content. -->
+<script type="application/ld+json" id="aicommon-structured-data">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://aicommon.creamu.co.jp/#organization",
+      "name": "株式会社creamu",
+      "url": "https://www.creamu.co.jp/",
+      "email": "info@creamu.co.jp"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://aicommon.creamu.co.jp/#website",
+      "name": "AI COMMON",
+      "url": "https://aicommon.creamu.co.jp/",
+      "inLanguage": "ja",
+      "publisher": {
+        "@id": "https://aicommon.creamu.co.jp/#organization"
+      }
+    },
+    {
+      "@type": [
+        "WebPage",
+        "FAQPage"
+      ],
+      "@id": "https://aicommon.creamu.co.jp/#webpage",
+      "url": "https://aicommon.creamu.co.jp/",
+      "name": "AI COMMON｜経営者のためのAI顧問",
+      "inLanguage": "ja",
+      "isPartOf": {
+        "@id": "https://aicommon.creamu.co.jp/#website"
+      },
+      "about": {
+        "@id": "https://aicommon.creamu.co.jp/#service"
+      },
+      "publisher": {
+        "@id": "https://aicommon.creamu.co.jp/#organization"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-about",
+          "name": "AI COMMONは、どのようなAI顧問サービスですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AI COMMONは、株式会社creamuが提供する経営者のためのAI顧問です。経営課題と業務を整理し、AI活用の優先順位づけから、小さな検証、社内での運用づくりまでを支援します。AI活用に加え、事業構想やブランド・デザインの相談にも対応します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-beginner",
+          "name": "AIに詳しくなくても相談できますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。専門用語ではなく、経営の言葉でお話しします。ツールの使い方より先に、「どの業務で、何のために使うか」を一緒に決めます。ChatGPTを導入したものの、日々の仕事への活かし方が定まっていない段階でもご相談いただけます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-use-cases",
+          "name": "具体的に、どのような業務のAI活用を相談できますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "情報収集や競合調査、文章・資料づくり、業務フローの見直しなどをご相談いただけます。たとえば、定期的な調査をレポートにまとめる、提案資料の作成手順を整えるといった用途です。業務と社内環境を確認し、効果と実行にかかる手間から取り組む順番を決めます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-diagnosis",
+          "name": "AI経営診断では、何を行いますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AI経営診断は、約2週間の単発サービスです。90分のヒアリングで業務とAI活用の余地を整理し、取り組む優先順位をレポートにまとめ、60分の報告会でご説明します。診断結果を確認してから、顧問契約に進むかどうかをお決めいただけます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-pricing",
+          "name": "AI経営診断・AI顧問の料金はいくらですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AI経営診断は15万円、AI顧問プランは月額30万円・3ヶ月契約で合計90万円です。顧問プラン終了後のライト顧問は月額15万円・1ヶ月単位です。いずれも税別です。診断後30日以内に顧問プランをお申し込みの場合、診断費用15万円を全額差し引きます。制作・開発費用やAIツールの利用料は含まれず、別途費用がかかる場合があります。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-support",
+          "name": "AI顧問プランには、どのようなサポートが含まれますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "月1回の対面ミーティングと、週1回のSlackオンライン相談が含まれます。ミーティングで進み具合と次の打ち手を確認し、毎週の相談でツール選びや文章・デザインのチェックなど、実行中の判断を支えます。優先順位マップ・運用ガイド・ロードマップを整え、AI活用を日々の仕事に組み込むことを目指します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-design",
+          "name": "AI活用と一緒に、ブランドやデザインも相談できますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。AI顧問プランでは、AI活用・事業構想・デザインをまとめてご相談いただけます。自社の強みや顧客に伝えたい価値を整理し、ブランド・Webサイト・提案資料の改善方針につなげます。実際の制作作業は、顧問契約とは別にお見積もりします。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-production",
+          "name": "Web制作やAIツールの導入・開発もお願いできますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。Web・ブランド・映像の制作やAIツールの導入・開発は、株式会社creamuが別途お見積もりのうえ対応します。顧問契約は方針づくりとレビューが中心です。必要な制作・開発の範囲を整理し、費用をご確認いただいたうえで進めます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-results",
+          "name": "売上向上やコスト削減の成果は保証されますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "売上やコスト削減の数値は保証していません。最初の診断で期待できる効果と取り組む優先順位を見立て、実行後の結果を毎月確認します。小さく検証し、効果を見ながら施策と運用を見直します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-term",
+          "name": "3ヶ月の契約で終了しても大丈夫ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。3ヶ月で優先順位と運用の仕組みを整え、社内で進められる状態を目指します。継続をご希望の場合は、月1回のオンラインミーティングとSlack相談、四半期ごとの計画見直しを行うライト顧問をご用意しています。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-nda",
+          "name": "相談前に秘密保持契約を結べますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "はい。ご契約前の段階から、秘密保持契約（NDA）を締結できます。機密情報を含むご相談をご希望の場合は、詳細な資料をお送りいただく前にお知らせください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "@id": "https://aicommon.creamu.co.jp/#faq-contact",
+          "name": "無料相談は、どのように申し込めますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "このページのお問い合わせフォームから、現在の課題やAIで実現したいことをお知らせください。内容を確認してメールで返信し、必要に応じて30分のオンライン無料相談の日程をご案内します。課題がまだ整理できていない段階でも構いません。AI COMMONが合うかどうかをご判断いただく場なので、無理な営業はしません。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Service",
+      "@id": "https://aicommon.creamu.co.jp/#service",
+      "name": "AI COMMON",
+      "serviceType": "経営者のためのAI顧問",
+      "url": "https://aicommon.creamu.co.jp/",
+      "description": "AI COMMONは、株式会社creamuが提供する経営者のためのAI顧問です。経営課題と業務を整理し、AI活用の優先順位づけから、小さな検証、社内での運用づくりまでを支援します。AI活用に加え、事業構想やブランド・デザインの相談にも対応します。",
+      "provider": {
+        "@id": "https://aicommon.creamu.co.jp/#organization"
+      },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "AI COMMONのサービスプラン",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "url": "https://aicommon.creamu.co.jp/#pricing",
+            "name": "AI経営診断",
+            "description": "単発・約2週間。90分のヒアリング、優先順位のレポート、60分の報告会。診断後30日以内の顧問プラン申込で診断費用を全額差し引き。",
+            "priceSpecification": {
+              "@type": "PriceSpecification",
+              "price": 150000,
+              "priceCurrency": "JPY",
+              "valueAddedTaxIncluded": false
+            },
+            "itemOffered": {
+              "@type": "Service",
+              "name": "AI経営診断",
+              "provider": {
+                "@id": "https://aicommon.creamu.co.jp/#organization"
+              }
+            }
+          },
+          {
+            "@type": "Offer",
+            "url": "https://aicommon.creamu.co.jp/#pricing",
+            "name": "AI顧問プラン（3ヶ月契約）",
+            "description": "月額30万円（税別）、3ヶ月契約で合計90万円（税別）。月1回の対面ミーティングと週1回のSlackオンライン相談。",
+            "priceSpecification": {
+              "@type": "PriceSpecification",
+              "price": 900000,
+              "priceCurrency": "JPY",
+              "valueAddedTaxIncluded": false
+            },
+            "itemOffered": {
+              "@type": "Service",
+              "name": "AI顧問プラン",
+              "provider": {
+                "@id": "https://aicommon.creamu.co.jp/#organization"
+              }
+            }
+          },
+          {
+            "@type": "Offer",
+            "url": "https://aicommon.creamu.co.jp/#pricing",
+            "name": "ライト顧問（1ヶ月）",
+            "description": "顧問プラン終了後の継続プラン。月額15万円（税別）、1ヶ月単位。",
+            "priceSpecification": {
+              "@type": "PriceSpecification",
+              "price": 150000,
+              "priceCurrency": "JPY",
+              "valueAddedTaxIncluded": false
+            },
+            "itemOffered": {
+              "@type": "Service",
+              "name": "ライト顧問",
+              "provider": {
+                "@id": "https://aicommon.creamu.co.jp/#organization"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-logo" viewBox="0 0 152 31">
+<g clip-path="url(#clip0_305_1625)">
+<path d="M15.5779 16.9735H13.3657L11.6327 12.7208H3.96361L2.21225 16.9735H0L6.93172 0.223827H8.66465L15.5964 16.9735H15.5779ZM4.71947 10.9302H10.8953L7.81662 3.39471L4.71947 10.9302Z" fill="#E9E5DA"/>
+<path d="M21.274 16.9735H19.2461V0.223827H21.274V16.9735Z" fill="#E9E5DA"/>
+<path d="M40.5217 5.25266e-07C42.4943 5.25266e-07 44.1904 0.559567 45.5915 1.6787C46.9926 2.79783 47.8222 4.30866 48.0618 6.19254L45.9602 6.39771C45.7574 4.96149 45.149 3.84236 44.1535 3.04031C43.158 2.23827 41.9228 1.82792 40.4664 1.82792C38.6782 1.82792 37.2402 2.42479 36.1341 3.63718C35.028 4.84958 34.4749 6.49097 34.4749 8.58002C34.4749 10.6691 35.0464 12.3664 36.171 13.5602C37.2955 14.7539 38.7519 15.3321 40.5217 15.3321C41.9597 15.3321 43.1764 14.9591 44.1535 14.1943C45.1306 13.4483 45.7574 12.3851 45.9971 11.0048L48.0987 11.1913C47.7853 13.0193 46.9557 14.4741 45.573 15.556C44.2088 16.6378 42.5312 17.16 40.577 17.16C38.1804 17.16 36.2263 16.3953 34.6961 14.8472C33.166 13.3177 32.4102 11.21 32.4102 8.56137C32.4102 5.91276 33.166 3.80505 34.6777 2.27557C36.1894 0.74609 38.1436 -0.0373039 40.5217 -0.0373039V5.25266e-07Z" fill="#E9E5DA"/>
+<path d="M53.9808 2.33153C55.5663 0.764741 57.5573 0 59.9539 0C62.3505 0 64.3415 0.783394 65.9085 2.33153C67.4756 3.89832 68.2683 5.96871 68.2683 8.58002C68.2683 11.1913 67.4756 13.2804 65.9085 14.8285C64.3415 16.3953 62.3505 17.16 59.9539 17.16C57.5573 17.16 55.5663 16.3767 53.9808 14.8285C52.3954 13.2617 51.6211 11.1913 51.6211 8.58002C51.6211 5.96871 52.4138 3.87966 53.9808 2.33153ZM59.9539 1.82792C58.1288 1.82792 56.6171 2.42479 55.4372 3.63718C54.2574 4.84958 53.6674 6.49097 53.6674 8.58002C53.6674 10.6691 54.2574 12.2918 55.4557 13.5229C56.6355 14.7353 58.1472 15.3508 59.9539 15.3508C61.7606 15.3508 63.2723 14.7353 64.4521 13.5229C65.632 12.3105 66.2219 10.6691 66.2219 8.58002C66.2219 6.49097 65.632 4.84958 64.4521 3.63718C63.2723 2.42479 61.779 1.82792 59.9539 1.82792Z" fill="#E9E5DA"/>
+<path d="M90.5719 16.9735H88.5624V4.84958L82.405 16.843H81.0592L74.8834 4.84958V16.9549H72.8555V0.223827H74.6253L81.7229 13.8773L88.8205 0.223827H90.5719V16.9735Z" fill="#E9E5DA"/>
+<path d="M113.599 16.9735H111.59V4.84958L105.432 16.843H104.087L97.9107 4.84958V16.9549H95.8828V0.223827H97.6526L104.75 13.8773L111.848 0.223827H113.599V16.9735Z" fill="#E9E5DA"/>
+<path d="M120.532 2.33153C122.117 0.764741 124.108 0 126.505 0C128.901 0 130.892 0.783394 132.459 2.33153C134.026 3.89832 134.819 5.96871 134.819 8.58002C134.819 11.1913 134.026 13.2804 132.459 14.8285C130.892 16.3953 128.901 17.16 126.505 17.16C124.108 17.16 122.117 16.3767 120.532 14.8285C118.946 13.2617 118.172 11.1913 118.172 8.58002C118.172 5.96871 118.965 3.87966 120.532 2.33153ZM126.505 1.82792C124.68 1.82792 123.168 2.42479 121.988 3.63718C120.808 4.84958 120.218 6.49097 120.218 8.58002C120.218 10.6691 120.808 12.2918 122.006 13.5229C123.186 14.7353 124.698 15.3508 126.505 15.3508C128.311 15.3508 129.823 14.7353 131.003 13.5229C132.183 12.3105 132.773 10.6691 132.773 8.58002C132.773 6.49097 132.183 4.84958 131.003 3.63718C129.823 2.42479 128.33 1.82792 126.505 1.82792Z" fill="#E9E5DA"/>
+<path d="M152 16.9735H150.268L141.419 4.02888V16.9735H139.391V0.223827H141.087L149.973 13.1871V0.223827H151.982V16.9735H152Z" fill="#E9E5DA"/>
+<path d="M21.7188 25.3297H23.7835C24.2813 25.3297 24.6684 25.4603 24.9818 25.7214C25.2768 25.9825 25.4427 26.3369 25.4427 26.8219C25.4427 27.4001 25.2399 27.7918 24.8159 28.0156C25.074 28.1089 25.2768 28.2581 25.4427 28.5006C25.6086 28.7431 25.6824 29.0229 25.6824 29.3959C25.6824 29.8995 25.5349 30.2726 25.2215 30.5523C24.9081 30.8135 24.5025 30.944 24.0047 30.944H21.7556V25.367L21.7188 25.3297ZM22.3824 25.9452V27.7732H23.8757C24.4472 27.7732 24.7237 27.4747 24.7237 26.8779C24.7237 26.5794 24.6315 26.3556 24.4472 26.1877C24.2628 26.0199 24.0047 25.9452 23.6913 25.9452H22.3824ZM22.3824 28.3514V30.3099H23.8941C24.2075 30.3099 24.4656 30.2353 24.6684 30.0674C24.8712 29.9182 24.9634 29.657 24.9634 29.3213C24.9634 28.9856 24.8712 28.7431 24.6684 28.5752C24.4656 28.4073 24.226 28.3327 23.931 28.3327H22.364L22.3824 28.3514Z" fill="#E9E5DA"/>
+<path d="M30.6215 25.9452H27.893V27.7359H30.3081V28.3327H27.893V30.3099H30.6215V30.9067H27.2109V25.3297H30.6215V25.9266V25.9452Z" fill="#E9E5DA"/>
+<path d="M36.3177 25.9452H34.2714V30.9254H33.5893V25.9452H31.543V25.3484H36.3177V25.9452Z" fill="#E9E5DA"/>
+<path d="M43.0479 30.9254H42.4764L41.0016 26.5981L39.5267 30.9254H38.9552L37.0195 25.3484H37.7569L39.2502 29.7316L40.7251 25.3484H41.2781L42.7529 29.7316L44.2462 25.3484H44.9652L43.0479 30.9254Z" fill="#E9E5DA"/>
+<path d="M49.6488 25.9452H46.9204V27.7359H49.3354V28.3327H46.9204V30.3099H49.6488V30.9067H46.2383V25.3297H49.6488V25.9266V25.9452Z" fill="#E9E5DA"/>
+<path d="M54.4613 25.9452H51.7329V27.7359H54.1479V28.3327H51.7329V30.3099H54.4613V30.9067H51.0508V25.3297H54.4613V25.9266V25.9452Z" fill="#E9E5DA"/>
+<path d="M60.0627 30.9254H59.4912L56.5415 26.6167V30.9254H55.8594V25.3484H56.4309L59.399 29.6757V25.3484H60.0627V30.9254Z" fill="#E9E5DA"/>
+<path d="M68.6753 30.9254H67.9379L67.3664 29.5078H64.8039L64.214 30.9254H63.4766L65.781 25.3484H66.3525L68.6569 30.9254H68.6753ZM65.062 28.9109H67.1268L66.0944 26.3929L65.062 28.9109Z" fill="#E9E5DA"/>
+<path d="M70.5727 30.9254H69.8906V25.3484H70.5727V30.9254Z" fill="#E9E5DA"/>
+<path d="M79.1636 30.9254H78.4262L77.8547 29.5078H75.2922L74.7023 30.9254H73.9648L76.2693 25.3484H76.8408L79.1452 30.9254H79.1636ZM75.5503 28.9109H77.6151L76.5827 26.3929L75.5503 28.9109Z" fill="#E9E5DA"/>
+<path d="M84.6017 30.9254H84.0302L81.0805 26.6167V30.9254H80.3984V25.3484H80.9699L83.938 29.6757V25.3484H84.6017V30.9254Z" fill="#E9E5DA"/>
+<path d="M86.3711 25.3297H88.528C89.3023 25.3297 89.9476 25.5722 90.4453 26.0758C90.9431 26.5794 91.1827 27.2509 91.1827 28.1276C91.1827 29.0042 90.9246 29.6757 90.4269 30.1606C89.9291 30.6643 89.2839 30.9067 88.5096 30.9067H86.3711V25.3297ZM87.0348 25.9266V30.3472H88.5096C89.0995 30.3472 89.5789 30.1606 89.9476 29.7689C90.3163 29.3773 90.5006 28.8363 90.5006 28.1462C90.5006 27.4561 90.3163 26.8965 89.966 26.5235C89.5973 26.1318 89.118 25.9452 88.528 25.9452H87.0348V25.9266Z" fill="#E9E5DA"/>
+<path d="M99.128 30.9254H98.4643V28.3327H95.5884V30.9254H94.9062V25.3484H95.5884V27.7359H98.4643V25.3484H99.128V30.9254Z" fill="#E9E5DA"/>
+<path d="M105.251 25.3297V28.8177C105.251 29.5078 105.048 30.0487 104.661 30.4218C104.274 30.7948 103.739 30.9813 103.057 30.9813C102.375 30.9813 101.84 30.7948 101.453 30.4218C101.066 30.0487 100.863 29.5078 100.863 28.8177V25.3297H101.527V28.799C101.527 29.3026 101.656 29.6943 101.933 29.9741C102.209 30.2539 102.578 30.3658 103.057 30.3658C103.536 30.3658 103.905 30.2353 104.182 29.9555C104.458 29.6757 104.587 29.3026 104.587 28.799V25.3297H105.251Z" fill="#E9E5DA"/>
+<path d="M112.884 30.9254H112.22V26.8965L110.174 30.8881H109.731L107.666 26.8965V30.9254H106.984V25.3484H107.574L109.934 29.8995L112.294 25.3484H112.884V30.9254Z" fill="#E9E5DA"/>
+<path d="M119.281 30.9254H118.543L117.972 29.5078H115.409L114.819 30.9254H114.082L116.386 25.3484H116.958L119.262 30.9254H119.281ZM115.667 28.9109H117.732L116.7 26.3929L115.667 28.9109Z" fill="#E9E5DA"/>
+<path d="M124.719 30.9254H124.147L121.198 26.6167V30.9254H120.516V25.3484H121.087L124.055 29.6757V25.3484H124.719V30.9254Z" fill="#E9E5DA"/>
+<path d="M128.221 25.2551C128.775 25.2551 129.217 25.3857 129.567 25.6655C129.918 25.9452 130.102 26.3183 130.12 26.8032L129.438 26.8406C129.42 26.5235 129.291 26.281 129.088 26.1131C128.885 25.9452 128.59 25.852 128.24 25.852C127.853 25.852 127.558 25.9452 127.355 26.1131C127.152 26.2996 127.042 26.5235 127.042 26.8032C127.042 27.1017 127.134 27.3255 127.355 27.4374C127.558 27.568 127.908 27.6799 128.387 27.7918C128.719 27.8664 128.996 27.941 129.199 28.0156C129.401 28.0902 129.604 28.1835 129.789 28.2954C129.973 28.4073 130.102 28.5566 130.176 28.7244C130.249 28.8923 130.305 29.0975 130.305 29.3399C130.305 29.8809 130.12 30.2726 129.752 30.5523C129.383 30.8321 128.922 30.9627 128.332 30.9627C127.742 30.9627 127.244 30.8135 126.857 30.5337C126.47 30.2539 126.267 29.8436 126.23 29.3399L126.913 29.3026C126.931 29.6197 127.078 29.8809 127.355 30.086C127.613 30.2726 127.945 30.3845 128.332 30.3845C128.719 30.3845 129.033 30.3099 129.254 30.142C129.494 29.9928 129.604 29.7503 129.604 29.4146C129.604 29.284 129.586 29.1721 129.53 29.0788C129.475 28.9856 129.42 28.8923 129.364 28.8363C129.291 28.7804 129.199 28.7058 129.051 28.6498C128.904 28.5939 128.775 28.5379 128.664 28.5192C128.553 28.4819 128.369 28.4446 128.148 28.3887C127.853 28.3141 127.613 28.2581 127.447 28.1835C127.263 28.1276 127.097 28.0343 126.913 27.9224C126.728 27.8105 126.599 27.6612 126.507 27.4747C126.415 27.2882 126.378 27.083 126.378 26.8219C126.378 26.3742 126.544 26.0012 126.857 25.6841C127.171 25.3857 127.632 25.2365 128.24 25.2365L128.221 25.2551Z" fill="#E9E5DA"/>
+</g>
+<defs>
+<clipPath id="clip0_305_1625">
+<rect width="152" height="31" fill="white"/>
+</clipPath>
+</defs>
+</symbol><symbol id="i-mark" viewBox="0 0 57.12 70.22"><path d="M28.5608 0C12.6489 0 0 15.8686 0 35.1067C0 54.3414 12.6489 70.2133 28.5608 70.2133C44.4727 70.2133 57.1183 54.3447 57.1183 35.1067C57.1183 15.8686 44.4693 0 28.5608 0ZM28.5608 68.7383C13.7377 68.7383 1.47499 53.8353 1.47499 35.1067C1.47166 16.378 13.7377 1.47166 28.5608 1.47166C43.3839 1.47166 55.6466 16.3747 55.6466 35.1033C55.6466 53.832 43.3839 68.735 28.5608 68.735V68.7383Z"/><path d="M11.8867 58.1504L13.3484 58.6831L17.4937 47.2994C17.1407 46.6202 16.8444 45.9143 16.6113 45.1852L11.8867 58.1504Z"/><path d="M33.4688 30.6684L40.0346 48.6945L40.3975 49.6934L43.6738 58.6831L45.1355 58.1504L35.4798 31.6473C34.8439 31.2511 34.1713 30.9248 33.4688 30.6684Z"/><path d="M30.408 52.4869C30.0484 52.5068 29.6922 52.5102 29.3359 52.4968V41.7025H36.6076V40.1443H29.3359V29.3499C29.6922 29.3366 30.0484 29.3399 30.408 29.3599C31.3536 29.4132 32.2825 29.583 33.1715 29.8593C33.8474 30.0691 34.5 30.3421 35.126 30.675C36.4445 31.3676 37.6298 32.3132 38.6087 33.4785L39.8006 32.4763C38.339 30.7316 36.4678 29.4165 34.3802 28.6307C33.7775 28.4043 33.1582 28.2212 32.5256 28.0847C31.863 27.9382 31.1838 27.8449 30.4979 27.805C30.1084 27.7817 29.7221 27.7817 29.3359 27.795V19.3313L32.2592 27.3488C32.8785 27.4654 33.4912 27.6252 34.0872 27.825L29.3359 14.7798V5.24069H27.7777V14.5234L22.4271 29.2167C23.0764 28.8105 23.7589 28.4609 24.4648 28.1712L27.7777 19.0749V27.9348C26.5224 28.1246 25.3005 28.4875 24.1518 29.0269C23.416 29.3699 22.7101 29.7861 22.0442 30.2655C21.5814 30.6018 21.1352 30.968 20.7157 31.3643C18.0854 33.8481 16.5938 37.3042 16.5938 40.9234C16.5938 42.0155 16.7303 43.0909 16.9933 44.133C17.1931 44.9255 17.4661 45.6979 17.809 46.4371C18.5016 47.9454 19.4838 49.3205 20.7157 50.4825C22.6801 52.3337 25.1507 53.519 27.7777 53.9152V63.4111H29.3359V54.0517C29.7221 54.0651 30.1084 54.0617 30.4979 54.0384C34.1105 53.8287 37.4766 52.1373 39.8006 49.3671L38.6087 48.3649C36.5577 50.8088 33.5911 52.2971 30.408 52.4835V52.4869ZM27.781 40.1443H20.1031L22.9265 32.3931C22.6901 32.5762 22.4637 32.776 22.244 32.9824C21.2152 33.9546 20.3928 35.1133 19.8134 36.3819L19.2008 38.0666C18.9511 38.9922 18.8179 39.9511 18.8179 40.9234C18.8179 41.6492 18.8911 42.3684 19.0343 43.0709L19.5337 41.7025H27.7777V52.337C25.5469 51.9541 23.4593 50.9286 21.7845 49.3504C20.2796 47.9287 19.1974 46.1474 18.6248 44.1996C18.3151 43.1542 18.1553 42.0587 18.152 40.95V40.9267C18.152 38.1765 19.1309 35.5328 20.8822 33.4519C21.1652 33.1189 21.4649 32.8026 21.7845 32.4996C22.2673 32.0435 22.7867 31.634 23.3327 31.2744C24.6779 30.382 26.1928 29.7827 27.7777 29.513V40.1476L27.781 40.1443Z"/></symbol></svg>
+
+<a class="skip" href="#main">本文へ移動</a>
+
+<div class="loader" id="loader" aria-hidden="true"><div class="loader__type"><span class="loader__line"><span class="loader__char" style="--char-delay:250ms">H</span><span class="loader__char" style="--char-delay:320ms">e</span><span class="loader__char" style="--char-delay:390ms">l</span><span class="loader__char" style="--char-delay:460ms">l</span><span class="loader__char" style="--char-delay:530ms">o</span><span class="loader__char" style="--char-delay:600ms">,</span></span><span class="loader__line"><span class="loader__char" style="--char-delay:1000ms">I</span><span class="loader__char" style="--char-delay:1070ms">’</span><span class="loader__char" style="--char-delay:1140ms">m</span><span class="loader__char" style="--char-delay:1210ms">&nbsp;</span><span class="loader__char loader__brand-char" style="--char-delay:1280ms">A</span><span class="loader__char loader__brand-char" style="--char-delay:1350ms">I</span><span class="loader__char loader__brand-char" style="--char-delay:1420ms">&nbsp;</span><span class="loader__char loader__brand-char" style="--char-delay:1490ms">C</span><span class="loader__char loader__brand-char" style="--char-delay:1560ms">O</span><span class="loader__char loader__brand-char" style="--char-delay:1630ms">M</span><span class="loader__char loader__brand-char" style="--char-delay:1700ms">M</span><span class="loader__char loader__brand-char" style="--char-delay:1770ms">O</span><span class="loader__char loader__brand-char" style="--char-delay:1840ms">N</span></span></div></div>
+
+<header class="site-header" id="top">
+  <div class="site-header__inner">
+    <a class="site-logo" href="#top" aria-label="AI COMMON トップへ"><svg viewBox="0 0 152 31" style="height:auto;aspect-ratio:152/31"><use href="#i-logo"/></svg></a>
+    <nav class="gnav" id="gnav" aria-label="メインメニュー">
+      <a href="#philosophy"><span>Philosophy</span></a>
+      <a href="#profile"><span>Profile</span></a>
+      <a href="#process"><span>Process</span></a>
+      <a href="#pricing"><span>Pricing</span></a>
+      <a href="#contact"><span>Contact</span></a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" type="button" aria-controls="gnav" aria-expanded="false"><span></span><span></span><span class="sr">メニュー</span></button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 01 Hero -->
+  <section class="hero" aria-label="AI COMMON">
+    <canvas class="bg-sphere" id="sphere" aria-hidden="true"></canvas>
+    <div class="hero__inner">
+      <img class="hero__mark" src="aicommon-symbol.svg" width="172" height="211" alt="" aria-hidden="true">
+      <p class="hero__kicker">BRANDING IN THE AI ERA</p>
+      <h1 class="hero__title">BETWEEN AI<br>AND HUMANS</h1>
+      <p class="hero__sub">経営者のためのAI顧問</p>
+    </div>
+    <div class="hero__foot">
+      <p class="hero__place">TOKYO, 2026</p>
+      <a class="link-arrow" href="#contact">AI活用について相談する</a>
+    </div>
+  </section>
+
+
+
+  <!-- 02 Philosophy -->
+  <section class="sec wrap" id="philosophy">
+    <p class="label">Philosophy</p>
+    <div class="sec__body">
+      <h2 class="h-xl">作業は全て、<br>AIに任せる。</h2>
+      <div class="prose">
+        <p>AI時代待ったなし。今AIに全力で取り組むかどうかで、圧倒的な差がつきます。マーシャル・マクルーハンは「未来の未来は、現在である」と言いました。未来は、もうすでに起こっています。</p>
+        <p>中国で開かれたロボット運動会。中国のロボットが世界一の走りを見せる中、日本代表のロボットは、まるでおじいさんのような走りでした。僕はその光景に、大きな衝撃を受けました。今日本が本気でAIに取り組まなければ、完全に世界に取り残される。</p>
+        <p>AI活用を会社に根づかせる第一歩は、経営者自身が仕事で使い、その可能性を知ることです。AI COMMONは、日々の意思決定や業務の改善を通じて、経営者の実践を会社全体の変化につなげます。</p>
+        <p>やはり、AIに聞くよりも、その手前に人がいたほうが聞きやすく、わかりやすい。Between AI and Humans ── AIと人の間に立ち、サポートします。</p>
+      </div>
+    </div>
+  </section>
+
+  <figure class="photo photo--philosophy">
+    <picture>
+      <img src="https://images.unsplash.com/photo-1758801305948-adbc9fc7966b?auto=format&amp;fit=max&amp;w=2400&amp;q=85" alt="温かな光を中心に曲線が重なる螺旋の建築" width="1400" height="933" loading="lazy" decoding="async">
+    </picture>
+  </figure>
+
+  <!-- 03 Profile -->
+  <section class="sec wrap profile" id="profile">
+    <p class="label">Profile</p>
+    <div class="sec__body">
+      <p class="profile__tag">Branding in the AI Era</p>
+      <h2 class="h-l">AI時代のブランディングを、<br>デザインとAIの両輪で。</h2>
+      <div class="prose">
+        <p>人が飛行船で移動し、大きなホールの空中にパネルが浮かび、そこで会議や会話をする。SF映画のような未来は、もう遠くありません。AIがどの会社でも同じように働く時代だからこそ、会社の「らしさ」＝ ブランドが経営の武器になります。デザインでブランドの芯をつくり、AIで毎日の仕事に落とし込む。これが、AI時代のブランディングです。</p>
+      </div>
+
+      <div class="profile__person">
+        <figure class="profile__photo">
+          <picture>
+            <source type="image/webp" srcset="assets/img/profile.webp?v=3">
+            <img src="assets/img/profile.jpg?v=3" alt="株式会社creamu 代表 川下城誉" width="800" height="800" loading="lazy" decoding="async">
+          </picture>
+        </figure>
+        <div>
+          <p class="profile__name">川下 城誉</p>
+          <p class="profile__role">Kunitaka Kawashimo — creamu Inc.</p>
+        </div>
+      </div>
+
+      <div class="prose profile__bio">
+        <p>株式会社creamu 代表取締役／アートディレクター・デザイナー・フォトグラファー。東京外国語大学 イタリア語学科卒業。</p>
+        <p>SAP（UNIX / Oracle）エンジニアとしてキャリアを始め、サイバーエージェント・ロクナナを経て独立。以来16年、高級ホテル、飲食ブランド、音楽・インテリアサービス会社のブランディングを、デザインとエンジニアリングの両輪で手がけてきました。Webデザインを中心に、アートディレクション、グラフィックデザイン、写真・動画撮影まで、心を動かすビジュアルコミュニケーションを追求しています。現在は自社のcreamuを、作業はほぼAIエージェントMacに任せ、クリエイティブディレクションとクオリティーコントロールにフォーカスして経営しています。</p>
+        <p>受賞歴：German Design Award 2020, 2021 Winner</p>
+        <p>執筆歴：『新標準・欧文タイポグラフィ入門』『レスポンシブWebデザイン テクニックブック』『WordPressデザイン 仕事のネタ帳』（いずれもMdN）</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 04 Topics -->
+  <section class="sec wrap" id="topics">
+    <p class="label">Topics</p>
+    <div class="sec__body">
+      <h2 class="h-xl">ChatGPTは入れた。<br>でも、作業は<span class="topics-heading-tail">自分でしている。</span></h2>
+      <p class="lead">AIを試すところから、事業に活かすところへ。</p>
+    </div>
+    <ol class="topics">
+      <li><span class="topics__no">01</span><p class="topics__q">何から手をつければいいか、決めきれない。</p><p class="topics__a">業務を棚卸しし、効果と手間の両面から<br>取り組む順番を決めます。</p></li>
+      <li><span class="topics__no">02</span><p class="topics__q">一部の社員しか、AIを使っていない。</p><p class="topics__a">使い方のルールと業務の流れを整え、<br>チーム全体に定着させます。</p></li>
+      <li><span class="topics__no">03</span><p class="topics__q">効率化はできても、売上につながらない。</p><p class="topics__a">自社の強みと顧客の声から、<br>新しいサービスを形にして小さく試します。</p></li>
+      <li><span class="topics__no">04</span><p class="topics__q">価格だけで比べられてしまう。</p><p class="topics__a">ブランド・Web・提案資料を見直し、<br><span class="line-start-bracket line-start-bracket--desktop">「</span>ここに頼みたい」理由をつくります。</p></li>
+    </ol>
+  </section>
+
+  <!-- 04c What you can do -->
+  <section class="sec wrap" id="what">
+    <p class="label">What you can do</p>
+    <div class="sec__body">
+      <h2 class="h-xl">まず、社長の仕事から。<br>AIで経営を変えていく。</h2>
+      <p class="lead">社員に「AIを使え」と言う前に、トップ自身が使いこなしていること。<br>AI COMMONは、社長のためのAI環境をつくり、毎日の仕事で使いこなすまで伴走します。</p>
+    </div>
+    <ol class="day" aria-label="社長の一日">
+      <li><time>06:00</time><p>競合リサーチが、もう届いている</p></li>
+      <li><time>08:30</time><p>移動中、スマホに話して指示</p></li>
+      <li><time>14:00</time><p>AIの回答を、Figmaで資料に</p></li>
+      <li><time>23:00</time><p>寝ている間も、エージェントPCが作業</p></li>
+    </ol>
+    <div class="cards">
+      <article class="card"><p class="card__tag">01 — Voice</p><h3>キーボードを打たず、<br>声で頼む。</h3><p>移動中でも、考えがまとまる前でも。話しかけるだけで、AIが調べ、書き、整えます。</p></article>
+      <article class="card"><p class="card__tag">02 — MCP × Agent PC</p><h3>AI専用のPCに、<br>作業を任せる。</h3><p>MCPでAIと「エージェントPC」をつなぎ、ファイル操作やアプリの作業まで。社長は頼むだけ、手を動かすのはAIです。</p></article>
+      <article class="card"><p class="card__tag">03 — Anywhere, 24/7</p><h3>スマホからでも、<br>24時間365日。</h3><p>外出先のスマホからも、2台目のMacBookからも指示できる。寝ている間も、エージェントPCが動き続けます。</p></article>
+      <article class="card"><p class="card__tag">04 — Morning brief</p><h3>朝6時、競合リサーチが<br>届いている。</h3><p>決まった時間に競合の動きやニュースを集め、要点だけをまとめて届けます。</p></article>
+      <article class="card"><p class="card__tag">05 — Design report</p><h3><span class="report-heading-phrase">世界のデザイン</span><wbr><span class="report-heading-phrase">動向を、</span><br><span class="report-heading-phrase">画像付きPDFに。</span></h3><p>海外のレポートやトレンドを横断して集め、そのまま読める一冊のPDFにまとめます。</p></article>
+      <article class="card"><p class="card__tag">06 — Illustrator / Photoshop</p><h3>制作の「作業」は、<br>エージェントPCへ。</h3><p>リサイズ、書き出し、差し替え、切り抜き。IllustratorやPhotoshopの作業レベルを、AIが代わりに進めます。</p></article>
+      <article class="card"><p class="card__tag">07 — Visualize in Figma</p><h3>AIの答えを、<br><span class="line-start-quote">“</span>見える”資料に。</h3><p>テキストで返ってきたAIの回答を、Figmaで図解・スライド化し、PDFで共有できる形にします。</p></article>
+      <article class="card card--invert"><p class="card__tag">Your company</p><h3>御社の場合、<br>何から始める？</h3><p>いまの課題や、AIで実現したいことをお聞かせください。最初の一歩を一緒に考えます。</p><a class="link-arrow link-arrow--dark" href="#contact" data-cta="inquiry" data-cta-location="card">AI活用について相談する<span aria-hidden="true">→</span></a></article>
+    </div>
+    <p class="note">※ 導入する内容は、業務と社内環境に合わせて設計します。各AIツールの利用料は別途かかる場合があります。</p>
+  </section>
+
+  <!-- 05 The way we work -->
+  <section class="sec sec--grad" id="way">
+    <div class="wrap">
+      <p class="label">The way we work</p>
+      <div class="sec__body">
+        <h2 class="h-xl">月1回で方針を決め、<br>毎週の相談で前に進める。</h2>
+        <div class="way">
+          <div class="way__col"><p class="label label--inline">Monthly</p><h3 class="h-m">1ヶ月の打ち手を、<br>社長と決める。</h3><p>月1回の対面ミーティング。進み具合と数字を振り返り、次の1ヶ月でやることを3つに絞ります。</p></div>
+          <div class="way__col"><p class="label label--inline">Weekly</p><h3 class="h-m">現場の「どうする？」に、<br>その週のうちに答える。</h3><p>週1回のSlackオンライン相談。ツール選びや、文章・デザインのチェックなど、実行中の判断を支えます。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 Process -->
+  <section class="sec wrap" id="process">
+    <p class="label">Process</p>
+    <div class="sec__body">
+      <h2 class="h-xl">3ヶ月で、AIを<br>日々の仕事に組み込む。</h2>
+    </div>
+    <div class="months">
+      <div class="month"><p class="label label--inline">Month 01</p><h3>現状を整理する</h3><ul><li>経営課題と業務の棚卸し</li><li>AI活用の優先順位マップ</li><li>90日の実行計画</li></ul></div>
+      <div class="month"><p class="label label--inline is-muted">Month 02</p><h3>小さく試す</h3><ul><li>優先度の高い2〜3施策を小さく検証</li><li>業務フロー・プロンプトの設計</li><li>ブランド・Web・資料の改善方針</li></ul></div>
+      <div class="month"><p class="label label--inline is-muted">Month 03</p><h3>社内に定着させる</h3><ul><li>効果測定と見直し</li><li>社内の運用ルール・ガイドづくり</li><li>次の半年のロードマップ</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 06b Flow -->
+  <section class="sec wrap" id="flow">
+    <p class="label">Flow</p>
+    <div class="sec__body">
+      <h2 class="h-xl">ご相談から、<br>顧問契約までの流れ。</h2>
+    </div>
+    <ol class="flow">
+      <li><span class="flow__no">01</span><h3 class="flow-contact-heading">お問い合わせ<span class="flow-contact-separator">・</span><span class="flow-contact-next">無料相談</span></h3><p>フォームからご相談ください。内容を確認して返信し、必要に応じてオンライン相談の日程をご案内します。</p></li>
+      <li><span class="flow__no">02</span><h3>AI経営診断</h3><p>約2週間。業務を棚卸しし、優先順位をレポートにまとめます。</p></li>
+      <li><span class="flow__no">03</span><h3>AI顧問</h3><p>3ヶ月。月1回の対面と週1回の相談で、計画を実行します。</p></li>
+      <li><span class="flow__no">04</span><h3>継続</h3><p>必要に応じてライト顧問へ。社内で回る状態を目指します。</p></li>
+    </ol>
+  </section>
+
+  <!-- 07 Pricing -->
+  <section class="sec wrap" id="pricing">
+    <p class="label">Pricing</p>
+    <div class="sec__body">
+      <h2 class="h-xl">まずは診断から。<br>続けるかは、結果を見て。</h2>
+      <p class="lead">2週間の診断で、どの業務にどれだけ効果がありそうかを確かめます。<br>顧問を続けるかどうかは、その結果を見てから決めてください。</p>
+    </div>
+    <div class="plans">
+      <article class="plan">
+        <p class="plan__tag">Diagnosis</p><h3>AI経営診断</h3>
+        <p class="plan__price">¥150,000</p><p class="plan__term">単発・約2週間（税別）</p>
+        <ul><li>90分のヒアリング</li><li>業務とAI活用余地の棚卸し</li><li>取り組む優先順位のレポート</li><li>報告会（60分）</li></ul>
+        <p class="plan__note">診断後30日以内に顧問プランをお申し込みの場合、診断費用は全額差し引きます。</p>
+        
+      </article>
+      <article class="plan plan--main">
+        <p class="plan__tag">Monthly advisory</p><h3>AI顧問プラン</h3>
+        <p class="plan__price">¥300,000<small>／月</small></p><p class="plan__term">3ヶ月契約　合計 ¥900,000（税別）</p>
+        <ul><li>月1回の対面ミーティング</li><li>週1回のSlackオンライン相談</li><li>AI活用・事業構想・デザインの相談</li><li>優先順位マップ・運用ガイド・ロードマップ</li></ul>
+        <a class="link-arrow link-arrow--dark" href="#contact" data-cta="inquiry" data-cta-location="pricing">AI活用について相談する<span aria-hidden="true">→</span></a>
+      </article>
+      <article class="plan">
+        <p class="plan__tag">Continue</p><h3>ライト顧問</h3>
+        <p class="plan__price">¥150,000<small>／月</small></p><p class="plan__term">顧問プラン終了後・1ヶ月単位（税別）</p>
+        <ul><li>月1回のオンラインミーティング</li><li>Slack相談（2営業日以内に返信）</li><li>四半期ごとの計画見直し</li></ul>
+        <p class="plan__note">顧問プランを終えた会社さま向けの継続プランです。</p>
+        
+      </article>
+    </div>
+    <p class="note">表示価格はすべて税別です。Web・ブランド・映像の制作やAIツールの導入・開発は、株式会社creamuにて別途お見積もりします。</p>
+  </section>
+
+  <!-- 08 FAQ -->
+  <section class="sec wrap faq" id="faq">
+    <div class="faq__head"><p class="label">FAQ</p><h2 class="h-xl">よくある<br>ご質問</h2></div>
+    <div class="faq__list">
+      <div class="faq__item" id="faq-about">
+        <button class="faq__q" id="faq-q-about" type="button" aria-expanded="false" aria-controls="faq-a-about"><span>AI COMMONは、どのようなAI顧問サービスですか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-about" role="region" aria-labelledby="faq-q-about"><div><p>AI COMMONは、株式会社creamuが提供する経営者のためのAI顧問です。経営課題と業務を整理し、AI活用の優先順位づけから、小さな検証、社内での運用づくりまでを支援します。AI活用に加え、事業構想やブランド・デザインの相談にも対応します。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-beginner">
+        <button class="faq__q" id="faq-q-beginner" type="button" aria-expanded="false" aria-controls="faq-a-beginner"><span>AIに詳しくなくても相談できますか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-beginner" role="region" aria-labelledby="faq-q-beginner"><div><p>はい。専門用語ではなく、経営の言葉でお話しします。ツールの使い方より先に、「どの業務で、何のために使うか」を一緒に決めます。ChatGPTを導入したものの、日々の仕事への活かし方が定まっていない段階でもご相談いただけます。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-use-cases">
+        <button class="faq__q" id="faq-q-use-cases" type="button" aria-expanded="false" aria-controls="faq-a-use-cases"><span>具体的に、どのような業務のAI活用を相談できますか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-use-cases" role="region" aria-labelledby="faq-q-use-cases"><div><p>情報収集や競合調査、文章・資料づくり、業務フローの見直しなどをご相談いただけます。たとえば、定期的な調査をレポートにまとめる、提案資料の作成手順を整えるといった用途です。業務と社内環境を確認し、効果と実行にかかる手間から取り組む順番を決めます。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-diagnosis">
+        <button class="faq__q" id="faq-q-diagnosis" type="button" aria-expanded="false" aria-controls="faq-a-diagnosis"><span>AI経営診断では、何を行いますか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-diagnosis" role="region" aria-labelledby="faq-q-diagnosis"><div><p>AI経営診断は、約2週間の単発サービスです。90分のヒアリングで業務とAI活用の余地を整理し、取り組む優先順位をレポートにまとめ、60分の報告会でご説明します。診断結果を確認してから、顧問契約に進むかどうかをお決めいただけます。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-pricing">
+        <button class="faq__q" id="faq-q-pricing" type="button" aria-expanded="false" aria-controls="faq-a-pricing"><span>AI経営診断・AI顧問の料金はいくらですか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-pricing" role="region" aria-labelledby="faq-q-pricing"><div><p>AI経営診断は15万円、AI顧問プランは月額30万円・3ヶ月契約で合計90万円です。顧問プラン終了後のライト顧問は月額15万円・1ヶ月単位です。いずれも税別です。診断後30日以内に顧問プランをお申し込みの場合、診断費用15万円を全額差し引きます。制作・開発費用やAIツールの利用料は含まれず、別途費用がかかる場合があります。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-support">
+        <button class="faq__q" id="faq-q-support" type="button" aria-expanded="false" aria-controls="faq-a-support"><span>AI顧問プランには、どのようなサポートが含まれますか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-support" role="region" aria-labelledby="faq-q-support"><div><p>月1回の対面ミーティングと、週1回のSlackオンライン相談が含まれます。ミーティングで進み具合と次の打ち手を確認し、毎週の相談でツール選びや文章・デザインのチェックなど、実行中の判断を支えます。優先順位マップ・運用ガイド・ロードマップを整え、AI活用を日々の仕事に組み込むことを目指します。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-design">
+        <button class="faq__q" id="faq-q-design" type="button" aria-expanded="false" aria-controls="faq-a-design"><span>AI活用と一緒に、ブランドやデザインも相談できますか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-design" role="region" aria-labelledby="faq-q-design"><div><p>はい。AI顧問プランでは、AI活用・事業構想・デザインをまとめてご相談いただけます。自社の強みや顧客に伝えたい価値を整理し、ブランド・Webサイト・提案資料の改善方針につなげます。実際の制作作業は、顧問契約とは別にお見積もりします。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-production">
+        <button class="faq__q" id="faq-q-production" type="button" aria-expanded="false" aria-controls="faq-a-production"><span>Web制作やAIツールの導入・開発もお願いできますか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-production" role="region" aria-labelledby="faq-q-production"><div><p>はい。Web・ブランド・映像の制作やAIツールの導入・開発は、株式会社creamuが別途お見積もりのうえ対応します。顧問契約は方針づくりとレビューが中心です。必要な制作・開発の範囲を整理し、費用をご確認いただいたうえで進めます。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-results">
+        <button class="faq__q" id="faq-q-results" type="button" aria-expanded="false" aria-controls="faq-a-results"><span>売上向上やコスト削減の成果は保証されますか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-results" role="region" aria-labelledby="faq-q-results"><div><p>売上やコスト削減の数値は保証していません。最初の診断で期待できる効果と取り組む優先順位を見立て、実行後の結果を毎月確認します。小さく検証し、効果を見ながら施策と運用を見直します。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-term">
+        <button class="faq__q" id="faq-q-term" type="button" aria-expanded="false" aria-controls="faq-a-term"><span>3ヶ月の契約で終了しても大丈夫ですか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-term" role="region" aria-labelledby="faq-q-term"><div><p>はい。3ヶ月で優先順位と運用の仕組みを整え、社内で進められる状態を目指します。継続をご希望の場合は、月1回のオンラインミーティングとSlack相談、四半期ごとの計画見直しを行うライト顧問をご用意しています。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-nda">
+        <button class="faq__q" id="faq-q-nda" type="button" aria-expanded="false" aria-controls="faq-a-nda"><span>相談前に秘密保持契約を結べますか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-nda" role="region" aria-labelledby="faq-q-nda"><div><p>はい。ご契約前の段階から、秘密保持契約（NDA）を締結できます。機密情報を含むご相談をご希望の場合は、詳細な資料をお送りいただく前にお知らせください。</p></div></div>
+      </div>
+      <div class="faq__item" id="faq-contact">
+        <button class="faq__q" id="faq-q-contact" type="button" aria-expanded="false" aria-controls="faq-a-contact"><span>無料相談は、どのように申し込めますか？</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__a" id="faq-a-contact" role="region" aria-labelledby="faq-q-contact"><div><p>このページのお問い合わせフォームから、現在の課題やAIで実現したいことをお知らせください。内容を確認してメールで返信し、必要に応じて30分のオンライン無料相談の日程をご案内します。課題がまだ整理できていない段階でも構いません。AI COMMONが合うかどうかをご判断いただく場なので、無理な営業はしません。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <figure class="photo photo--contact">
+    <picture>
+      <img src="https://images.unsplash.com/photo-1741639629213-77e5de17b22d?auto=format&amp;fit=max&amp;w=2400&amp;q=85" alt="自然光が差し込む、木とコンクリートで構成された建築空間" width="1200" height="798" style="object-position:50% 50%" loading="lazy" decoding="async">
+    </picture>
+  </figure>
+
+  <!-- 09 Contact -->
+  <section class="sec wrap contact" id="contact">
+    <p class="label">First step</p>
+    <div class="sec__body">
+      <h2 class="h-xxl">まずは、経営の課題をお聞かせください。</h2>
+      <p class="lead">まだ課題が整理できていなくても、お気軽にご相談ください。<br>内容を確認のうえ、メールでご連絡します。</p>
+      <form id="ai-inquiry" class="inquiry" action="https://www.creamu.co.jp/wp-json/contact-form-7/v1/contact-forms/14446/feedback" method="post" aria-label="AI COMMON お問い合わせ" aria-describedby="inquiry-privacy">
+        <div class="inquiry__grid">
+          <div class="inquiry__field"><label for="inquiry-name">お名前 <span aria-label="必須">*</span></label><input id="inquiry-name" name="your-name" autocomplete="name" maxlength="100" required aria-describedby="error-your-name"><small id="error-your-name" class="inquiry__error"></small></div>
+          <div class="inquiry__field"><label for="inquiry-company">会社名 <span aria-label="必須">*</span></label><input id="inquiry-company" name="your-company-name" autocomplete="organization" maxlength="200" required aria-describedby="error-your-company-name"><small id="error-your-company-name" class="inquiry__error"></small></div>
+          <div class="inquiry__field"><label for="inquiry-email">メールアドレス <span aria-label="必須">*</span></label><input id="inquiry-email" name="your-email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="error-your-email"><small id="error-your-email" class="inquiry__error"></small></div>
+          <div class="inquiry__field"><label for="inquiry-tel">電話番号</label><input id="inquiry-tel" name="your-tel" type="tel" autocomplete="tel" maxlength="40" aria-describedby="error-your-tel"><small id="error-your-tel" class="inquiry__error"></small></div>
+          <div class="inquiry__field inquiry__field--wide"><label for="inquiry-message">ご相談内容 <span aria-label="必須">*</span></label><textarea id="inquiry-message" name="your-message" rows="6" maxlength="5000" required placeholder="いま気になっていることや、AIで実現したいことをお聞かせください。" aria-describedby="error-your-message"></textarea><small id="error-your-message" class="inquiry__error"></small></div>
+        </div>
+        <p class="inquiry__privacy" id="inquiry-privacy">ご入力いただいた情報は、株式会社creamuがご相談への対応・ご連絡のために使用します。</p>
+        <button class="btn inquiry__submit" type="submit" disabled><span>相談内容を送信する</span><span aria-hidden="true">→</span></button>
+        <p id="inquiry-status" class="inquiry__status" role="status" aria-live="polite" tabindex="-1"></p>
+        <p class="inquiry__fallback">フォームをご利用いただけない場合は、<span class="inquiry__email-wrap"><button type="button" class="inquiry__copy" id="copy-email" aria-label="info@creamu.co.jp をコピー">info@creamu.co.jp</button><span id="copy-email-status" class="inquiry__copy-status" role="status" aria-live="polite"></span></span> へご連絡ください。</p>
+        <noscript><p>フォームの送信にはJavaScriptが必要です。上記のメールアドレスからお問い合わせください。</p></noscript>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__brand">
+      <div class="site-footer__outline"><svg class="outline-logo" xmlns="http://www.w3.org/2000/svg" viewBox="-50 -225 1440 600" role="img" aria-label="AI COMMON" focusable="false"><g fill="none" stroke="currentColor" stroke-width="0.7" stroke-linejoin="miter"><path d="M0 150 L60 4 L77 4 L138 150 L120 150 L104 113 L37 113 L21 150 Z"/><path d="M44 97 L97 97 L70 31 Z"/><path d="M171 4 L188 4 L188 150 L171 150 Z"/><path d="M423.94133291741247 98.92787785420526 C419.037587937197 116.11297832804415 408.53781407271316 130.84036414079497 394.3530161140928 140.429586627798 C380.1682181554724 150.018809114801 363.24140872873807 153.83237185873938 346.65334122092725 151.17618975214376 C330.0652737131164 148.52000764554813 314.9187313395287 139.57066503391584 303.97045109311654 125.95698143470418 C293.0221708467044 112.34329783549254 287 94.9703178998967 287 77.00000000000001 C287 59.02968210010333 293.02217084670434 41.65670216450748 303.9704510931165 28.04301856529584 C314.9187313395286 14.429334966084173 330.0652737131164 5.479992354451875 346.65334122092725 2.823810247856244 C363.24140872873807 0.16762814126061398 380.16821815547246 3.981190885198986 394.35301611409284 13.570413372202019 C408.5378140727132 23.159635859205054 419.03758793719703 37.88702167195589 423.9413329174125 55.07212214579478 L407.6841520660409 60.0424411260813 C403.9713165810206 46.75263009297923 396.02148779791145 35.36345173111857 385.28156934352745 27.94778634116956 C374.54165088914345 20.53212095122055 361.7256380374731 17.582965762574872 349.16610121013065 19.637079925008827 C336.6065643827882 21.69119408744278 325.13846801421454 28.612019040438433 316.8490558276454 39.13993435716212 C308.5596436410762 49.66784967388579 304 63.10295415741323 304 77 C304 90.89704584258678 308.5596436410762 104.33215032611423 316.8490558276454 114.8600656428379 C325.13846801421454 125.38798095956157 336.6065643827882 132.3088059125572 349.16610121013065 134.36292007499117 C361.7256380374731 136.41703423742513 374.5416508891434 133.46787904877945 385.2815693435274 126.05221365883045 C396.0214877979114 118.63654826888144 403.9713165810206 107.2473699070208 407.6841520660409 93.95755887391873 Z"/><path d="M602 77 C602 96.8912367379658 594.2035938129591 115.96778020538846 580.3259018078045 130.03300858899107 C566.4482098026499 144.09823697259367 547.6260202481262 152 528 152 C508.3739797518737 152 489.5517901973501 144.09823697259367 475.6740981921955 130.03300858899107 C461.79640618704093 115.96778020538846 454 96.89123673796581 454 77.00000000000001 C454 57.108763262034216 461.7964061870409 38.03221979461154 475.67409819219546 23.96699141100894 C489.55179019735004 9.901763027406341 508.3739797518737 2.0000000000000036 528 2 C547.6260202481262 1.9999999999999964 566.4482098026499 9.901763027406334 580.3259018078045 23.966991411008927 C594.2035938129591 38.03221979461152 602 57.10876326203419 602 76.99999999999999 Z"/><path d="M584 77 C584 92.38255641069355 578.1000169395365 107.13508335883374 567.5979797464466 118.01219330881975 C557.0959425533567 128.88930325880577 542.8521234310144 135 528 135 C513.1478765689856 135 498.9040574466433 128.88930325880577 488.40202025355336 118.01219330881976 C477.8999830604634 107.13508335883375 472 92.38255641069355 472 77 C472 61.61744358930645 477.8999830604634 46.86491664116626 488.40202025355336 35.987806691180246 C498.9040574466433 25.110696741194236 513.1478765689856 19.000000000000004 528 19 C542.8521234310144 18.999999999999996 557.0959425533567 25.110696741194225 567.5979797464466 35.98780669118023 C578.1000169395365 46.86491664116624 584 61.61744358930643 584 76.99999999999999 Z"/><path d="M641 150 L641 4 L657 4 L719 124 L781 4 L797 4 L797 150 L780 150 L780 44 L726 150 L712 150 L658 44 L658 150 Z"/><path d="M843 150 L843 4 L859 4 L921 124 L983 4 L999 4 L999 150 L982 150 L982 44 L928 150 L914 150 L860 44 L860 150 Z"/><path d="M1186 77 C1186 96.8912367379658 1178.203593812959 115.96778020538846 1164.3259018078045 130.03300858899107 C1150.44820980265 144.09823697259367 1131.6260202481262 152 1112 152 C1092.3739797518738 152 1073.55179019735 144.09823697259367 1059.6740981921955 130.03300858899107 C1045.796406187041 115.96778020538846 1038 96.89123673796581 1038 77.00000000000001 C1038 57.108763262034216 1045.796406187041 38.03221979461154 1059.6740981921955 23.96699141100894 C1073.55179019735 9.901763027406341 1092.3739797518738 2.0000000000000036 1112 2 C1131.6260202481262 1.9999999999999964 1150.44820980265 9.901763027406334 1164.3259018078045 23.966991411008927 C1178.203593812959 38.03221979461152 1186 57.10876326203419 1186 76.99999999999999 Z"/><path d="M1168 77 C1168 92.38255641069355 1162.1000169395368 107.13508335883374 1151.5979797464468 118.01219330881975 C1141.0959425533567 128.88930325880577 1126.8521234310144 135 1112 135 C1097.1478765689856 135 1082.9040574466433 128.88930325880577 1072.4020202535532 118.01219330881976 C1061.8999830604632 107.13508335883375 1056 92.38255641069355 1056 77 C1056 61.61744358930645 1061.8999830604632 46.86491664116626 1072.4020202535532 35.987806691180246 C1082.9040574466433 25.110696741194236 1097.1478765689856 19.000000000000004 1112 19 C1126.8521234310144 18.999999999999996 1141.0959425533567 25.110696741194225 1151.5979797464468 35.98780669118023 C1162.1000169395368 46.86491664116624 1168 61.61744358930643 1168 76.99999999999999 Z"/><path d="M1225 150 L1225 4 L1242 4 L1319 116 L1319 4 L1336 4 L1336 150 L1319 150 L1242 37 L1242 150 Z"/></g><g fill="currentColor"><rect x="-2" y="148" width="4" height="4"/><rect x="58" y="2" width="4" height="4"/><rect x="75" y="2" width="4" height="4"/><rect x="136" y="148" width="4" height="4"/><rect x="118" y="148" width="4" height="4"/><rect x="102" y="111" width="4" height="4"/><rect x="35" y="111" width="4" height="4"/><rect x="19" y="148" width="4" height="4"/><rect x="42" y="95" width="4" height="4"/><rect x="95" y="95" width="4" height="4"/><rect x="68" y="29" width="4" height="4"/><rect x="169" y="2" width="4" height="4"/><rect x="186" y="2" width="4" height="4"/><rect x="186" y="148" width="4" height="4"/><rect x="169" y="148" width="4" height="4"/><rect x="421.94133291741247" y="96.92787785420526" width="4" height="4"/><rect x="392.3530161140928" y="138.429586627798" width="4" height="4"/><rect x="344.65334122092725" y="149.17618975214376" width="4" height="4"/><rect x="301.97045109311654" y="123.95698143470418" width="4" height="4"/><rect x="285" y="75.00000000000001" width="4" height="4"/><rect x="301.9704510931165" y="26.04301856529584" width="4" height="4"/><rect x="344.65334122092725" y="0.8238102478562439" width="4" height="4"/><rect x="392.35301611409284" y="11.570413372202019" width="4" height="4"/><rect x="421.9413329174125" y="53.07212214579478" width="4" height="4"/><rect x="405.6841520660409" y="58.0424411260813" width="4" height="4"/><rect x="383.28156934352745" y="25.94778634116956" width="4" height="4"/><rect x="347.16610121013065" y="17.637079925008827" width="4" height="4"/><rect x="314.8490558276454" y="37.13993435716212" width="4" height="4"/><rect x="302" y="75" width="4" height="4"/><rect x="314.8490558276454" y="112.8600656428379" width="4" height="4"/><rect x="347.16610121013065" y="132.36292007499117" width="4" height="4"/><rect x="383.2815693435274" y="124.05221365883045" width="4" height="4"/><rect x="405.6841520660409" y="91.95755887391873" width="4" height="4"/><rect x="600" y="75" width="4" height="4"/><rect x="578.3259018078045" y="128.03300858899107" width="4" height="4"/><rect x="526" y="150" width="4" height="4"/><rect x="473.6740981921955" y="128.03300858899107" width="4" height="4"/><rect x="452" y="75.00000000000001" width="4" height="4"/><rect x="473.67409819219546" y="21.96699141100894" width="4" height="4"/><rect x="526" y="0" width="4" height="4"/><rect x="578.3259018078045" y="21.966991411008927" width="4" height="4"/><rect x="582" y="75" width="4" height="4"/><rect x="565.5979797464466" y="116.01219330881975" width="4" height="4"/><rect x="526" y="133" width="4" height="4"/><rect x="486.40202025355336" y="116.01219330881976" width="4" height="4"/><rect x="470" y="75" width="4" height="4"/><rect x="486.40202025355336" y="33.987806691180246" width="4" height="4"/><rect x="526" y="17" width="4" height="4"/><rect x="565.5979797464466" y="33.98780669118023" width="4" height="4"/><rect x="639" y="148" width="4" height="4"/><rect x="639" y="2" width="4" height="4"/><rect x="655" y="2" width="4" height="4"/><rect x="717" y="122" width="4" height="4"/><rect x="779" y="2" width="4" height="4"/><rect x="795" y="2" width="4" height="4"/><rect x="795" y="148" width="4" height="4"/><rect x="778" y="148" width="4" height="4"/><rect x="778" y="42" width="4" height="4"/><rect x="724" y="148" width="4" height="4"/><rect x="710" y="148" width="4" height="4"/><rect x="656" y="42" width="4" height="4"/><rect x="656" y="148" width="4" height="4"/><rect x="841" y="148" width="4" height="4"/><rect x="841" y="2" width="4" height="4"/><rect x="857" y="2" width="4" height="4"/><rect x="919" y="122" width="4" height="4"/><rect x="981" y="2" width="4" height="4"/><rect x="997" y="2" width="4" height="4"/><rect x="997" y="148" width="4" height="4"/><rect x="980" y="148" width="4" height="4"/><rect x="980" y="42" width="4" height="4"/><rect x="926" y="148" width="4" height="4"/><rect x="912" y="148" width="4" height="4"/><rect x="858" y="42" width="4" height="4"/><rect x="858" y="148" width="4" height="4"/><rect x="1184" y="75" width="4" height="4"/><rect x="1162.3259018078045" y="128.03300858899107" width="4" height="4"/><rect x="1110" y="150" width="4" height="4"/><rect x="1057.6740981921955" y="128.03300858899107" width="4" height="4"/><rect x="1036" y="75.00000000000001" width="4" height="4"/><rect x="1057.6740981921955" y="21.96699141100894" width="4" height="4"/><rect x="1110" y="0" width="4" height="4"/><rect x="1162.3259018078045" y="21.966991411008927" width="4" height="4"/><rect x="1166" y="75" width="4" height="4"/><rect x="1149.5979797464468" y="116.01219330881975" width="4" height="4"/><rect x="1110" y="133" width="4" height="4"/><rect x="1070.4020202535532" y="116.01219330881976" width="4" height="4"/><rect x="1054" y="75" width="4" height="4"/><rect x="1070.4020202535532" y="33.987806691180246" width="4" height="4"/><rect x="1110" y="17" width="4" height="4"/><rect x="1149.5979797464468" y="33.98780669118023" width="4" height="4"/><rect x="1223" y="148" width="4" height="4"/><rect x="1223" y="2" width="4" height="4"/><rect x="1240" y="2" width="4" height="4"/><rect x="1317" y="114" width="4" height="4"/><rect x="1317" y="2" width="4" height="4"/><rect x="1334" y="2" width="4" height="4"/><rect x="1334" y="148" width="4" height="4"/><rect x="1317" y="148" width="4" height="4"/><rect x="1240" y="35" width="4" height="4"/><rect x="1240" y="148" width="4" height="4"/></g></svg></div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>Branding in the AI era</span>
+      <span>© AI COMMON / <span class="lc">creamu Inc.</span></span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/vendor/lenis.min.js" defer></script>
+<script src="assets/js/sphere.js?v=smooth-edge-20260929" defer></script>
+<script src="assets/js/main.js?v=footer-reveal-20260929" defer></script>
+<script src="assets/js/track.js" defer></script>
+
+<script>
+// Image-only parallax, with frame-rate-independent smoothing and no idle loop.
+document.addEventListener('DOMContentLoaded', () => {
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const photos = Array.from(document.querySelectorAll('.photo > picture')).map(picture => ({
+    picture, image: picture.querySelector('img'), y: null
+  })).filter(item => item.image);
+  let frame = 0, previous = 0;
+  function render(now) {
+    frame = 0;
+    if (preference.matches || document.hidden) return;
+    const elapsed = previous ? Math.min(now - previous, 64) : 16.67;
+    previous = now;
+    const blend = 1 - Math.exp(-elapsed / 90);
+    const viewport = window.innerHeight;
+    const geometry = photos.map(item => item.picture.getBoundingClientRect());
+    let moving = false;
+    photos.forEach((item, index) => {
+      const rect = geometry[index];
+      const progress = Math.max(-1, Math.min(1, (viewport / 2 - rect.top - rect.height / 2) / ((viewport + rect.height) / 2)));
+      const target = progress * rect.height * 0.07;
+      const visible = rect.bottom > 0 && rect.top < viewport;
+      if (item.y === null || !visible) item.y = target;
+      else item.y += (target - item.y) * blend;
+      if (Math.abs(target - item.y) < 0.05) item.y = target;
+      else if (visible) moving = true;
+      item.image.style.transform = 'translate3d(0,' + item.y.toFixed(3) + 'px,0) scale(1.18)';
+    });
+    if (moving) frame = requestAnimationFrame(render);
+    else previous = 0;
+  }
+  function wake() {
+    if (!frame && !preference.matches && !document.hidden) frame = requestAnimationFrame(render);
+  }
+  function configure() {
+    cancelAnimationFrame(frame); frame = 0; previous = 0;
+    photos.forEach(item => {
+      item.y = null;
+      item.picture.parentElement.classList.toggle('is-parallax', !preference.matches);
+      if (preference.matches) item.image.style.removeProperty('transform');
+    });
+    wake();
+  }
+  window.addEventListener('scroll', wake, {passive:true});
+  window.addEventListener('resize', wake, {passive:true});
+  window.addEventListener('pageshow', wake);
+  document.addEventListener('visibilitychange', wake);
+  preference.addEventListener('change', configure);
+  photos.forEach(item => item.image.addEventListener('load', wake));
+  configure();
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('ai-inquiry');
+  if (!form) return;
+  const button = form.querySelector('[type="submit"]');
+  const label = button.querySelector('span');
+  const status = document.getElementById('inquiry-status');
+  const fields = Array.from(form.querySelectorAll('input,textarea'));
+  let sending = false;
+  button.disabled = false;
+  form.addEventListener('input', event => {
+    const field = event.target;
+    if (!field.name) return;
+    field.removeAttribute('aria-invalid');
+    const error = document.getElementById('error-' + field.name);
+    if (error) error.textContent = '';
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (sending || !form.reportValidity()) return;
+    fields.forEach(field => {field.removeAttribute('aria-invalid');document.getElementById('error-' + field.name).textContent = '';});
+    sending = true; button.disabled = true; label.textContent = '送信中…';
+    form.setAttribute('aria-busy','true');
+    status.dataset.state = 'pending';status.textContent = '送信しています。しばらくお待ちください。';
+    const data = new FormData(form);
+    data.set('_wpcf7','14446');data.set('_wpcf7_unit_tag','wpcf7-f14446-o1');data.set('_wpcf7_locale','ja');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    try {
+      const response = await fetch(form.action,{method:'POST',body:data,credentials:'omit',signal:controller.signal});
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const result = await response.json();
+      if (result.status === 'mail_sent') {
+        form.reset(); status.dataset.state = 'success';
+        status.textContent = 'お問い合わせを受け付けました。ありがとうございます。\n内容を確認のうえ、メールでご連絡します。';
+        if (typeof window.gtag === 'function') window.gtag('event','generate_lead',{form_name:'ai_common_inquiry'});
+      } else if (result.status === 'validation_failed') {
+        status.dataset.state = 'error';status.textContent = '入力内容をご確認ください。';
+        const invalid = result.invalid_fields || result.invalidFields || [];
+        invalid.forEach(item => {
+          const name = item.field || (item.into || '').split('.').pop();
+          const field = fields.find(candidate => candidate.name === name);
+          if (field) {field.setAttribute('aria-invalid','true');document.getElementById('error-' + name).textContent = item.message || '入力内容をご確認ください。';}
+        });
+        const first = fields.find(field => field.getAttribute('aria-invalid') === 'true');
+        if (first) first.focus();
+      } else {
+        status.dataset.state = 'error';status.textContent = '送信できませんでした。入力内容は保持しています。時間をおいて再度お試しいただくか、下記のメールアドレスへご連絡ください。';
+      }
+    } catch (error) {
+      status.dataset.state = 'error';status.textContent = '送信結果を確認できませんでした。入力内容は保持しています。重複送信を避けるため、下記のメールアドレスへご連絡ください。';
+    } finally {
+      clearTimeout(timer);sending = false;button.disabled = false;label.textContent = '相談内容を送信する';form.removeAttribute('aria-busy');
+    }
+  });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const button = document.getElementById('copy-email');
+  const status = document.getElementById('copy-email-status');
+  if (!button || !status) return;
+  let copyTimer;
+  button.addEventListener('click', async () => {
+    clearTimeout(copyTimer);
+    status.classList.remove('is-visible');
+    status.removeAttribute('data-error');
+    status.textContent = '';
+    try {
+      await navigator.clipboard.writeText(button.textContent.trim());
+      status.textContent = 'copied';
+      status.classList.add('is-visible');
+      copyTimer = setTimeout(() => status.classList.remove('is-visible'), 2000);
+    } catch (error) {
+      status.textContent = 'コピーできませんでした。メールアドレスを長押し、または選択してコピーしてください。';
+      status.dataset.error = 'true';
+      status.classList.add('is-visible');
+    }
+  });
+});
+</script>
+
+<script>
+/* Local magnetic attraction: only geometry within 110 SVG units responds. */
+(() => {
+ const host=document.querySelector('.site-footer__outline'),svg=host?.querySelector('svg');if(!svg)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)'),points=[];
+ function point(x,y){const p={x,y,dx:0,dy:0};points.push(p);return p;}
+ const paths=[...svg.querySelectorAll('path')].map(el=>{const tokens=el.getAttribute('d').match(/[MLCZ]|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi),parts=[];let last=null,first=null;for(let i=0;i<tokens.length;){const command=tokens[i++];parts.push(command);if(command==='Z'){if(last&&first){const n=Math.ceil(Math.hypot(first.x-last.x,first.y-last.y)/8);parts.pop();for(let j=1;j<n;j++)parts.push('L',point(last.x+(first.x-last.x)*j/n,last.y+(first.y-last.y)*j/n));parts.push('Z');}continue;}const count=command==='C'?3:1;for(let j=0;j<count;j++){const x=Number(tokens[i++]),y=Number(tokens[i++]);if(command==='L'&&last){const n=Math.ceil(Math.hypot(x-last.x,y-last.y)/8);for(let k=1;k<n;k++)parts.push(point(last.x+(x-last.x)*k/n,last.y+(y-last.y)*k/n),'L');}const p=point(x,y);parts.push(p);if(j===count-1)last=p;if(command==='M')first=p;}}return {el,parts};});
+ const dots=[...svg.querySelectorAll('rect')].map(el=>({el,p:point(Number(el.getAttribute('x'))+2,Number(el.getAttribute('y'))+2)}));
+ let mx=0,my=0,active=false,raf=0,last=0,visible=false;
+ function draw(){for(const {el,parts} of paths)el.setAttribute('d',parts.map(p=>typeof p==='string'?p:(p.x+p.dx).toFixed(3)+' '+(p.y+p.dy).toFixed(3)).join(' '));for(const {el,p} of dots){el.setAttribute('x',(p.x+p.dx-2).toFixed(3));el.setAttribute('y',(p.y+p.dy-2).toFixed(3));}}
+ function stop(){cancelAnimationFrame(raf);raf=0;last=0;}
+ function reset(){stop();finger=null;active=false;for(const p of points)p.dx=p.dy=0;draw();}
+ function frame(now){raf=0;if(!visible||document.hidden||reduce.matches)return;const dt=last?Math.min((now-last)/1000,.05):1/60;last=now;const ease=1-Math.exp(-dt*12);let remaining=0;for(const p of points){const vx=mx-p.x,vy=my-p.y,d=Math.hypot(vx,vy),q=active?Math.max(0,1-d/110):0,f=.8*q*q*(3-2*q),tx=vx*f,ty=vy*f;p.dx+=(tx-p.dx)*ease;p.dy+=(ty-p.dy)*ease;const error=Math.abs(tx-p.dx)+Math.abs(ty-p.dy);if(error<.001){p.dx=tx;p.dy=ty;}remaining=Math.max(remaining,error);}draw();if(remaining>=.001)raf=requestAnimationFrame(frame);else last=0;}
+ function start(){if(!raf&&visible&&!document.hidden&&!reduce.matches)raf=requestAnimationFrame(frame);}
+ let finger=null;
+ function attract(clientX,clientY){if(reduce.matches)return;const matrix=svg.getScreenCTM();if(!matrix)return;const p=new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse());mx=p.x;my=p.y;active=true;start();}
+ host.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&finger===null)attract(e.clientX,e.clientY);},{passive:true});
+ function followTouch(e){if(e.touches.length!==1){finger=null;release();return;}const t=e.touches[0];finger={id:t.identifier,x:t.clientX,y:t.clientY};attract(finger.x,finger.y);}
+ host.addEventListener('touchstart',followTouch,{passive:true});
+ host.addEventListener('touchmove',followTouch,{passive:true});
+ function endTouch(){finger=null;release();}
+ host.addEventListener('touchend',endTouch,{passive:true});
+ host.addEventListener('touchcancel',endTouch,{passive:true});
+ function release(){active=false;start();}
+ host.addEventListener('pointerleave',()=>{if(finger===null)release();});
+ window.addEventListener('scroll',()=>{if(finger)attract(finger.x,finger.y);else release();},{passive:true});
+ window.addEventListener('blur',endTouch);
+ new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible)reset();else start();}).observe(host);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();else start();});reduce.addEventListener('change',()=>{reset();start();});
+})();
+</script>
+</body>
+</html>

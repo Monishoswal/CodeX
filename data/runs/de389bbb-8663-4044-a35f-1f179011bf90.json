@@ -1,0 +1,1020 @@
+{
+  "record": {
+    "run_id": "de389bbb-8663-4044-a35f-1f179011bf90",
+    "workflow_id": "wf-custom-software-pipeline-bui",
+    "workflow_version": 1,
+    "status": "success",
+    "started_at": "2026-10-18T22:00:01.676769+00:00",
+    "completed_at": "2026-10-18T22:00:01.679183+00:00",
+    "total_duration_ms": 2.48,
+    "input_hash": "885ce8393f1b1e55179463f4e1a88cbe0b153395ffb84327fb44e508b5cef3d0",
+    "output_hash": "4fbc73a74fec0671d1e4dd524afa8fad71fcc60eb380582e889c29bd1c84b93b",
+    "input_snapshot": {
+      "file": "custom_date,custom_priority,custom_stage\n2026-01-15,80.00,Primary Wf Custom Software Pipeline Bui\n2026-01-18,45.00,Active Wf Custom Software Pipeline Bui\n2026-01-22,95.00,Priority Wf Custom Software Pipeline Bui\n2026-02-05,110.00,Primary Wf Custom Software Pipeline Bui\n2026-02-14,60.00,Active Wf Custom Software Pipeline Bui\n2026-03-01,85.00,Primary Wf Custom Software Pipeline Bui\n2026-03-20,70.00,Priority Wf Custom Software Pipeline Bui\n",
+      "file_in": "custom_date,custom_priority,custom_stage\n2026-01-15,80.00,Primary Wf Custom Software Pipeline Bui\n2026-01-18,45.00,Active Wf Custom Software Pipeline Bui\n2026-01-22,95.00,Priority Wf Custom Software Pipeline Bui\n2026-02-05,110.00,Primary Wf Custom Software Pipeline Bui\n2026-02-14,60.00,Active Wf Custom Software Pipeline Bui\n2026-03-01,85.00,Primary Wf Custom Software Pipeline Bui\n2026-03-20,70.00,Priority Wf Custom Software Pipeline Bui\n"
+    },
+    "node_results": {
+      "node-read": {
+        "node_id": "node-read",
+        "status": "success",
+        "duration_ms": 0.27,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": "80.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": "45.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": "95.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": "110.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": "60.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": "85.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": "70.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "table_out": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": "80.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": "45.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": "95.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": "110.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": "60.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": "85.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": "70.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "file": "custom_date,custom_priority,custom_stage\n2026-01-15,80.00,Primary Wf Custom Software Pipeline Bui\n20"
+        },
+        "outputs_summary": {
+          "rows": 7,
+          "columns": [
+            "custom_date",
+            "custom_priority",
+            "custom_stage"
+          ]
+        }
+      },
+      "node-req": {
+        "node_id": "node-req",
+        "status": "success",
+        "duration_ms": 0.02,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "valid_table": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": "80.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": "45.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": "95.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": "110.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": "60.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": "85.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": "70.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "valid_out": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": "80.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": "45.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": "95.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": "110.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": "60.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": "85.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": "70.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "table": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": "80.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": "45.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": "95.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": "110.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": "60.00",
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": "85.00",
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": "70.00",
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-types": {
+        "node_id": "node-types",
+        "status": "success",
+        "duration_ms": 1.24,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": 80.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": 45.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": 95.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": 110.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": 60.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": 85.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": 70.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "valid_out": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": 80.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": 45.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": 95.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": 110.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": 60.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": 85.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": 70.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-filter": {
+        "node_id": "node-filter",
+        "status": "success",
+        "duration_ms": 0.2,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": 80.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": 45.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": 95.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": 110.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": 60.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": 85.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": 70.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "matched_out": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": 80.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": 45.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": 95.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": 110.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": 60.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": 85.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": 70.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "unmatched_out": [],
+          "rejected_table": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "matched_rows": 7,
+          "filtered_rows": 0
+        }
+      },
+      "node-assert": {
+        "node_id": "node-assert",
+        "status": "success",
+        "duration_ms": 0.04,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": 80.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": 45.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": 95.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": 110.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": 60.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": 85.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": 70.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "table_out": [
+            {
+              "custom_date": "2026-01-15",
+              "custom_priority": 80.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-18",
+              "custom_priority": 45.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-01-22",
+              "custom_priority": 95.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-05",
+              "custom_priority": 110.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-02-14",
+              "custom_priority": 60.0,
+              "custom_stage": "Active Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-01",
+              "custom_priority": 85.0,
+              "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+            },
+            {
+              "custom_date": "2026-03-20",
+              "custom_priority": 70.0,
+              "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+            }
+          ],
+          "passed_out": true
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "row_count": 7
+        },
+        "outputs_summary": {
+          "assertion": "passed",
+          "rule": "row_count > 0"
+        }
+      },
+      "node-report": {
+        "node_id": "node-report",
+        "status": "success",
+        "duration_ms": 0.0,
+        "row_count_in": 7,
+        "row_count_out": 1,
+        "rejected_count": 0,
+        "outputs": {
+          "report": {
+            "title": "Generate Pipeline Execution Report",
+            "chart_type": "bar",
+            "total_records": 7,
+            "data": [
+              {
+                "custom_date": "2026-01-15",
+                "custom_priority": 80.0,
+                "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-01-18",
+                "custom_priority": 45.0,
+                "custom_stage": "Active Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-01-22",
+                "custom_priority": 95.0,
+                "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-02-05",
+                "custom_priority": 110.0,
+                "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-02-14",
+                "custom_priority": 60.0,
+                "custom_stage": "Active Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-03-01",
+                "custom_priority": 85.0,
+                "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-03-20",
+                "custom_priority": 70.0,
+                "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+              }
+            ]
+          },
+          "report_out": {
+            "title": "Generate Pipeline Execution Report",
+            "chart_type": "bar",
+            "total_records": 7,
+            "data": [
+              {
+                "custom_date": "2026-01-15",
+                "custom_priority": 80.0,
+                "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-01-18",
+                "custom_priority": 45.0,
+                "custom_stage": "Active Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-01-22",
+                "custom_priority": 95.0,
+                "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-02-05",
+                "custom_priority": 110.0,
+                "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-02-14",
+                "custom_priority": 60.0,
+                "custom_stage": "Active Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-03-01",
+                "custom_priority": 85.0,
+                "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+              },
+              {
+                "custom_date": "2026-03-20",
+                "custom_priority": 70.0,
+                "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+              }
+            ]
+          }
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "table_rows": 7
+        },
+        "outputs_summary": {
+          "report_title": "Generate Pipeline Execution Report",
+          "records": 7
+        }
+      }
+    },
+    "final_outputs": {
+      "report": {
+        "title": "Generate Pipeline Execution Report",
+        "chart_type": "bar",
+        "total_records": 7,
+        "data": [
+          {
+            "custom_date": "2026-01-15",
+            "custom_priority": 80.0,
+            "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-01-18",
+            "custom_priority": 45.0,
+            "custom_stage": "Active Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-01-22",
+            "custom_priority": 95.0,
+            "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-02-05",
+            "custom_priority": 110.0,
+            "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-02-14",
+            "custom_priority": 60.0,
+            "custom_stage": "Active Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-03-01",
+            "custom_priority": 85.0,
+            "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-03-20",
+            "custom_priority": 70.0,
+            "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+          }
+        ]
+      },
+      "report_out": {
+        "title": "Generate Pipeline Execution Report",
+        "chart_type": "bar",
+        "total_records": 7,
+        "data": [
+          {
+            "custom_date": "2026-01-15",
+            "custom_priority": 80.0,
+            "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-01-18",
+            "custom_priority": 45.0,
+            "custom_stage": "Active Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-01-22",
+            "custom_priority": 95.0,
+            "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-02-05",
+            "custom_priority": 110.0,
+            "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-02-14",
+            "custom_priority": 60.0,
+            "custom_stage": "Active Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-03-01",
+            "custom_priority": 85.0,
+            "custom_stage": "Primary Wf Custom Software Pipeline Bui"
+          },
+          {
+            "custom_date": "2026-03-20",
+            "custom_priority": 70.0,
+            "custom_stage": "Priority Wf Custom Software Pipeline Bui"
+          }
+        ]
+      }
+    },
+    "errors": []
+  },
+  "workflow": {
+    "id": "wf-custom-software-pipeline-bui",
+    "name": "Custom Software Pipeline Orchestrator",
+    "version": 1,
+    "description": "Orchestrates automated builds, testing, and deployment workflows via a DAG-based execution engine.",
+    "trigger": {
+      "id": "trig-custom_custom",
+      "type": "custom_event_ingest",
+      "config": {
+        "domain": "custom",
+        "realtime_validation": true
+      }
+    },
+    "inputs": [
+      {
+        "name": "file_in",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "node-read",
+        "type": "ingest.read_csv",
+        "label": "Load Pipeline Configuration",
+        "category": "ingest",
+        "config": {
+          "delimiter": ",",
+          "has_header": true,
+          "encoding": "utf-8"
+        },
+        "input_ports": [
+          {
+            "name": "file_in",
+            "data_type": "file",
+            "table_schema": null
+          },
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-req",
+        "type": "validate.required_fields",
+        "label": "Validate Pipeline Schema",
+        "category": "validate",
+        "config": {
+          "required_columns": [
+            "custom_date",
+            "custom_priority"
+          ],
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-types",
+        "type": "validate.type_check",
+        "label": "Verify Field Types",
+        "category": "validate",
+        "config": {
+          "column_types": {
+            "custom_priority": "number",
+            "custom_date": "date"
+          },
+          "coerce": true,
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-filter",
+        "type": "transform.filter",
+        "label": "Filter Active Pipeline Stages",
+        "category": "transform",
+        "config": {
+          "expression": "custom_priority > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "matched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "unmatched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-assert",
+        "type": "quality.assert",
+        "label": "Assert Build Integrity",
+        "category": "quality",
+        "config": {
+          "rule": "row_count > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-report",
+        "type": "output.report",
+        "label": "Generate Pipeline Execution Report",
+        "category": "output",
+        "config": {
+          "title": "Generate Pipeline Execution Report",
+          "chart_type": "bar",
+          "summary_columns": [
+            "custom_date",
+            "custom_priority",
+            "custom_stage"
+          ]
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "report_out",
+            "data_type": "report",
+            "table_schema": null
+          },
+          {
+            "name": "report",
+            "data_type": "report",
+            "table_schema": null
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from_node": "node-read",
+        "from_port": "table_out",
+        "to_node": "node-req",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e2",
+        "from_node": "node-req",
+        "from_port": "valid_out",
+        "to_node": "node-types",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e3",
+        "from_node": "node-types",
+        "from_port": "valid_out",
+        "to_node": "node-filter",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e4",
+        "from_node": "node-filter",
+        "from_port": "matched_out",
+        "to_node": "node-assert",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e5",
+        "from_node": "node-assert",
+        "from_port": "table_out",
+        "to_node": "node-report",
+        "to_port": "table_in"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "report",
+        "data_type": "report",
+        "table_schema": null
+      }
+    ],
+    "tests": []
+  }
+}

@@ -1,0 +1,1020 @@
+{
+  "record": {
+    "run_id": "d10aeda0-a591-410b-bab3-5fc946f2dbfc",
+    "workflow_id": "wf-shift-attendance-payroll",
+    "workflow_version": 1,
+    "status": "success",
+    "started_at": "2026-10-18T19:07:22.717122+00:00",
+    "completed_at": "2026-10-18T19:07:22.721691+00:00",
+    "total_duration_ms": 4.65,
+    "input_hash": "3a063a8ab674fb8d52b384f54f3817c977eac9a72564d0cfdb241cc30fc3ab36",
+    "output_hash": "fed60598bf4dd8180a0ce6448eba12451551748c9511c5360a44d9edaa133e2f",
+    "input_snapshot": {
+      "file": "shift_date,logged_hours,shift_role\n2026-01-15,8.00,Morning Shift\n2026-01-18,7.50,Evening Shift\n2026-01-22,8.00,Weekend On-Call\n2026-02-05,9.00,Morning Shift\n2026-02-14,8.00,Evening Shift\n2026-03-01,6.50,Morning Shift\n2026-03-20,8.00,Weekend On-Call\n",
+      "file_in": "shift_date,logged_hours,shift_role\n2026-01-15,8.00,Morning Shift\n2026-01-18,7.50,Evening Shift\n2026-01-22,8.00,Weekend On-Call\n2026-02-05,9.00,Morning Shift\n2026-02-14,8.00,Evening Shift\n2026-03-01,6.50,Morning Shift\n2026-03-20,8.00,Weekend On-Call\n"
+    },
+    "node_results": {
+      "node-read": {
+        "node_id": "node-read",
+        "status": "success",
+        "duration_ms": 0.32,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "shift_date": "2026-01-15",
+              "logged_hours": "8.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-01-18",
+              "logged_hours": "7.50",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-01-22",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            },
+            {
+              "shift_date": "2026-02-05",
+              "logged_hours": "9.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-02-14",
+              "logged_hours": "8.00",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-03-01",
+              "logged_hours": "6.50",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-03-20",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            }
+          ],
+          "table_out": [
+            {
+              "shift_date": "2026-01-15",
+              "logged_hours": "8.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-01-18",
+              "logged_hours": "7.50",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-01-22",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            },
+            {
+              "shift_date": "2026-02-05",
+              "logged_hours": "9.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-02-14",
+              "logged_hours": "8.00",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-03-01",
+              "logged_hours": "6.50",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-03-20",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "file": "shift_date,logged_hours,shift_role\n2026-01-15,8.00,Morning Shift\n2026-01-18,7.50,Evening Shift\n2026-"
+        },
+        "outputs_summary": {
+          "rows": 7,
+          "columns": [
+            "shift_date",
+            "logged_hours",
+            "shift_role"
+          ]
+        }
+      },
+      "node-req": {
+        "node_id": "node-req",
+        "status": "success",
+        "duration_ms": 0.03,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "valid_table": [
+            {
+              "shift_date": "2026-01-15",
+              "logged_hours": "8.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-01-18",
+              "logged_hours": "7.50",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-01-22",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            },
+            {
+              "shift_date": "2026-02-05",
+              "logged_hours": "9.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-02-14",
+              "logged_hours": "8.00",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-03-01",
+              "logged_hours": "6.50",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-03-20",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            }
+          ],
+          "valid_out": [
+            {
+              "shift_date": "2026-01-15",
+              "logged_hours": "8.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-01-18",
+              "logged_hours": "7.50",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-01-22",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            },
+            {
+              "shift_date": "2026-02-05",
+              "logged_hours": "9.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-02-14",
+              "logged_hours": "8.00",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-03-01",
+              "logged_hours": "6.50",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-03-20",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            }
+          ],
+          "table": [
+            {
+              "shift_date": "2026-01-15",
+              "logged_hours": "8.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-01-18",
+              "logged_hours": "7.50",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-01-22",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            },
+            {
+              "shift_date": "2026-02-05",
+              "logged_hours": "9.00",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-02-14",
+              "logged_hours": "8.00",
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-03-01",
+              "logged_hours": "6.50",
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-03-20",
+              "logged_hours": "8.00",
+              "shift_role": "Weekend On-Call"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-types": {
+        "node_id": "node-types",
+        "status": "success",
+        "duration_ms": 1.71,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "shift_date": "2026-01-15",
+              "logged_hours": 8.0,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-01-18",
+              "logged_hours": 7.5,
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-01-22",
+              "logged_hours": 8.0,
+              "shift_role": "Weekend On-Call"
+            },
+            {
+              "shift_date": "2026-02-05",
+              "logged_hours": 9.0,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-02-14",
+              "logged_hours": 8.0,
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-03-01",
+              "logged_hours": 6.5,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-03-20",
+              "logged_hours": 8.0,
+              "shift_role": "Weekend On-Call"
+            }
+          ],
+          "valid_out": [
+            {
+              "shift_date": "2026-01-15",
+              "logged_hours": 8.0,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-01-18",
+              "logged_hours": 7.5,
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-01-22",
+              "logged_hours": 8.0,
+              "shift_role": "Weekend On-Call"
+            },
+            {
+              "shift_date": "2026-02-05",
+              "logged_hours": 9.0,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-02-14",
+              "logged_hours": 8.0,
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-03-01",
+              "logged_hours": 6.5,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-03-20",
+              "logged_hours": 8.0,
+              "shift_role": "Weekend On-Call"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-filter": {
+        "node_id": "node-filter",
+        "status": "success",
+        "duration_ms": 0.37,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "shift_date": "2026-01-15",
+              "logged_hours": 8.0,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-01-18",
+              "logged_hours": 7.5,
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-01-22",
+              "logged_hours": 8.0,
+              "shift_role": "Weekend On-Call"
+            },
+            {
+              "shift_date": "2026-02-05",
+              "logged_hours": 9.0,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-02-14",
+              "logged_hours": 8.0,
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-03-01",
+              "logged_hours": 6.5,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-03-20",
+              "logged_hours": 8.0,
+              "shift_role": "Weekend On-Call"
+            }
+          ],
+          "matched_out": [
+            {
+              "shift_date": "2026-01-15",
+              "logged_hours": 8.0,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-01-18",
+              "logged_hours": 7.5,
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-01-22",
+              "logged_hours": 8.0,
+              "shift_role": "Weekend On-Call"
+            },
+            {
+              "shift_date": "2026-02-05",
+              "logged_hours": 9.0,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-02-14",
+              "logged_hours": 8.0,
+              "shift_role": "Evening Shift"
+            },
+            {
+              "shift_date": "2026-03-01",
+              "logged_hours": 6.5,
+              "shift_role": "Morning Shift"
+            },
+            {
+              "shift_date": "2026-03-20",
+              "logged_hours": 8.0,
+              "shift_role": "Weekend On-Call"
+            }
+          ],
+          "unmatched_out": [],
+          "rejected_table": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "matched_rows": 7,
+          "filtered_rows": 0
+        }
+      },
+      "node-monthly": {
+        "node_id": "node-monthly",
+        "status": "success",
+        "duration_ms": 0.07,
+        "row_count_in": 7,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 23.5,
+              "record_count": 3,
+              "average_amount": 7.83
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 17.0,
+              "record_count": 2,
+              "average_amount": 8.5
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 14.5,
+              "record_count": 2,
+              "average_amount": 7.25
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 23.5,
+              "record_count": 3,
+              "average_amount": 7.83
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 17.0,
+              "record_count": 2,
+              "average_amount": 8.5
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 14.5,
+              "record_count": 2,
+              "average_amount": 7.25
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "input_rows": 7
+        },
+        "outputs_summary": {
+          "monthly_aggregates": 3,
+          "total_revenue": 55.0
+        }
+      },
+      "node-assert": {
+        "node_id": "node-assert",
+        "status": "success",
+        "duration_ms": 0.55,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 23.5,
+              "record_count": 3,
+              "average_amount": 7.83
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 17.0,
+              "record_count": 2,
+              "average_amount": 8.5
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 14.5,
+              "record_count": 2,
+              "average_amount": 7.25
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 23.5,
+              "record_count": 3,
+              "average_amount": 7.83
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 17.0,
+              "record_count": 2,
+              "average_amount": 8.5
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 14.5,
+              "record_count": 2,
+              "average_amount": 7.25
+            }
+          ],
+          "passed_out": true
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "row_count": 3
+        },
+        "outputs_summary": {
+          "assertion": "passed",
+          "rule": "row_count > 0"
+        }
+      },
+      "node-report": {
+        "node_id": "node-report",
+        "status": "success",
+        "duration_ms": 0.01,
+        "row_count_in": 3,
+        "row_count_out": 1,
+        "rejected_count": 0,
+        "outputs": {
+          "report": {
+            "title": "Monthly Shift & Payroll Hours Report",
+            "chart_type": "bar",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 23.5,
+                "record_count": 3,
+                "average_amount": 7.83
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 17.0,
+                "record_count": 2,
+                "average_amount": 8.5
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 14.5,
+                "record_count": 2,
+                "average_amount": 7.25
+              }
+            ]
+          },
+          "report_out": {
+            "title": "Monthly Shift & Payroll Hours Report",
+            "chart_type": "bar",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 23.5,
+                "record_count": 3,
+                "average_amount": 7.83
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 17.0,
+                "record_count": 2,
+                "average_amount": 8.5
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 14.5,
+                "record_count": 2,
+                "average_amount": 7.25
+              }
+            ]
+          }
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "table_rows": 3
+        },
+        "outputs_summary": {
+          "report_title": "Monthly Shift & Payroll Hours Report",
+          "records": 3
+        }
+      }
+    },
+    "final_outputs": {
+      "report": {
+        "title": "Monthly Shift & Payroll Hours Report",
+        "chart_type": "bar",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 23.5,
+            "record_count": 3,
+            "average_amount": 7.83
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 17.0,
+            "record_count": 2,
+            "average_amount": 8.5
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 14.5,
+            "record_count": 2,
+            "average_amount": 7.25
+          }
+        ]
+      },
+      "report_out": {
+        "title": "Monthly Shift & Payroll Hours Report",
+        "chart_type": "bar",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 23.5,
+            "record_count": 3,
+            "average_amount": 7.83
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 17.0,
+            "record_count": 2,
+            "average_amount": 8.5
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 14.5,
+            "record_count": 2,
+            "average_amount": 7.25
+          }
+        ]
+      }
+    },
+    "errors": []
+  },
+  "workflow": {
+    "id": "wf-shift-attendance-payroll",
+    "name": "Shift Attendance & Payroll Hours Pipeline",
+    "version": 1,
+    "description": "Validates employee shift punches, normalizes logged hours, filters completed shifts, and aggregates monthly payroll hours.",
+    "trigger": {
+      "id": "trig-shift_attendance",
+      "type": "timesheet_punch_sync",
+      "config": {
+        "overtime_threshold_hrs": 40
+      }
+    },
+    "inputs": [
+      {
+        "name": "file_in",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "node-read",
+        "type": "ingest.read_csv",
+        "label": "Read Shift Punch Logs",
+        "category": "ingest",
+        "config": {
+          "delimiter": ",",
+          "has_header": true,
+          "encoding": "utf-8"
+        },
+        "input_ports": [
+          {
+            "name": "file_in",
+            "data_type": "file",
+            "table_schema": null
+          },
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-req",
+        "type": "validate.required_fields",
+        "label": "Validate Shift Date & Logged Hours",
+        "category": "validate",
+        "config": {
+          "required_columns": [
+            "shift_date",
+            "logged_hours"
+          ],
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-types",
+        "type": "validate.type_check",
+        "label": "Normalize Logged Hours & Dates",
+        "category": "validate",
+        "config": {
+          "column_types": {
+            "logged_hours": "number",
+            "shift_date": "date"
+          },
+          "coerce": true,
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-filter",
+        "type": "transform.filter",
+        "label": "Filter Completed Shift Punches",
+        "category": "transform",
+        "config": {
+          "expression": "logged_hours > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "matched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "unmatched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-monthly",
+        "type": "aggregate.monthly_totals",
+        "label": "Aggregate Monthly Payroll Hours",
+        "category": "aggregate",
+        "config": {
+          "date_column": "shift_date",
+          "amount_column": "logged_hours",
+          "group_by_columns": [
+            "shift_role"
+          ]
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-assert",
+        "type": "quality.assert",
+        "label": "Verify Payroll Batch Integrity",
+        "category": "quality",
+        "config": {
+          "rule": "row_count > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-report",
+        "type": "output.report",
+        "label": "Generate Payroll Hours Dashboard",
+        "category": "output",
+        "config": {
+          "title": "Monthly Shift & Payroll Hours Report",
+          "chart_type": "bar",
+          "summary_columns": [
+            "shift_date",
+            "logged_hours",
+            "shift_role"
+          ]
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "report_out",
+            "data_type": "report",
+            "table_schema": null
+          },
+          {
+            "name": "report",
+            "data_type": "report",
+            "table_schema": null
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from_node": "node-read",
+        "from_port": "table_out",
+        "to_node": "node-req",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e2",
+        "from_node": "node-req",
+        "from_port": "valid_out",
+        "to_node": "node-types",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e3",
+        "from_node": "node-types",
+        "from_port": "valid_out",
+        "to_node": "node-filter",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e4",
+        "from_node": "node-filter",
+        "from_port": "matched_out",
+        "to_node": "node-monthly",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e5",
+        "from_node": "node-monthly",
+        "from_port": "table_out",
+        "to_node": "node-assert",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e6",
+        "from_node": "node-assert",
+        "from_port": "table_out",
+        "to_node": "node-report",
+        "to_port": "table_in"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "report",
+        "data_type": "report",
+        "table_schema": null
+      }
+    ],
+    "tests": []
+  }
+}

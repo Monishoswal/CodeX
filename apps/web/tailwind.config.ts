@@ -1,0 +1,101 @@
+import type { Config } from 'tailwindcss';
+
+export default {
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        bg: 'var(--bg)',
+        'bg-subtle': 'var(--bg-subtle)',
+        surface: 'var(--surface)',
+        'surface-2': 'var(--surface-2)',
+        'surface-elevated': 'var(--surface-elevated)',
+        'surface-selected': 'var(--surface-selected)',
+        'surface-sage': 'var(--surface-sage)',
+        sidebar: {
+          DEFAULT: 'var(--sidebar-bg)',
+          active: 'var(--sidebar-active)',
+          hover: 'var(--sidebar-hover)',
+          text: 'var(--sidebar-text)',
+          'text-muted': 'var(--sidebar-text-muted)',
+        },
+        border: 'var(--border)',
+        'border-subtle': 'var(--border-subtle)',
+        'border-bright': 'var(--border-bright)',
+        'border-green': 'var(--border-green)',
+        'border-forest': 'var(--border-forest)',
+        text: {
+          DEFAULT: 'var(--text)',
+          muted: 'var(--text-muted)',
+          dim: 'var(--text-dim)',
+          inverse: 'var(--text-inverse)',
+        },
+        forest: {
+          DEFAULT: '#174C3C',
+          hover: '#103A2D',
+          dark: '#0C2B21',
+          light: '#28624E',
+        },
+        sage: {
+          DEFAULT: '#76B69A',
+          hover: '#5DA384',
+          soft: '#E4E8DF',
+          muted: '#CBD7CE',
+        },
+        primary: {
+          DEFAULT: 'var(--primary)',
+          hover: 'var(--primary-hover)',
+          50: 'var(--primary-50)',
+          100: 'var(--primary-100)',
+          200: 'var(--primary-200)',
+          300: 'var(--primary-300)',
+          400: 'var(--primary-400)',
+          500: 'var(--primary-500)',
+          600: 'var(--primary-600)',
+          700: 'var(--primary-700)',
+          800: 'var(--primary-800)',
+          900: 'var(--primary-900)',
+        },
+        success: {
+          DEFAULT: 'var(--success)',
+          bg: 'var(--success-bg)',
+          border: 'var(--success-border)',
+        },
+        warning: {
+          DEFAULT: 'var(--warning)',
+          bg: 'var(--warning-bg)',
+          border: 'var(--warning-border)',
+        },
+        danger: {
+          DEFAULT: 'var(--danger)',
+          bg: 'var(--danger-bg)',
+          border: 'var(--danger-border)',
+        },
+        info: {
+          DEFAULT: 'var(--info)',
+          bg: 'var(--info-bg)',
+          border: 'var(--info-border)',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'Space Grotesk', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Space Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: ['Inter', 'Space Grotesk', 'sans-serif'],
+      },
+      borderRadius: {
+        xs: 'var(--radius-xs)',
+        sm: 'var(--radius-sm)',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
+        full: 'var(--radius-full)',
+      },
+      boxShadow: {
+        subtle: 'var(--shadow-subtle)',
+        card: 'var(--shadow-card)',
+        elevated: 'var(--shadow-elevated)',
+        node: 'var(--shadow-node)',
+      },
+    },
+  },
+  plugins: [],
+} satisfies Config;

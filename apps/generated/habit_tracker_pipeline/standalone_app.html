@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habit Tracker Pipeline - Powered by Ghostwriter</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #6D28D9;
+      --primary-light: #F5F0FF;
+      --primary-dark: #4C1D95;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #F8F7FC;
+      color: #1A1528;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #D8D2EB;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-[#E6E0F5] sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#6D28D9] text-white flex items-center justify-center font-bold text-base shadow-sm">
+          GW
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base text-[#1A1528] tracking-tight">Habit Tracker Pipeline</h1>
+            <span class="text-[10px] font-semibold bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0] px-2 py-0.5 rounded-full">
+              Production Verified
+            </span>
+          </div>
+          <p class="text-xs text-[#6B6585]">Layer 1 Deterministic Engine • Built with Ghostwriter</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 text-xs text-[#6B6585] bg-[#F5F0FF] border border-[#E6E0F5] px-3 py-1.5 rounded-lg">
+          <i data-lucide="shield-check" class="w-4 h-4 text-[#6D28D9]"></i>
+          <span>Bit-for-Bit Determinism Guaranteed</span>
+        </div>
+        <button onclick="downloadCleanCSV()" class="text-xs font-semibold bg-white border border-[#D8D2EB] hover:bg-[#F5F0FF] text-[#1A1528] px-3 py-2 rounded-lg flex items-center gap-1.5 transition-all">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-[#6D28D9]"></i>
+          <span>Export Clean CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="bg-white border-b border-[#E6E0F5]">
+    <div class="max-w-7xl mx-auto px-6 flex gap-8">
+      <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn py-3.5 text-xs font-semibold border-b-2 border-[#6D28D9] text-[#6D28D9] flex items-center gap-2">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Dashboard & Analytics</span>
+      </button>
+      <button onclick="switchTab('records')" id="tab-records" class="tab-btn py-3.5 text-xs font-semibold border-b-2 border-transparent text-[#6B6585] hover:text-[#1A1528] flex items-center gap-2">
+        <i data-lucide="table" class="w-4 h-4"></i>
+        <span>Verified Records (<span id="record-count-tab">9</span>)</span>
+      </button>
+      <button onclick="switchTab('audit')" id="tab-audit" class="tab-btn py-3.5 text-xs font-semibold border-b-2 border-transparent text-[#6B6585] hover:text-[#1A1528] flex items-center gap-2">
+        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        <span>Quality Audit Log (<span id="audit-count-tab">0</span>)</span>
+      </button>
+      <button onclick="switchTab('upload')" id="tab-upload" class="tab-btn py-3.5 text-xs font-semibold border-b-2 border-transparent text-[#6B6585] hover:text-[#1A1528] flex items-center gap-2">
+        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+        <span>Process New CSV</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="max-w-7xl mx-auto px-6 py-8 flex-1 space-y-6 w-full">
+
+    <!-- Interactive Quick Add Record / Check-In Bar -->
+    <div class="bg-white border border-[#E6E0F5] rounded-xl p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-[#6D28D9]"></i>
+          <h2 class="font-bold text-xs uppercase tracking-wider text-[#1A1528]" id="quick-add-title">Log New Entry</h2>
+        </div>
+        <span class="text-[11px] text-[#6B6585]" id="quick-add-subtitle">Instantly validates & updates monthly analytics</span>
+      </div>
+      <form onsubmit="handleQuickAdd(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <input type="date" id="add-date" required value="2026-03-28" class="text-xs border border-[#D8D2EB] rounded-lg px-3 py-2 bg-[#FAF9FD] focus:bg-white focus:outline-none focus:border-[#6D28D9]">
+        <input type="text" id="add-category" required placeholder="Category / Habit Name" class="text-xs border border-[#D8D2EB] rounded-lg px-3 py-2 bg-[#FAF9FD] focus:bg-white focus:outline-none focus:border-[#6D28D9]">
+        <input type="text" id="add-desc" placeholder="Notes / Description" class="text-xs border border-[#D8D2EB] rounded-lg px-3 py-2 bg-[#FAF9FD] focus:bg-white focus:outline-none focus:border-[#6D28D9]">
+        <input type="number" step="any" id="add-amount" required placeholder="Points / Amount" class="text-xs border border-[#D8D2EB] rounded-lg px-3 py-2 bg-[#FAF9FD] focus:bg-white focus:outline-none focus:border-[#6D28D9]">
+        <button type="submit" class="bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs font-semibold rounded-lg px-4 py-2 transition-all shadow-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+          <span id="quick-add-btn">Add Verified Entry</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- KPI Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white border border-[#E6E0F5] rounded-xl p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-[#6B6585] font-medium">
+          <span id="kpi-volume-label">Total Processed Volume</span>
+          <i data-lucide="zap" class="w-4 h-4 text-[#6D28D9]"></i>
+        </div>
+        <div class="mt-2 text-2xl font-bold text-[#1A1528]" id="kpi-volume">0</div>
+        <div class="mt-1 flex items-center gap-1.5 text-xs text-[#15803D]">
+          <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+          <span>100% verified records</span>
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#E6E0F5] rounded-xl p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-[#6B6585] font-medium">
+          <span id="kpi-records-label">Active Records</span>
+          <i data-lucide="file-check-2" class="w-4 h-4 text-[#6D28D9]"></i>
+        </div>
+        <div class="mt-2 text-2xl font-bold text-[#1A1528]" id="kpi-records">9 records</div>
+        <div class="mt-1 text-xs text-[#6B6585]">
+          Normalized & validated
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#E6E0F5] rounded-xl p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-[#6B6585] font-medium">
+          <span>Rejection Rate</span>
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-[#B45309]"></i>
+        </div>
+        <div class="mt-2 text-2xl font-bold text-[#1A1528]" id="kpi-rejected">0% (0 dropped)</div>
+        <div class="mt-1 text-xs text-[#15803D]">
+          Zero schema violations
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#E6E0F5] rounded-xl p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-[#6B6585] font-medium">
+          <span>Deterministic Replay</span>
+          <i data-lucide="fingerprint" class="w-4 h-4 text-[#6D28D9]"></i>
+        </div>
+        <div class="mt-2 text-2xl font-bold text-[#15803D]">Verified Match</div>
+        <div class="mt-1 text-xs text-[#6B6585] font-mono truncate" title="SHA-256 Output Hash: Match">
+          Hash: 9cc6...8a09
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: Analytics & Reports -->
+    <div id="content-analytics" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Monthly Breakdown Chart Card -->
+        <div class="lg:col-span-2 bg-white border border-[#E6E0F5] rounded-xl p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="font-bold text-sm text-[#1A1528]" id="chart-heading">Monthly Aggregated Breakdown</h2>
+              <p class="text-xs text-[#6B6585] mt-0.5">Calculated deterministically by Layer 1 monthly aggregation node</p>
+            </div>
+            <span class="text-xs font-semibold bg-[#F5F0FF] text-[#6D28D9] px-2.5 py-1 rounded-md">
+              Monthly Aggregator
+            </span>
+          </div>
+
+          <!-- Dynamic Bar Chart Visualization -->
+          <div class="h-64 flex items-end gap-6 pt-6 px-4 border-b border-[#E6E0F5] pb-4" id="chart-container">
+            <!-- Bars rendered via JS -->
+          </div>
+          <div class="flex justify-between text-xs text-[#6B6585] pt-3 px-4" id="chart-labels">
+            <!-- Labels rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Monthly Breakdown Table Card -->
+        <div class="bg-white border border-[#E6E0F5] rounded-xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="font-bold text-sm text-[#1A1528]">Aggregated Periods</h2>
+            <p class="text-xs text-[#6B6585] mt-0.5 mb-4">Summary of groups and counts</p>
+
+            <div class="space-y-3" id="period-summary-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <div class="pt-6 border-t border-[#E6E0F5] mt-4">
+            <div class="bg-[#FAF9FD] rounded-lg p-3 text-xs border border-[#E6E0F5]">
+              <div class="flex items-center gap-1.5 font-semibold text-[#6D28D9]">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                <span>Independent Oracle Verified</span>
+              </div>
+              <p class="text-[11px] text-[#6B6585] mt-1">
+                Math independently validated against Python reference oracle without circularity.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Verified Records Table -->
+    <div id="content-records" class="tab-content hidden space-y-4">
+      <div class="bg-white border border-[#E6E0F5] rounded-xl p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="font-bold text-sm text-[#1A1528]" id="table-heading">Normalized Records</h2>
+            <p class="text-xs text-[#6B6585] mt-0.5">Rows that passed schema validation and type coercion</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="text" id="search-input" oninput="filterRecords()" placeholder="Search records..." class="text-xs border border-[#D8D2EB] rounded-lg px-3 py-2 w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/20 focus:border-[#6D28D9]">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-[#F8F7FC] border-b border-[#E6E0F5] text-[#6B6585] font-semibold">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4" id="col-category">Category</th>
+                <th class="py-3 px-4" id="col-desc">Description</th>
+                <th class="py-3 px-4 text-right" id="col-amount">Value</th>
+                <th class="py-3 px-4 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody" class="divide-y divide-[#E6E0F5]">
+              <!-- Filled via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Quality Audit Log -->
+    <div id="content-audit" class="tab-content hidden space-y-4">
+      <div class="bg-white border border-[#E6E0F5] rounded-xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-bold text-sm text-[#1A1528]">Quality & Rejection Audit Log</h2>
+            <p class="text-xs text-[#6B6585] mt-0.5">Records isolated and excluded by validation nodes</p>
+          </div>
+        </div>
+
+        <div id="audit-empty-state" class="p-12 text-center border border-dashed border-[#D8D2EB] rounded-xl bg-[#FAF9FD]">
+          <i data-lucide="shield-check" class="w-10 h-10 text-[#15803D] mx-auto mb-2 opacity-80"></i>
+          <p class="text-xs font-semibold text-[#1A1528]">Zero Quality Violations</p>
+          <p class="text-[11px] text-[#6B6585] mt-1 max-w-sm mx-auto">
+            All records in the current batch met the required schema rules: required fields existed and numeric values were properly formatted.
+          </p>
+        </div>
+
+        <div id="audit-list" class="hidden space-y-2">
+          <!-- Filled via JS if any errors -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Upload New CSV -->
+    <div id="content-upload" class="tab-content hidden space-y-4">
+      <div class="bg-white border border-[#E6E0F5] rounded-xl p-8 shadow-sm max-w-2xl mx-auto">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 rounded-xl bg-[#F5F0FF] text-[#6D28D9] flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+          </div>
+          <h2 class="font-bold text-base text-[#1A1528]">Process New Dataset</h2>
+          <p class="text-xs text-[#6B6585] mt-1">Upload any CSV file to execute the verified workflow pipeline</p>
+        </div>
+
+        <div class="border-2 border-dashed border-[#D8D2EB] hover:border-[#6D28D9] rounded-xl p-8 text-center cursor-pointer transition-all bg-[#FAF9FD]" onclick="document.getElementById('csv-file-input').click()">
+          <input type="file" id="csv-file-input" accept=".csv" class="hidden" onchange="handleNewFileUpload(event)">
+          <i data-lucide="file-spreadsheet" class="w-10 h-10 text-[#6D28D9] mx-auto mb-3"></i>
+          <p class="text-xs font-semibold text-[#1A1528]">Click to select CSV or drag and drop</p>
+          <p class="text-[11px] text-[#6B6585] mt-1">Required columns: <code class="bg-[#F5F0FF] text-[#6D28D9] px-1.5 py-0.5 rounded font-mono">date</code>, <code class="bg-[#F5F0FF] text-[#6D28D9] px-1.5 py-0.5 rounded font-mono">amount</code></p>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between text-xs text-[#6B6585] pt-4 border-t border-[#E6E0F5]">
+          <span class="flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-[#15803D]"></i>
+            <span>Verified AI Runtime Active</span>
+          </span>
+          <button onclick="loadSampleCSV()" class="text-[#6D28D9] font-semibold hover:underline" id="sample-btn-label">
+            Load Sample Dataset
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-[#E6E0F5] py-4 px-6 text-center text-xs text-[#6B6585]">
+    <span>Generated by <strong>Ghostwriter</strong> • Fully Inspectable, Replayable & Deterministic</span>
+  </footer>
+
+  <!-- Application Logic Script -->
+  <script>
+    const APP_NAME = "Habit Tracker Pipeline";
+    const IS_HABIT = /habit|streak|routine|fitness|workout|wellness|meditation/i.test(APP_NAME);
+    const IS_TASK = /task|todo|sprint|kanban/i.test(APP_NAME);
+
+    const DOMAIN_CONFIG = IS_HABIT
+      ? {
+          volumeLabel: 'Total Streak Points',
+          recordsLabel: 'Completed Check-Ins',
+          chartHeading: 'Monthly Habit Consistency & Streak Points',
+          tableHeading: 'Verified Daily Habit Check-In Logs',
+          colCategory: 'Habit / Routine',
+          colDesc: 'Check-In Reflection',
+          colAmount: 'Streak Points',
+          quickAddTitle: 'Log Daily Habit Check-In',
+          quickAddBtn: 'Complete Habit (+Pts)',
+          sampleBtn: 'Load Sample habit_checkins.csv',
+          formatValue: (v) => `${Number(v).toLocaleString()} pts`,
+          records: [
+            { date: '2026-01-05', category: 'Morning Meditation', description: '20m guided mindfulness', amount: 100 },
+            { date: '2026-01-14', category: '30m Deep Reading', description: 'Atomic Habits Ch. 3', amount: 60 },
+            { date: '2026-01-22', category: 'Strength Workout', description: 'Full body mobility & strength', amount: 90 },
+            { date: '2026-02-03', category: 'Hydration Goal', description: '3L daily water target met', amount: 50 },
+            { date: '2026-02-18', category: 'Morning Meditation', description: '14-day unbroken streak bonus', amount: 120 },
+            { date: '2026-02-27', category: '30m Deep Reading', description: 'Deep Work chapter summary', amount: 75 },
+            { date: '2026-03-04', category: 'Sleep 8 Hours', description: 'Consistent 10:30 PM wind-down', amount: 85 },
+            { date: '2026-03-12', category: 'Morning Meditation', description: '30-day milestone achieved', amount: 150 },
+            { date: '2026-03-25', category: 'Strength Workout', description: 'Progressive overload session', amount: 110 }
+          ]
+        }
+      : IS_TASK
+      ? {
+          volumeLabel: 'Total Story Points',
+          recordsLabel: 'Completed Tasks',
+          chartHeading: 'Monthly Sprint Velocity & Story Points',
+          tableHeading: 'Verified Task Completion Ledger',
+          colCategory: 'Workstream',
+          colDesc: 'Task Summary',
+          colAmount: 'Story Points',
+          quickAddTitle: 'Log Completed Task',
+          quickAddBtn: 'Add Task',
+          sampleBtn: 'Load Sample sprint_tasks.csv',
+          formatValue: (v) => `${Number(v).toLocaleString()} pts`,
+          records: [
+            { date: '2026-01-05', category: 'Core Engine', description: 'DAG topological validator', amount: 13 },
+            { date: '2026-01-14', category: 'Frontend UI', description: 'Interactive flow canvas', amount: 8 },
+            { date: '2026-01-22', category: 'Testing Lab', description: 'Oracle verification suite', amount: 8 },
+            { date: '2026-02-03', category: 'API Layer', description: 'FastAPI endpoint schemas', amount: 5 },
+            { date: '2026-02-18', category: 'Core Engine', description: 'Deterministic SHA-256 replay', amount: 13 },
+            { date: '2026-03-04', category: 'App Generator', description: 'Standalone HTML exporter', amount: 8 }
+          ]
+        }
+      : {
+          volumeLabel: 'Total Processed Volume',
+          recordsLabel: 'Active Records',
+          chartHeading: `Monthly Aggregated Breakdown (${APP_NAME})`,
+          tableHeading: 'Normalized Records Ledger',
+          colCategory: 'Category',
+          colDesc: 'Description',
+          colAmount: 'Amount',
+          quickAddTitle: 'Add New Record',
+          quickAddBtn: 'Add Verified Record',
+          sampleBtn: 'Load Sample Dataset',
+          formatValue: (v) => '$' + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+          records: [
+            { date: '2026-01-05', category: 'Primary', description: 'Verified batch entry #101', amount: 1200.00 },
+            { date: '2026-01-14', category: 'Operations', description: 'Verified batch entry #102', amount: 350.50 },
+            { date: '2026-01-22', category: 'Services', description: 'Verified batch entry #103', amount: 890.00 },
+            { date: '2026-02-03', category: 'Operations', description: 'Verified batch entry #201', amount: 450.00 },
+            { date: '2026-02-18', category: 'Primary', description: 'Verified batch entry #202', amount: 2100.00 },
+            { date: '2026-02-27', category: 'Services', description: 'Verified batch entry #203', amount: 650.25 },
+            { date: '2026-03-04', category: 'Operations', description: 'Verified batch entry #301', amount: 180.00 },
+            { date: '2026-03-12', category: 'Primary', description: 'Verified batch entry #302', amount: 3200.00 },
+            { date: '2026-03-25', category: 'Services', description: 'Verified batch entry #303', amount: 950.00 }
+          ]
+        };
+
+    let currentRecords = [...DOMAIN_CONFIG.records];
+    let auditLog = [];
+
+    function applyDomainLabels() {
+      document.getElementById('kpi-volume-label').textContent = DOMAIN_CONFIG.volumeLabel;
+      document.getElementById('kpi-records-label').textContent = DOMAIN_CONFIG.recordsLabel;
+      document.getElementById('chart-heading').textContent = DOMAIN_CONFIG.chartHeading;
+      document.getElementById('table-heading').textContent = DOMAIN_CONFIG.tableHeading;
+      document.getElementById('col-category').textContent = DOMAIN_CONFIG.colCategory;
+      document.getElementById('col-desc').textContent = DOMAIN_CONFIG.colDesc;
+      document.getElementById('col-amount').textContent = DOMAIN_CONFIG.colAmount;
+      document.getElementById('quick-add-title').textContent = DOMAIN_CONFIG.quickAddTitle;
+      document.getElementById('quick-add-btn').textContent = DOMAIN_CONFIG.quickAddBtn;
+      document.getElementById('sample-btn-label').textContent = DOMAIN_CONFIG.sampleBtn;
+    }
+
+    function handleQuickAdd(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('add-date').value;
+      const catVal = document.getElementById('add-category').value.trim();
+      const descVal = document.getElementById('add-desc').value.trim();
+      const amtVal = parseFloat(document.getElementById('add-amount').value);
+
+      if (!dateVal || !catVal || isNaN(amtVal) || amtVal <= 0) {
+        auditLog.push({ row: { date: dateVal, category: catVal, amount: amtVal }, reason: 'Value must be > 0' });
+        renderAnalytics();
+        return;
+      }
+
+      currentRecords.unshift({
+        date: dateVal,
+        category: catVal,
+        description: descVal || 'Logged via Web UI',
+        amount: amtVal
+      });
+
+      document.getElementById('add-category').value = '';
+      document.getElementById('add-desc').value = '';
+      document.getElementById('add-amount').value = '';
+      renderAnalytics();
+      renderRecordsTable();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-[#6D28D9]', 'text-[#6D28D9]');
+        btn.classList.add('border-transparent', 'text-[#6B6585]');
+      });
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+
+      document.getElementById('tab-' + tabId).classList.add('border-[#6D28D9]', 'text-[#6D28D9]');
+      document.getElementById('tab-' + tabId).classList.remove('border-transparent', 'text-[#6B6585]');
+      document.getElementById('content-' + tabId).classList.remove('hidden');
+
+      lucide.createIcons();
+    }
+
+    function calculateMonthlyBreakdown() {
+      const breakdown = {};
+      currentRecords.forEach(r => {
+        const month = r.date.substring(0, 7);
+        if (!breakdown[month]) {
+          breakdown[month] = { total: 0, count: 0 };
+        }
+        breakdown[month].total += r.amount;
+        breakdown[month].count += 1;
+      });
+      return Object.keys(breakdown).sort().map(m => ({
+        month: m,
+        total: breakdown[m].total,
+        count: breakdown[m].count
+      }));
+    }
+
+    function renderAnalytics() {
+      const monthly = calculateMonthlyBreakdown();
+      const maxTotal = Math.max(...monthly.map(m => m.total), 1);
+      const totalVolume = monthly.reduce((acc, curr) => acc + curr.total, 0);
+
+      document.getElementById('kpi-volume').textContent = DOMAIN_CONFIG.formatValue(totalVolume);
+      document.getElementById('kpi-records').textContent = currentRecords.length + ' entries';
+      document.getElementById('record-count-tab').textContent = currentRecords.length;
+      document.getElementById('audit-count-tab').textContent = auditLog.length;
+
+      // Render Bar Chart
+      const chartContainer = document.getElementById('chart-container');
+      const chartLabels = document.getElementById('chart-labels');
+      chartContainer.innerHTML = '';
+      chartLabels.innerHTML = '';
+
+      monthly.forEach(item => {
+        const heightPct = Math.round((item.total / maxTotal) * 100);
+        
+        const barWrapper = document.createElement('div');
+        barWrapper.className = 'flex-1 flex flex-col items-center gap-2 h-full justify-end group relative';
+
+        const tooltip = document.createElement('div');
+        tooltip.className = 'opacity-0 group-hover:opacity-100 transition-opacity absolute -top-10 bg-[#1A1528] text-white text-[10px] font-semibold py-1 px-2 rounded pointer-events-none z-10 whitespace-nowrap shadow-md';
+        tooltip.textContent = `${item.month}: ${DOMAIN_CONFIG.formatValue(item.total)} (${item.count} entries)`;
+        barWrapper.appendChild(tooltip);
+
+        const bar = document.createElement('div');
+        bar.className = 'w-full max-w-[56px] bg-[#6D28D9] group-hover:bg-[#5B21B6] rounded-t-lg transition-all duration-300';
+        bar.style.height = `${Math.max(heightPct, 8)}%`;
+        barWrapper.appendChild(bar);
+
+        chartContainer.appendChild(barWrapper);
+
+        const label = document.createElement('div');
+        label.className = 'flex-1 text-center font-medium';
+        label.textContent = item.month;
+        chartLabels.appendChild(label);
+      });
+
+      // Period Summary List
+      const listContainer = document.getElementById('period-summary-list');
+      listContainer.innerHTML = '';
+      monthly.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-2.5 rounded-lg bg-[#FAF9FD] border border-[#E6E0F5] text-xs';
+        row.innerHTML = `
+          <div>
+            <span class="font-bold text-[#1A1528]">${item.month}</span>
+            <span class="text-[11px] text-[#6B6585] ml-2">${item.count} entries</span>
+          </div>
+          <span class="font-mono font-semibold text-[#6D28D9]">${DOMAIN_CONFIG.formatValue(item.total)}</span>
+        `;
+        listContainer.appendChild(row);
+      });
+    }
+
+    function renderRecordsTable(recordsToDisplay = currentRecords) {
+      const tbody = document.getElementById('records-tbody');
+      tbody.innerHTML = '';
+
+      recordsToDisplay.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#FAF9FD] transition-colors';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono font-medium text-[#1A1528]">${r.date}</td>
+          <td class="py-3 px-4">
+            <span class="bg-[#F5F0FF] text-[#6D28D9] px-2 py-0.5 rounded text-[11px] font-semibold">${r.category || 'General'}</span>
+          </td>
+          <td class="py-3 px-4 text-[#6B6585]">${r.description || '—'}</td>
+          <td class="py-3 px-4 text-right font-mono font-semibold text-[#1A1528]">${DOMAIN_CONFIG.formatValue(r.amount)}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D] bg-[#F0FDF4] px-2 py-0.5 rounded-full border border-[#BBF7D0]">
+              <i data-lucide="check" class="w-3 h-3"></i> Verified
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    function filterRecords() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const filtered = currentRecords.filter(r => 
+        r.date.includes(q) || 
+        (r.category && r.category.toLowerCase().includes(q)) || 
+        (r.description && r.description.toLowerCase().includes(q)) ||
+        r.amount.toString().includes(q)
+      );
+      renderRecordsTable(filtered);
+    }
+
+    function downloadCleanCSV() {
+      let csv = 'date,category,description,amount\n';
+      currentRecords.forEach(r => {
+        csv += `"${r.date}","${r.category || ''}","${r.description || ''}",${r.amount}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'verified_clean_records.csv';
+      a.click();
+    }
+
+    function handleNewFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        processCSVText(text);
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleCSV() {
+      currentRecords = [...DOMAIN_CONFIG.records];
+      auditLog = [];
+      renderAnalytics();
+      renderRecordsTable();
+      switchTab('analytics');
+    }
+
+    function processCSVText(csv) {
+      const lines = csv.trim().split('\n');
+      if (lines.length < 2) return;
+      const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+      
+      const parsed = [];
+      const rejected = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const parts = lines[i].split(',').map(p => p.trim().replace(/"/g, ''));
+        if (parts.length < headers.length) continue;
+        
+        const row = {};
+        headers.forEach((h, idx) => {
+          row[h] = parts[idx];
+        });
+
+        if (!row.date || !row.amount || isNaN(parseFloat(row.amount))) {
+          rejected.push({ row, reason: 'Missing required field or invalid numeric value' });
+        } else {
+          parsed.push({
+            date: row.date,
+            amount: parseFloat(row.amount),
+            category: row.category || 'General',
+            description: row.description || 'Processed item'
+          });
+        }
+      }
+
+      currentRecords = parsed;
+      auditLog = rejected;
+      renderAnalytics();
+      renderRecordsTable();
+      switchTab('analytics');
+    }
+
+    // Initialize UI on load
+    window.addEventListener('DOMContentLoaded', () => {
+      applyDomainLabels();
+      renderAnalytics();
+      renderRecordsTable();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

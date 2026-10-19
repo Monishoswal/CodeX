@@ -1,0 +1,87 @@
+/* Auto-generated design tokens for direction: marketplace_warm */
+:root {
+  --app-primary: #B45309;
+  --app-primary-fg: #FFFFFF;
+  --app-accent: #065F46;
+  --app-neutral-50: #FAF8F5;
+  --app-neutral-100: #F3EFEA;
+  --app-neutral-200: #E6DFD5;
+  --app-neutral-300: #D0C5B6;
+  --app-neutral-400: #A69988;
+  --app-neutral-500: #786C5E;
+  --app-neutral-600: #544B40;
+  --app-neutral-700: #362F28;
+  --app-neutral-800: #1F1A17;
+  --app-surface: #FAF8F5;
+  --app-surface-elevated: #FFFFFF;
+  --app-border: #706457;
+  --app-text: #1F1A17;
+  --app-text-muted: #4A4037;
+  --app-focus-ring: #B45309;
+  --app-success: #116944;
+  --app-warning: #8A4B08;
+  --app-danger: #A81818;
+
+  --app-font-heading: 'Sora', 'Segoe UI', system-ui, sans-serif;
+  --app-font-body: 'Plus Jakarta Sans', -apple-system, 'Segoe UI', sans-serif;
+  --app-font-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+  --app-scale-ratio: 1.25;
+
+  --app-radius-card: 14px;
+  --app-radius-control: 10px;
+  --app-shadow-card: 0 4px 12px -2px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+
+  --app-pad-card: 1.25rem;
+  --app-gap-grid: 0.875rem;
+  --app-pad-control: 0.5rem 1rem;
+  --app-motion-duration: 150ms;
+
+  --color-primary: var(--app-primary);
+  --color-primary-fg: var(--app-primary-fg);
+  --color-accent: var(--app-accent);
+  --color-surface: var(--app-surface);
+  --color-surface-elevated: var(--app-surface-elevated);
+  --color-border: var(--app-border);
+  --color-text: var(--app-text);
+  --color-text-muted: var(--app-text-muted);
+  --color-focus: var(--app-focus-ring);
+  --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
+  --color-danger: var(--app-danger);
+  --font-heading: var(--app-font-heading);
+  --font-body: var(--app-font-body);
+  --font-mono: var(--app-font-mono);
+  --radius-base: var(--app-radius-card);
+  --radius-control: var(--app-radius-control);
+  --shadow-card: var(--app-shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --app-motion-duration: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  font-family: var(--app-font-body);
+  margin: 0;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--app-font-heading);
+}
+
+code, pre, .font-mono {
+  font-family: var(--app-font-mono);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}

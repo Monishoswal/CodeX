@@ -1,0 +1,1134 @@
+{
+  "record": {
+    "run_id": "79e442c4-868f-45ee-a862-9a3d165f2037",
+    "workflow_id": "wf-canonical-csv",
+    "workflow_version": 1,
+    "status": "success",
+    "started_at": "2026-10-18T21:22:40.129012+00:00",
+    "completed_at": "2026-10-18T21:22:40.131883+00:00",
+    "total_duration_ms": 2.93,
+    "input_hash": "1e58a9ba25a573f06ecbaada6929088724ef9467e8be7c21830c902e91422942",
+    "output_hash": "b0536d6647781af6e0ca68f68b62de71d806fe11b1ab20fd3685a7b97726a4aa",
+    "input_snapshot": {
+      "file": "date,amount,category\n2026-01-15,1200.00,Software\n2026-01-18,350.50,Hardware\n2026-01-22,890.00,Software\n2026-02-05,2100.00,Services\n2026-02-14,450.00,Hardware\n2026-03-01,1500.00,Software\n2026-03-20,780.25,Services\n",
+      "file_in": "date,amount,category\n2026-01-15,1200.00,Software\n2026-01-18,350.50,Hardware\n2026-01-22,890.00,Software\n2026-02-05,2100.00,Services\n2026-02-14,450.00,Hardware\n2026-03-01,1500.00,Software\n2026-03-20,780.25,Services\n"
+    },
+    "node_results": {
+      "node-read": {
+        "node_id": "node-read",
+        "status": "success",
+        "duration_ms": 0.27,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "date": "2026-01-15",
+              "amount": "1200.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "350.50",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "2100.00",
+              "category": "Services"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "450.00",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "1500.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "780.25",
+              "category": "Services"
+            }
+          ],
+          "table_out": [
+            {
+              "date": "2026-01-15",
+              "amount": "1200.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "350.50",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "2100.00",
+              "category": "Services"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "450.00",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "1500.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "780.25",
+              "category": "Services"
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "file": "date,amount,category\n2026-01-15,1200.00,Software\n2026-01-18,350.50,Hardware\n2026-01-22,890.00,Softwa"
+        },
+        "outputs_summary": {
+          "rows": 7,
+          "columns": [
+            "date",
+            "amount",
+            "category"
+          ]
+        }
+      },
+      "node-req": {
+        "node_id": "node-req",
+        "status": "success",
+        "duration_ms": 0.03,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "valid_table": [
+            {
+              "date": "2026-01-15",
+              "amount": "1200.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "350.50",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "2100.00",
+              "category": "Services"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "450.00",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "1500.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "780.25",
+              "category": "Services"
+            }
+          ],
+          "valid_out": [
+            {
+              "date": "2026-01-15",
+              "amount": "1200.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "350.50",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "2100.00",
+              "category": "Services"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "450.00",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "1500.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "780.25",
+              "category": "Services"
+            }
+          ],
+          "table": [
+            {
+              "date": "2026-01-15",
+              "amount": "1200.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": "350.50",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": "890.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": "2100.00",
+              "category": "Services"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": "450.00",
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": "1500.00",
+              "category": "Software"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": "780.25",
+              "category": "Services"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-types": {
+        "node_id": "node-types",
+        "status": "success",
+        "duration_ms": 1.19,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "date": "2026-01-15",
+              "amount": 1200.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": 350.5,
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 890.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": 2100.0,
+              "category": "Services"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": 450.0,
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": 1500.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": 780.25,
+              "category": "Services"
+            }
+          ],
+          "valid_out": [
+            {
+              "date": "2026-01-15",
+              "amount": 1200.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": 350.5,
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 890.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": 2100.0,
+              "category": "Services"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": 450.0,
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": 1500.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": 780.25,
+              "category": "Services"
+            }
+          ],
+          "rejected_table": [],
+          "rejected_out": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "valid_rows": 7,
+          "rejected_rows": 0
+        }
+      },
+      "node-filter": {
+        "node_id": "node-filter",
+        "status": "success",
+        "duration_ms": 0.28,
+        "row_count_in": 7,
+        "row_count_out": 7,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "date": "2026-01-15",
+              "amount": 1200.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": 350.5,
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 890.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": 2100.0,
+              "category": "Services"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": 450.0,
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": 1500.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": 780.25,
+              "category": "Services"
+            }
+          ],
+          "matched_out": [
+            {
+              "date": "2026-01-15",
+              "amount": 1200.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-01-18",
+              "amount": 350.5,
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-01-22",
+              "amount": 890.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-02-05",
+              "amount": 2100.0,
+              "category": "Services"
+            },
+            {
+              "date": "2026-02-14",
+              "amount": 450.0,
+              "category": "Hardware"
+            },
+            {
+              "date": "2026-03-01",
+              "amount": 1500.0,
+              "category": "Software"
+            },
+            {
+              "date": "2026-03-20",
+              "amount": 780.25,
+              "category": "Services"
+            }
+          ],
+          "unmatched_out": [],
+          "rejected_table": []
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "total_rows": 7
+        },
+        "outputs_summary": {
+          "matched_rows": 7,
+          "filtered_rows": 0
+        }
+      },
+      "node-monthly": {
+        "node_id": "node-monthly",
+        "status": "success",
+        "duration_ms": 0.05,
+        "row_count_in": 7,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 2440.5,
+              "record_count": 3,
+              "average_amount": 813.5
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 2550.0,
+              "record_count": 2,
+              "average_amount": 1275.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 2280.25,
+              "record_count": 2,
+              "average_amount": 1140.12
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 2440.5,
+              "record_count": 3,
+              "average_amount": 813.5
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 2550.0,
+              "record_count": 2,
+              "average_amount": 1275.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 2280.25,
+              "record_count": 2,
+              "average_amount": 1140.12
+            }
+          ]
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "input_rows": 7
+        },
+        "outputs_summary": {
+          "monthly_aggregates": 3,
+          "total_revenue": 7270.75
+        }
+      },
+      "node-assert": {
+        "node_id": "node-assert",
+        "status": "success",
+        "duration_ms": 0.06,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "table": [
+            {
+              "month": "2026-01",
+              "total_amount": 2440.5,
+              "record_count": 3,
+              "average_amount": 813.5
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 2550.0,
+              "record_count": 2,
+              "average_amount": 1275.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 2280.25,
+              "record_count": 2,
+              "average_amount": 1140.12
+            }
+          ],
+          "table_out": [
+            {
+              "month": "2026-01",
+              "total_amount": 2440.5,
+              "record_count": 3,
+              "average_amount": 813.5
+            },
+            {
+              "month": "2026-02",
+              "total_amount": 2550.0,
+              "record_count": 2,
+              "average_amount": 1275.0
+            },
+            {
+              "month": "2026-03",
+              "total_amount": 2280.25,
+              "record_count": 2,
+              "average_amount": 1140.12
+            }
+          ],
+          "passed_out": true
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "row_count": 3
+        },
+        "outputs_summary": {
+          "assertion": "passed",
+          "rule": "row_count > 0"
+        }
+      },
+      "node-report": {
+        "node_id": "node-report",
+        "status": "success",
+        "duration_ms": 0.0,
+        "row_count_in": 3,
+        "row_count_out": 1,
+        "rejected_count": 0,
+        "outputs": {
+          "report": {
+            "title": "Monthly Revenue Report",
+            "chart_type": "bar",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 2440.5,
+                "record_count": 3,
+                "average_amount": 813.5
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 2550.0,
+                "record_count": 2,
+                "average_amount": 1275.0
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 2280.25,
+                "record_count": 2,
+                "average_amount": 1140.12
+              }
+            ]
+          },
+          "report_out": {
+            "title": "Monthly Revenue Report",
+            "chart_type": "bar",
+            "total_records": 3,
+            "data": [
+              {
+                "month": "2026-01",
+                "total_amount": 2440.5,
+                "record_count": 3,
+                "average_amount": 813.5
+              },
+              {
+                "month": "2026-02",
+                "total_amount": 2550.0,
+                "record_count": 2,
+                "average_amount": 1275.0
+              },
+              {
+                "month": "2026-03",
+                "total_amount": 2280.25,
+                "record_count": 2,
+                "average_amount": 1140.12
+              }
+            ]
+          }
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "table_rows": 3
+        },
+        "outputs_summary": {
+          "report_title": "Monthly Revenue Report",
+          "records": 3
+        }
+      },
+      "node-export": {
+        "node_id": "node-export",
+        "status": "success",
+        "duration_ms": 0.09,
+        "row_count_in": 3,
+        "row_count_out": 3,
+        "rejected_count": 0,
+        "outputs": {
+          "file": "month,total_amount,record_count,average_amount\r\n2026-01,2440.5,3,813.5\r\n2026-02,2550.0,2,1275.0\r\n2026-03,2280.25,2,1140.12\r\n",
+          "file_out": "month,total_amount,record_count,average_amount\r\n2026-01,2440.5,3,813.5\r\n2026-02,2550.0,2,1275.0\r\n2026-03,2280.25,2,1140.12\r\n",
+          "filename": "monthly_totals.csv"
+        },
+        "rejected_rows": [],
+        "errors": [],
+        "inputs_summary": {
+          "rows_to_export": 3
+        },
+        "outputs_summary": {
+          "filename": "monthly_totals.csv",
+          "bytes": 124
+        }
+      }
+    },
+    "final_outputs": {
+      "table": [
+        {
+          "month": "2026-01",
+          "total_amount": 2440.5,
+          "record_count": 3,
+          "average_amount": 813.5
+        },
+        {
+          "month": "2026-02",
+          "total_amount": 2550.0,
+          "record_count": 2,
+          "average_amount": 1275.0
+        },
+        {
+          "month": "2026-03",
+          "total_amount": 2280.25,
+          "record_count": 2,
+          "average_amount": 1140.12
+        }
+      ],
+      "table_out": [
+        {
+          "month": "2026-01",
+          "total_amount": 2440.5,
+          "record_count": 3,
+          "average_amount": 813.5
+        },
+        {
+          "month": "2026-02",
+          "total_amount": 2550.0,
+          "record_count": 2,
+          "average_amount": 1275.0
+        },
+        {
+          "month": "2026-03",
+          "total_amount": 2280.25,
+          "record_count": 2,
+          "average_amount": 1140.12
+        }
+      ],
+      "passed_out": true,
+      "report": {
+        "title": "Monthly Revenue Report",
+        "chart_type": "bar",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 2440.5,
+            "record_count": 3,
+            "average_amount": 813.5
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 2550.0,
+            "record_count": 2,
+            "average_amount": 1275.0
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 2280.25,
+            "record_count": 2,
+            "average_amount": 1140.12
+          }
+        ]
+      },
+      "report_out": {
+        "title": "Monthly Revenue Report",
+        "chart_type": "bar",
+        "total_records": 3,
+        "data": [
+          {
+            "month": "2026-01",
+            "total_amount": 2440.5,
+            "record_count": 3,
+            "average_amount": 813.5
+          },
+          {
+            "month": "2026-02",
+            "total_amount": 2550.0,
+            "record_count": 2,
+            "average_amount": 1275.0
+          },
+          {
+            "month": "2026-03",
+            "total_amount": 2280.25,
+            "record_count": 2,
+            "average_amount": 1140.12
+          }
+        ]
+      },
+      "file": "month,total_amount,record_count,average_amount\r\n2026-01,2440.5,3,813.5\r\n2026-02,2550.0,2,1275.0\r\n2026-03,2280.25,2,1140.12\r\n",
+      "file_out": "month,total_amount,record_count,average_amount\r\n2026-01,2440.5,3,813.5\r\n2026-02,2550.0,2,1275.0\r\n2026-03,2280.25,2,1140.12\r\n",
+      "filename": "monthly_totals.csv"
+    },
+    "errors": []
+  },
+  "workflow": {
+    "id": "wf-canonical-csv",
+    "name": "CSV Ingestion, Validation & Monthly Totals",
+    "version": 1,
+    "description": "Production workflow compiled from plain-English requirements.",
+    "trigger": {
+      "id": "trig-csv_monthly_tota",
+      "type": "manual_upload",
+      "config": {
+        "accepted_extensions": [
+          ".csv"
+        ]
+      }
+    },
+    "inputs": [
+      {
+        "name": "file_in",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "nodes": [
+      {
+        "id": "node-read",
+        "type": "ingest.read_csv",
+        "label": "Read CSV File",
+        "category": "ingest",
+        "config": {
+          "delimiter": ",",
+          "has_header": true,
+          "encoding": "utf-8"
+        },
+        "input_ports": [
+          {
+            "name": "file_in",
+            "data_type": "file",
+            "table_schema": null
+          },
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-req",
+        "type": "validate.required_fields",
+        "label": "Validate Required Fields",
+        "category": "validate",
+        "config": {
+          "required_columns": [
+            "date",
+            "amount"
+          ],
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-types",
+        "type": "validate.type_check",
+        "label": "Coerce & Check Types",
+        "category": "validate",
+        "config": {
+          "column_types": {
+            "amount": "number",
+            "date": "date"
+          },
+          "coerce": true,
+          "rejection_strategy": "drop"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "valid_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "rejected_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-filter",
+        "type": "transform.filter",
+        "label": "Filter Positive Amounts",
+        "category": "transform",
+        "config": {
+          "expression": "amount > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "matched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "unmatched_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-monthly",
+        "type": "aggregate.monthly_totals",
+        "label": "Calculate Monthly Totals",
+        "category": "aggregate",
+        "config": {
+          "date_column": "date",
+          "amount_column": "amount",
+          "group_by_columns": [
+            "category"
+          ]
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "table_out",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-assert",
+        "type": "quality.assert",
+        "label": "Assert Rows Exist",
+        "category": "quality",
+        "config": {
+          "rule": "row_count > 0"
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "passed_out",
+            "data_type": "boolean",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-report",
+        "type": "output.report",
+        "label": "Generate Monthly Report",
+        "category": "output",
+        "config": {
+          "title": "Monthly Revenue Report",
+          "chart_type": "bar",
+          "summary_columns": [
+            "date",
+            "amount",
+            "category"
+          ]
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "report_out",
+            "data_type": "report",
+            "table_schema": null
+          },
+          {
+            "name": "report",
+            "data_type": "report",
+            "table_schema": null
+          }
+        ]
+      },
+      {
+        "id": "node-export",
+        "type": "output.export_csv",
+        "label": "Export Totals CSV",
+        "category": "output",
+        "config": {
+          "filename": "monthly_totals.csv",
+          "protect_formula_injection": true
+        },
+        "input_ports": [
+          {
+            "name": "table_in",
+            "data_type": "table",
+            "table_schema": null
+          },
+          {
+            "name": "table",
+            "data_type": "table",
+            "table_schema": null
+          }
+        ],
+        "output_ports": [
+          {
+            "name": "file_out",
+            "data_type": "file",
+            "table_schema": null
+          },
+          {
+            "name": "file",
+            "data_type": "file",
+            "table_schema": null
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from_node": "node-read",
+        "from_port": "table_out",
+        "to_node": "node-req",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e2",
+        "from_node": "node-req",
+        "from_port": "valid_out",
+        "to_node": "node-types",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e3",
+        "from_node": "node-types",
+        "from_port": "valid_out",
+        "to_node": "node-filter",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e4",
+        "from_node": "node-filter",
+        "from_port": "matched_out",
+        "to_node": "node-monthly",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e5",
+        "from_node": "node-monthly",
+        "from_port": "table_out",
+        "to_node": "node-assert",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e6",
+        "from_node": "node-monthly",
+        "from_port": "table_out",
+        "to_node": "node-report",
+        "to_port": "table_in"
+      },
+      {
+        "id": "e7",
+        "from_node": "node-monthly",
+        "from_port": "table_out",
+        "to_node": "node-export",
+        "to_port": "table_in"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "report",
+        "data_type": "report",
+        "table_schema": null
+      },
+      {
+        "name": "csv_file",
+        "data_type": "file",
+        "table_schema": null
+      }
+    ],
+    "tests": []
+  }
+}
