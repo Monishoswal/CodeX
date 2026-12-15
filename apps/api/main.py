@@ -17,6 +17,7 @@ from apps.api.routes import (
     projects,
     recommendations,
     runs,
+    runtime,
     tests,
     workflows,
 )
@@ -45,6 +46,12 @@ app.include_router(recommendations.router, prefix="/api")
 app.include_router(runs.router, prefix="/api")
 app.include_router(generate.router, prefix="/api")
 app.include_router(features.router, prefix="/api")
+app.include_router(runtime.router, prefix="/api")
+
+
+@app.on_event("shutdown")
+def _cleanup_sandboxes() -> None:
+    runtime.stop_all_sandboxes()
 
 
 @app.get("/")

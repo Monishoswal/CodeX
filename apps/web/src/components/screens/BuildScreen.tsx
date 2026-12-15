@@ -28,6 +28,9 @@ import {
   Tablet,
   Smartphone,
   Maximize2,
+  Play,
+  Square,
+  Server,
 } from 'lucide-react';
 
 import { useProjectStore } from '../../stores/useProjectStore';
@@ -228,6 +231,57 @@ export const BuildScreen: React.FC = () => {
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
   const [previewFetchFailed, setPreviewFetchFailed] = useState(false);
   const [previewViewport, setPreviewViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [previewMode, setPreviewMode] = useState<'standalone' | 'live'>('standalone');
+  const [isStartingSandbox, setIsStartingSandbox] = useState(false);
+  const [sandboxState, setSandboxState] = useState<{
+    status: 'running' | 'stopped';
+    mode?: string;
+    backend_port?: number;
+    frontend_port?: number;
+    backend_url?: string;
+    frontend_url?: string;
+    backend_healthy?: boolean;
+    logs?: string[];
+  } | null>(null);
+
+  const startLiveSandbox = async () => {
+    const targetId = manifest?.project_id || currentProject?.id;
+    if (!targetId) return;
+    setIsStartingSandbox(true);
+    setGenerationError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/runtime/start/${targetId}`, {
+        method: 'POST',
+        headers: authHeaders(),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `Failed to start live sandbox (${res.status})`);
+      }
+      const data = await res.json();
+      setSandboxState(data);
+      setPreviewMode('live');
+    } catch (err) {
+      setGenerationError(err instanceof Error ? err.message : 'Failed to start live sandbox');
+    } finally {
+      setIsStartingSandbox(false);
+    }
+  };
+
+  const stopLiveSandbox = async () => {
+    const targetId = manifest?.project_id || currentProject?.id;
+    if (!targetId) return;
+    try {
+      await fetch(`${API_BASE}/api/runtime/stop/${targetId}`, {
+        method: 'POST',
+        headers: authHeaders(),
+      });
+      setSandboxState({ status: 'stopped' });
+      setPreviewMode('standalone');
+    } catch {
+      // ignore
+    }
+  };
 
   const fetchAgentRuns = async (projId?: string) => {
     const id = projId || currentProject?.id || manifest?.project_id;
@@ -1158,7 +1212,80 @@ export const BuildScreen: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  {/* Static vs Live Full-Stack Sandbox Toggle */}
+                  <div className="flex items-center bg-card border border-border rounded-lg p-0.5 text-[11px] shadow-2xs">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewMode('standalone')}
+                      className={`px-2 py-1 rounded transition-all ${
+                        previewMode === 'standalone'
+                          ? 'bg-sage-soft text-forest font-semibold'
+                          : 'text-charcoal-muted hover:text-charcoal'
+                      }`}
+                    >
+                      Static Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (sandboxState?.status === 'running' && sandboxState.frontend_url) {
+                          setPreviewMode('live');
+                        } else {
+                          void startLiveSandbox();
+                        }
+                      }}
+                      disabled={isStartingSandbox || !(manifest?.project_id || currentProject?.id)}
+                      className={`px-2 py-1 rounded transition-all flex items-center gap-1 ${
+                        previewMode === 'live'
+                          ? 'bg-forest text-ivory font-semibold'
+                          : 'text-charcoal-muted hover:text-charcoal'
+                      }`}
+                      title="Boot the real FastAPI + React/HTML app in an isolated sandbox"
+                    >
+                      {isStartingSandbox ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <Server className="w-3 h-3" />
+                      )}
+                      <span>Live App</span>
+                    </button>
+                  </div>
+
+                  {sandboxState?.status === 'running' ? (
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        API :{sandboxState.backend_port} · UI :{sandboxState.frontend_port}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void stopLiveSandbox()}
+                        className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition-all"
+                        title="Stop Live Sandbox"
+                      >
+                        <Square className="w-3 h-3 fill-red-700" />
+                      </button>
+                    </div>
+                  ) : (
+                    (manifest?.project_id || currentProject?.id) && (
+                      <button
+                        type="button"
+                        onClick={() => void startLiveSandbox()}
+                        disabled={isStartingSandbox}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-forest hover:bg-forest-hover text-ivory text-[11px] font-medium transition-all disabled:opacity-50"
+                        title="Start isolated backend & frontend servers"
+                      >
+                        {isStartingSandbox ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Play className="w-3 h-3 fill-ivory" />
+                        )}
+                        <span>{isStartingSandbox ? 'Starting...' : 'Run Live'}</span>
+                      </button>
+                    )
+                  )}
+
                   {/* Viewport Breakpoint Switcher */}
                   <div className="flex items-center bg-card border border-border rounded-lg p-0.5 text-xs text-charcoal-muted shadow-2xs">
                     <button
@@ -1208,7 +1335,20 @@ export const BuildScreen: React.FC = () => {
               </div>
 
               <div className="flex-1 w-full bg-ivory/60 flex items-center justify-center overflow-auto p-2">
-                {previewHtmlContent ? (
+                {previewMode === 'live' && sandboxState?.status === 'running' && sandboxState.frontend_url ? (
+                  <iframe
+                    title="Live Full-Stack Sandboxed Application"
+                    src={sandboxState.frontend_url}
+                    data-testid="live-sandbox-iframe"
+                    className={`transition-all duration-300 border-0 ${
+                      previewViewport === 'mobile'
+                        ? 'w-[375px] h-[640px] border-4 border-charcoal rounded-3xl shadow-2xl bg-white overflow-hidden'
+                        : previewViewport === 'tablet'
+                        ? 'w-[768px] h-[640px] border-2 border-border rounded-2xl shadow-xl bg-white overflow-hidden'
+                        : 'w-full h-full bg-white rounded-lg'
+                    }`}
+                  />
+                ) : previewHtmlContent ? (
                   <iframe
                     title="Interactive Live Application Preview"
                     srcDoc={previewHtmlContent}

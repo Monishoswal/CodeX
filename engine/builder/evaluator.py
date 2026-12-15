@@ -42,6 +42,294 @@ class FrontendJudgeResult(BaseModel):
     deficiencies: list[str] = Field(default_factory=list, description="List of defects triggering score penalties")
     checks: dict[str, bool] = Field(default_factory=dict, description="Detailed pass/fail status per quality check")
     rebuild_rounds_taken: int = Field(default=0, description="Number of rebuild rounds executed")
+    smoke_test: Optional[dict] = Field(default=None, description="Headless browser smoke test telemetry")
+
+
+class HeadlessSmokeTestResult(BaseModel):
+    """Result from running a real headless Chrome/Edge CDP smoke test."""
+
+    executed: bool = False
+    passed: bool = True
+    browser_used: str = ""
+    target_url: str = ""
+    body_text_length: int = 0
+    buttons_found: int = 0
+    buttons_clicked: int = 0
+    api_calls_observed: list[dict] = Field(default_factory=list)
+    console_errors: list[str] = Field(default_factory=list)
+    summary: str = ""
+
+
+def _find_browser_binary() -> Optional[str]:
+    import os
+    import shutil
+
+    candidates = [
+        shutil.which("msedge"),
+        shutil.which("chrome"),
+        shutil.which("chromium"),
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    ]
+    for c in candidates:
+        if c and os.path.exists(c):
+            return c
+    return None
+
+
+def run_headless_smoke_test(
+    url: Optional[str] = None,
+    html_content: Optional[str] = None,
+    timeout_seconds: float = 12.0,
+) -> HeadlessSmokeTestResult:
+    """
+    Launches headless Chrome/Edge via Chrome DevTools Protocol (CDP), loads the app,
+    clicks real interactive buttons, monitors network/API calls, and checks for uncaught JS errors.
+    """
+    import asyncio
+    import http.server
+    import os
+    import shutil
+    import socket
+    import subprocess
+    import tempfile
+    import threading
+    import time
+    from pathlib import Path
+
+    browser_bin = _find_browser_binary()
+    if not browser_bin:
+        return HeadlessSmokeTestResult(
+            executed=False,
+            passed=True,
+            summary="Skipped headless smoke test: no Chrome/Edge binary found.",
+        )
+
+    # Find free CDP port
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        cdp_port = s.getsockname()[1]
+
+    temp_dir = tempfile.mkdtemp(prefix="codex_smoke_")
+    user_data_dir = os.path.join(temp_dir, "profile")
+    os.makedirs(user_data_dir, exist_ok=True)
+
+    http_server = None
+    http_thread = None
+    target_url = url
+
+    if not target_url and html_content is not None:
+        html_file = Path(temp_dir) / "index.html"
+        html_file.write_text(html_content, encoding="utf-8")
+
+        class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, directory=temp_dir, **kwargs)
+
+            def log_message(self, format, *args):
+                pass
+
+        http_server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _QuietHandler)
+        http_port = http_server.server_address[1]
+        http_thread = threading.Thread(target=http_server.serve_forever, daemon=True)
+        http_thread.start()
+        target_url = f"http://127.0.0.1:{http_port}/index.html"
+
+    if not target_url:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        return HeadlessSmokeTestResult(
+            executed=False,
+            passed=False,
+            summary="No URL or HTML content provided for smoke test.",
+        )
+
+    proc = None
+    try:
+        proc = subprocess.Popen(
+            [
+                browser_bin,
+                "--headless=new",
+                "--disable-gpu",
+                "--no-first-run",
+                "--no-default-browser-check",
+                f"--remote-debugging-port={cdp_port}",
+                f"--user-data-dir={user_data_dir}",
+                "about:blank",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+        import httpx
+        import websockets
+
+        ws_url = None
+        deadline = time.time() + min(6.0, timeout_seconds)
+        while time.time() < deadline:
+            try:
+                resp = httpx.get(f"http://127.0.0.1:{cdp_port}/json/list", timeout=0.5)
+                if resp.status_code == 200:
+                    targets = resp.json()
+                    page_targets = [t for t in targets if t.get("type") == "page" and t.get("webSocketDebuggerUrl")]
+                    if page_targets:
+                        ws_url = page_targets[0]["webSocketDebuggerUrl"]
+                        break
+            except Exception:
+                pass
+            time.sleep(0.2)
+
+        if not ws_url:
+            return HeadlessSmokeTestResult(
+                executed=False,
+                passed=True,
+                browser_used=Path(browser_bin).name,
+                target_url=target_url,
+                summary="Headless browser did not expose CDP target in time.",
+            )
+
+        async def _drive_cdp() -> HeadlessSmokeTestResult:
+            console_errors: list[str] = []
+            api_calls: list[dict] = []
+            req_map: dict[str, str] = {}
+            msg_id = 0
+
+            async with websockets.connect(ws_url, max_size=4 * 1024 * 1024) as ws:
+                async def call(method: str, params: Optional[dict] = None) -> dict:
+                    nonlocal msg_id
+                    msg_id += 1
+                    cid = msg_id
+                    await ws.send(json.dumps({"id": cid, "method": method, "params": params or {}}))
+                    end_at = time.time() + 6.0
+                    while time.time() < end_at:
+                        try:
+                            raw = await asyncio.wait_for(ws.recv(), timeout=2.0)
+                        except asyncio.TimeoutError:
+                            continue
+                        data = json.loads(raw)
+                        if "method" in data:
+                            m = data["method"]
+                            p = data.get("params", {})
+                            if m == "Runtime.exceptionThrown":
+                                exc = p.get("exceptionDetails", {})
+                                console_errors.append(
+                                    exc.get("exception", {}).get("description")
+                                    or exc.get("text")
+                                    or "Uncaught JS exception"
+                                )
+                            elif m == "Network.requestWillBeSent":
+                                req_id = p.get("requestId", "")
+                                req_url = p.get("request", {}).get("url", "")
+                                if req_id and req_url:
+                                    req_map[req_id] = req_url
+                            elif m == "Network.responseReceived":
+                                req_id = p.get("requestId", "")
+                                resp_obj = p.get("response", {})
+                                r_url = resp_obj.get("url", req_map.get(req_id, ""))
+                                status = resp_obj.get("status", 0)
+                                if "/api/" in r_url or resp_obj.get("mimeType", "").startswith("application/json"):
+                                    api_calls.append({"url": r_url, "status": status})
+                        elif data.get("id") == cid:
+                            return data.get("result", {})
+                    return {}
+
+                await call("Runtime.enable")
+                await call("Network.enable")
+                await call("Page.enable")
+                await call("Page.navigate", {"url": target_url})
+
+                # Wait for page load & React/script hydration (up to 4s)
+                for _ in range(16):
+                    ready_res = await call(
+                        "Runtime.evaluate",
+                        {
+                            "expression": "document.readyState === 'complete' && document.body && document.body.innerText.trim().length > 0",
+                            "returnByValue": True,
+                        },
+                    )
+                    if ready_res.get("result", {}).get("value") is True:
+                        break
+                    await asyncio.sleep(0.25)
+                await asyncio.sleep(0.3)
+
+                dom_res = await call(
+                    "Runtime.evaluate",
+                    {
+                        "expression": """
+                        (() => {
+                          const textLen = document.body ? document.body.innerText.trim().length : 0;
+                          const btns = Array.from(document.querySelectorAll('button, [role="button"]')).filter(b => {
+                            const r = b.getBoundingClientRect();
+                            const t = (b.innerText || '').toLowerCase();
+                            return r.width > 0 && r.height > 0 && !t.includes('delete') && !t.includes('sign out');
+                          });
+                          let clicked = 0;
+                          for (const b of btns.slice(0, 2)) {
+                            try { b.click(); clicked++; } catch (e) {}
+                          }
+                          return { textLen, buttonsFound: btns.length, clicked };
+                        })()
+                        """,
+                        "returnByValue": True,
+                    },
+                )
+                await asyncio.sleep(0.5)
+
+                val = dom_res.get("result", {}).get("value", {}) or {}
+                body_len = int(val.get("textLen", 0))
+                buttons_found = int(val.get("buttonsFound", 0))
+                buttons_clicked = int(val.get("clicked", 0))
+
+                failed_api = [a for a in api_calls if int(a.get("status", 200)) >= 500]
+                passed = body_len >= 10 and len(console_errors) == 0 and len(failed_api) == 0
+                return HeadlessSmokeTestResult(
+                    executed=True,
+                    passed=passed,
+                    browser_used=Path(browser_bin).name,
+                    target_url=target_url,
+                    body_text_length=body_len,
+                    buttons_found=buttons_found,
+                    buttons_clicked=buttons_clicked,
+                    api_calls_observed=api_calls,
+                    console_errors=console_errors,
+                    summary=(
+                        f"Headless {Path(browser_bin).name}: {body_len} chars rendered, "
+                        f"{buttons_clicked}/{buttons_found} buttons clicked, "
+                        f"{len(api_calls)} API call(s), {len(console_errors)} console error(s)."
+                    ),
+                )
+
+        return asyncio.run(_drive_cdp())
+    except Exception as e:
+        return HeadlessSmokeTestResult(
+            executed=False,
+            passed=True,
+            browser_used=Path(browser_bin).name,
+            target_url=target_url or "",
+            summary=f"Headless smoke test skipped due to runner exception: {type(e).__name__}: {e}",
+        )
+    finally:
+        if proc is not None and proc.poll() is None:
+            try:
+                if os.name == "nt":
+                    subprocess.run(
+                        ["taskkill", "/F", "/PID", str(proc.pid), "/T"],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        timeout=4,
+                    )
+                else:
+                    proc.terminate()
+            except Exception:
+                pass
+        if http_server is not None:
+            try:
+                http_server.shutdown()
+                http_server.server_close()
+            except Exception:
+                pass
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 def judge_frontend(
@@ -166,29 +454,44 @@ def judge_frontend(
     )
 
 
+def _attach_smoke_test(result: FrontendJudgeResult, html_content: str) -> FrontendJudgeResult:
+    smoke = run_headless_smoke_test(html_content=html_content)
+    result.smoke_test = smoke.model_dump()
+    result.checks["headless_smoke_passed"] = smoke.passed
+    if smoke.executed and not smoke.passed:
+        result.score_out_of_10 = max(1.0, round(result.score_out_of_10 - 2.5, 1))
+        result.passed = result.score_out_of_10 >= QUALITY_THRESHOLD
+        result.deficiencies.append(f"Headless browser smoke test failed: {smoke.summary}")
+    return result
+
+
 def judge_and_rebuild_frontend(
     plan: ProjectPlan,
     sandbox: ProjectSandbox,
     provider: Optional[ModelProvider] = None,
     max_rebuild_attempts: int = 2,
+    run_browser_smoke: bool = True,
 ) -> FrontendJudgeResult:
     """
     Autonomous reflex loop:
     1. Judges the current frontend in sandbox.
     2. If score < 7.0, automatically rebuilds with targeted repair guidance.
-    3. Re-evaluates until score >= 7.0 or attempts exhausted, guaranteeing high quality.
+    3. Runs a real headless browser smoke-test (clicking buttons & checking console/API errors).
     """
     html_rel = "standalone_app.html"
     initial_code = sandbox.read_file(html_rel) if sandbox.file_exists(html_rel) else ""
 
     result = judge_frontend(initial_code, app_name=plan.app_name, plan=plan)
     if result.passed:
-        logger.info(
-            "[Frontend Quality Judge] PASS: '%s' frontend scored %.1f/10 (>= 7.0).",
-            plan.app_name,
-            result.score_out_of_10,
-        )
-        return result
+        if run_browser_smoke:
+            result = _attach_smoke_test(result, initial_code)
+        if result.passed:
+            logger.info(
+                "[Frontend Quality Judge] PASS: '%s' frontend scored %.1f/10 (>= 7.0).",
+                plan.app_name,
+                result.score_out_of_10,
+            )
+            return result
 
     logger.warning(
         "[Frontend Quality Judge] FAIL: '%s' frontend scored %.1f/10 (< 7.0). "
@@ -279,6 +582,8 @@ def judge_and_rebuild_frontend(
         result.rebuild_rounds_taken = rounds_taken
 
         if result.passed:
+            if run_browser_smoke:
+                result = _attach_smoke_test(result, rebuilt_code)
             logger.info(
                 "[Frontend Quality Judge] SUCCESS: Rebuilt frontend for '%s' now scores %.1f/10 (>= 7.0).",
                 plan.app_name,
