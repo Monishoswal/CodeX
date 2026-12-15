@@ -34,7 +34,7 @@ export interface Project {
   name: string;
   prompt: string;
   created_at: string;
-  status: 'draft' | 'running' | 'completed' | 'failed';
+  status: 'draft' | 'running' | 'completed' | 'failed' | 'ready' | (string & {});
   current_step: number;
   user_id?: string | null;
   features?: string[];

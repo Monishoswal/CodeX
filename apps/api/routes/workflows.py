@@ -33,9 +33,10 @@ def api_run_workflow(req: RunWorkflowRequest) -> RunRecord:
     executor = WorkflowExecutor()
     inputs = req.initial_inputs or {}
 
-    # If no file is provided, synthesize domain-appropriate CSV or load canonical monthly_sales.csv
-    has_csv = any(n.type == "ingest.read_csv" for n in req.workflow.nodes)
-    if "file" not in inputs and "file_in" not in inputs and has_csv:
+    # If no file or table is provided, synthesize domain-appropriate CSV & parsed rows
+    if "file" not in inputs and "file_in" not in inputs and "table" not in inputs and "table_in" not in inputs:
+        import csv
+        import io
         from engine.testing.generator import TestCaseGenerator
 
         wf_text = f"{req.workflow.id} {req.workflow.name}".lower()
@@ -46,8 +47,17 @@ def api_run_workflow(req: RunWorkflowRequest) -> RunRecord:
             sample_data = sample_path.read_text(encoding="utf-8")
         else:
             sample_data = TestCaseGenerator.build_domain_csv(req.workflow)
+
         inputs["file"] = sample_data
         inputs["file_in"] = sample_data
+        try:
+            reader = csv.DictReader(io.StringIO(sample_data))
+            parsed_rows = [dict(row) for row in reader]
+        except Exception:
+            parsed_rows = []
+        if parsed_rows:
+            inputs["table"] = parsed_rows
+            inputs["table_in"] = parsed_rows
 
     try:
         record = executor.execute(req.workflow, inputs)

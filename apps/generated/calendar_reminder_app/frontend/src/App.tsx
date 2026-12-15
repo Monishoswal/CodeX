@@ -316,7 +316,7 @@ const BLUEPRINT = {
     "protected_entities": [
       "calendar_event"
     ],
-    "password_min_length": 8,
+    "password_min_length": 10,
     "session_timeout_minutes": 1440,
     "rationale": "Standard session authentication for user workspaces."
   },
@@ -626,6 +626,9 @@ const NUMERIC_TYPES = new Set(['integer', 'float', 'currency']);
 export default function App(): React.ReactElement {
   const [activePageId, setActivePageId] = useState<string>(BLUEPRINT.home_page_id);
   const [recordsByEntity, setRecordsByEntity] = useState<Record<string, EntityRecord[]>>(() => {
+    if (SAMPLE_SEED_DATA && Object.keys(SAMPLE_SEED_DATA).length > 0) {
+      return JSON.parse(JSON.stringify(SAMPLE_SEED_DATA));
+    }
     const initial: Record<string, EntityRecord[]> = {};
     for (const ent of BLUEPRINT.entities) {
       initial[ent.name] = [];
@@ -655,6 +658,58 @@ export default function App(): React.ReactElement {
         .catch(() => {
           // Offline mode uses in-memory state
         });
+    }
+
+    const canvas = document.getElementById('motion-canvas') as HTMLCanvasElement | null;
+    let animId: number | null = null;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = window.devicePixelRatio || 1;
+        const resize = () => {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        window.addEventListener('resize', resize);
+        resize();
+
+        const prim = DESIGN_DIRECTION.palette.primary || '#6366F1';
+        const particles = Array.from({ length: 32 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          radius: Math.random() * 2.2 + 1,
+        }));
+
+        const loop = () => {
+          if (!document.hidden) {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = prim;
+            ctx.globalAlpha = 0.35;
+            for (const p of particles) {
+              p.x = (p.x + p.vx + width) % width;
+              p.y = (p.y + p.vy + height) % height;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1.0;
+          }
+          animId = requestAnimationFrame(loop);
+        };
+        animId = requestAnimationFrame(loop);
+        return () => {
+          window.removeEventListener('resize', resize);
+          if (animId) cancelAnimationFrame(animId);
+        };
+      }
     }
   }, []);
 

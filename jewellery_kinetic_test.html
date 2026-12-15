@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10110f" />
+  <title>Jewellery Shop Inventory Management — Haute Joaillerie & Real-time Vault Registry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+  <style>
+:root{--bg:#10110f;--bg-soft:#171915;--panel:#1c1f19;--text:#f0f0e8;--muted:#a3a69b;--line:rgba(240,240,232,.16);--lime:#d8ff64;--coral:#ff745c;--blue:#9eaaff;--font:'Space Grotesk',Arial,sans-serif;--mono:'DM Mono',monospace;--ease:cubic-bezier(.2,.75,.25,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;transition:background .4s,color .4s}body.light-theme{--bg:#eeeee6;--bg-soft:#e4e5db;--panel:#fffef5;--text:#171912;--muted:#686d60;--line:rgba(23,25,18,.2);--lime:#b1dc31;--coral:#e85d48;--blue:#6577db}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}.page-noise{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.055;background-image:url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PScwIDAgMTgwIDE4MCcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nLjknIG51bU9jdGF2ZXM9JzMnIHN0aXRjaFRpbGVzPSdzdGl0Y2gnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknIG9wYWNpdHk9Jy41NScvPjwvc3ZnPg==")}.scroll-progress{position:fixed;top:0;left:0;width:100%;height:2px;z-index:100}.scroll-progress span{display:block;width:0;height:100%;background:var(--lime)}.site-header{height:82px;padding:0 5.2vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px)}.wordmark{display:inline-flex;align-items:center;gap:11px;font-size:12px;letter-spacing:.16em;font-weight:700}.wordmark-mark{height:27px;width:27px;border:1px solid var(--text);border-radius:50%;display:grid;place-items:center;font-size:15px;position:relative;letter-spacing:0}.wordmark-mark span{position:absolute;right:-7px;top:-7px;color:var(--lime);font-size:14px}.desktop-nav{display:flex;gap:42px;margin-left:8vw}.desktop-nav a,.header-cta,.theme-toggle{font-size:11px;letter-spacing:.08em;text-transform:uppercase}.desktop-nav a{color:var(--muted);transition:color .2s}.desktop-nav a:hover{color:var(--lime)}.header-actions{display:flex;align-items:center;gap:22px}.theme-toggle{border:1px solid var(--line);background:transparent;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;transition:transform .3s,border .3s}.theme-toggle:hover{transform:rotate(30deg);border-color:var(--lime)}.header-cta{border:1px solid var(--line);padding:12px 16px;border-radius:2px;transition:background .25s,color .25s,border .25s}.header-cta span{color:var(--lime);margin-left:12px}.header-cta:hover{background:var(--lime);color:#171912;border-color:var(--lime)}.header-cta:hover span{color:#171912}.menu-toggle{display:none;background:none;border:0;padding:8px}.menu-toggle span{display:block;width:22px;height:1px;background:var(--text);margin:6px}.mobile-menu{display:none}.section-wrap{width:min(1320px,89.6vw);margin:0 auto}.hero{padding-top:48px;min-height:calc(100svh - 82px);display:flex;flex-direction:column}.hero-meta,.hero-foot,.section-top,.statement-foot,.panel-header,.panel-footer{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted)}.eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--muted)}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:9px;box-shadow:0 0 13px var(--lime)}.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:2vw;flex:1;padding:3.5vh 0 2vh}.hero-copy{position:relative;z-index:2}.hero-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted);margin:0 0 22px 7px}.hero-title{font-size:clamp(76px,10vw,158px);letter-spacing:-.095em;line-height:.78;font-weight:600;margin:0;white-space:nowrap}.title-outline{-webkit-text-stroke:1.5px var(--text);color:transparent;font-style:italic;font-weight:400}.title-highlight{color:var(--lime);position:relative}.asterisk{font-size:.29em;display:inline-block;vertical-align:top;margin:0 0 0 7px;color:var(--coral);animation:spin 14s linear infinite;transform-origin:center}.title-period{color:var(--coral)}.hero-bottom{display:flex;align-items:end;justify-content:space-between;max-width:560px;margin:50px 0 0 8px}.hero-description{max-width:330px;color:var(--muted);line-height:1.7;font-size:14px;margin:0}.round-link{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:22px;transition:all .3s}.round-link:hover{background:var(--lime);color:#111;border-color:var(--lime);transform:translateY(5px)}.hero-art{min-height:470px;height:min(57vw,610px);max-height:660px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 47%,rgba(216,255,100,.10),transparent 48%),linear-gradient(135deg,rgba(255,255,255,.025),transparent 60%);border:1px solid var(--line);isolation:isolate}.art-grid,.stage-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(240,240,232,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(240,240,232,.055) 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 78%)}.orbit{position:absolute;left:50%;top:49%;border:1px solid rgba(216,255,100,.35);border-radius:50%;transform:translate(-50%,-50%) rotate(-28deg)}.orbit-one{width:73%;height:42%;animation:orbitSpin 22s linear infinite}.orbit-two{width:58%;height:69%;transform:translate(-50%,-50%) rotate(57deg);border-color:rgba(240,240,232,.27);animation:orbitSpin 28s linear infinite reverse}.orbit-three{width:94%;height:22%;transform:translate(-50%,-50%) rotate(22deg);border-color:rgba(255,116,92,.55);animation:orbitSpin 34s linear infinite}.orbit-core{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:155px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 27%,#f3ffb4 0 5%,#d8ff64 15%,#7e9e30 47%,#283018 73%,#111 100%);box-shadow:0 0 55px rgba(216,255,100,.27),inset -15px -20px 28px rgba(0,0,0,.42);font-size:60px;font-weight:600;color:rgba(16,17,15,.65);letter-spacing:-.12em;overflow:hidden}.core-shine{position:absolute;inset:12px;border:1px solid rgba(255,255,255,.3);border-radius:50%;transform:rotate(-35deg) scaleX(.7)}.orbit-satellite{position:absolute;width:45px;height:45px;display:grid;place-items:center;border-radius:50%;background:var(--coral);color:#17130f;font-size:23px;box-shadow:0 0 35px rgba(255,116,92,.25)}.satellite-one{left:23%;top:26%;animation:bob 4s ease-in-out infinite}.satellite-two{right:18%;top:39%;background:var(--blue);font-size:20px;animation:bob 5s ease-in-out infinite reverse}.satellite-three{right:31%;bottom:18%;width:30px;height:30px;background:var(--lime);font-size:19px;animation:bob 3.5s ease-in-out infinite}.float-label{position:absolute;font-family:var(--mono);font-size:8px;letter-spacing:.13em;line-height:1.6;color:var(--muted)}.label-one{top:24%;right:9%}.label-two{left:9%;bottom:25%;color:var(--lime)}.art-caption{position:absolute;left:20px;right:20px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;letter-spacing:.13em;color:var(--muted)}.caption-top{top:18px}.caption-bottom{bottom:17px}.art-cross{position:absolute;color:var(--coral);font-size:17px}.cross-one{top:17%;left:44%;animation:spin 18s linear infinite}.cross-two{right:12%;bottom:19%;color:var(--lime);font-size:12px}.hero-foot{padding:10px 0 25px}.scroll-line{height:1px;background:var(--line);width:100px;position:relative}.scroll-line i{position:absolute;top:-2px;left:0;width:20px;height:4px;background:var(--lime);animation:lineMove 2.5s ease-in-out infinite}.ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:17px 0;background:var(--lime);color:#151810;transform:rotate(-1deg) scale(1.02);margin:30px 0 100px}.ticker-track{display:flex;align-items:center;justify-content:space-around;gap:32px;white-space:nowrap;width:max-content;animation:marquee 32s linear infinite;font-size:12px;font-weight:700;letter-spacing:.1em}.ticker-track b{font-size:19px;font-weight:400}.intro{padding:10px 0 130px}.section-index{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted)}.intro-grid{display:grid;grid-template-columns:1.3fr .7fr;align-items:end;margin:58px 0 70px}.section-heading{font-size:clamp(55px,7.7vw,112px);letter-spacing:-.085em;line-height:.91;font-weight:500;margin:0}.section-heading em,.numbers-intro h2 em,.mood-copy h3 em,.contact-title em{font-family:Georgia,serif;font-weight:400}.lime-dot{color:var(--lime)}.intro-aside{max-width:330px;margin:0 5% 8px auto;position:relative}.intro-aside p,.experiments-heading>p,.contact-bottom p{font-size:14px;color:var(--muted);line-height:1.8}.big-scribble{display:block;color:var(--coral);font-size:47px;margin-bottom:10px;transform:rotate(-20deg);transform-origin:left}.text-link{display:inline-block;border-bottom:1px solid var(--line);padding:13px 0 8px;font-family:var(--mono);font-size:9px;letter-spacing:.11em;margin-top:10px;transition:color .2s,border .2s}.text-link span{color:var(--lime);margin-left:15px}.text-link:hover{color:var(--lime);border-color:var(--lime)}.feature-grid{display:grid;grid-template-columns:1fr 1.12fr .88fr;gap:13px}.feature-card{min-height:480px;padding:20px;background:var(--bg-soft);border:1px solid var(--line);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:transform .35s var(--ease),border-color .35s,background .4s;transform-style:preserve-3d}.feature-card:hover{border-color:var(--lime);transform:translateY(-7px)}.feature-card-wide{background:#20241b}.card-top{font-family:var(--mono);font-size:8px;letter-spacing:.13em;color:var(--muted);display:flex;justify-content:space-between}.card-arrow{font-size:17px;color:var(--lime);transition:transform .25s}.feature-card:hover .card-arrow{transform:translate(4px,-4px)}.card-bottom{position:relative;z-index:2}.card-bottom h3{font-size:clamp(25px,3vw,38px);line-height:.98;letter-spacing:-.06em;font-weight:500;margin:0 0 11px}.card-bottom p{font-size:11px;line-height:1.6;color:var(--muted);max-width:210px;margin:0}.motion-art{position:absolute;width:270px;height:270px;left:50%;top:47%;transform:translate(-50%,-50%)}.motion-sun{position:absolute;width:104px;height:104px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff8cf,#d8ff64 35%,#7d913c 72%);box-shadow:0 0 65px rgba(216,255,100,.2)}.motion-ring{position:absolute;left:50%;top:50%;width:240px;height:95px;border:1px solid var(--lime);border-radius:50%;transform:translate(-50%,-50%) rotate(35deg)}.ring-b{transform:translate(-50%,-50%) rotate(-55deg);width:190px;height:220px;border-color:var(--coral)}.ring-c{width:280px;height:150px;transform:translate(-50%,-50%) rotate(90deg);border-color:rgba(240,240,232,.45)}.motion-spark{position:absolute;right:12%;top:8%;font-size:26px;color:var(--coral);animation:spin 14s linear infinite}.mini-interface{position:absolute;left:11%;right:11%;top:24%;height:200px;transform:rotate(-4deg);transition:transform .4s var(--ease)}.feature-card:hover .mini-interface{transform:rotate(0) scale(1.03)}.mini-window{height:100%;background:#e9e9dd;color:#171912;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:0 13px}.mini-window-bar{height:30px;border-bottom:1px solid rgba(0,0,0,.15);display:flex;align-items:center;gap:4px}.mini-window-bar i{width:5px;height:5px;background:#ff765f;border-radius:50%}.mini-window-bar i:nth-child(2){background:#e7c65a}.mini-window-bar i:nth-child(3){background:#9cbc61}.mini-window-bar span{margin-left:auto;font-family:var(--mono);font-size:6px;letter-spacing:.12em}.mini-window-body{display:flex;justify-content:space-between;align-items:center;height:135px;padding:7px}.mini-window-copy b{font-size:30px;line-height:.88;letter-spacing:-.08em}.mini-window-copy b span{color:#88a72d}.mini-window-copy small{display:block;font-family:var(--mono);font-size:6px;letter-spacing:.1em;margin-top:11px}.mini-window-shape{width:95px;height:95px;background:#d5fa5f;border-radius:50% 50% 9% 50%;display:grid;place-items:center;position:relative;transform:rotate(12deg)}.mini-window-shape div{width:57px;height:57px;border:1px solid #4b5b1d;border-radius:50%}.mini-window-shape i{position:absolute;right:9px;bottom:6px;font-style:normal;font-size:20px}.mini-window-footer{border-top:1px solid rgba(0,0,0,.15);display:flex;justify-content:space-between;padding-top:6px;font-family:var(--mono);font-size:6px;letter-spacing:.09em}.mini-window-footer span:last-child{font-size:13px}.system-art{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:230px;height:230px}.system-tile{position:absolute;width:86px;height:86px;border-radius:12px;transform:rotate(45deg);border:1px solid rgba(240,240,232,.35)}.tile-1{left:72px;top:4px;background:linear-gradient(135deg,#d8ff64,#819d36);box-shadow:0 0 35px rgba(216,255,100,.18)}.tile-2{left:5px;top:75px;background:linear-gradient(135deg,#ff947f,#c64b40)}.tile-3{right:5px;top:75px;background:linear-gradient(135deg,#acb7ff,#606ec6)}.tile-4{left:72px;bottom:0;background:linear-gradient(135deg,#dadbd0,#74776d)}.system-plus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:43px;height:43px;background:var(--bg);border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:24px;color:var(--lime)}.grid-hint{text-align:right;font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--muted);margin:18px 0 0}.grid-hint span{color:var(--lime);font-size:15px;margin-right:7px}.statement-band{position:relative;background:var(--lime);color:#171912;padding:100px 0 85px;overflow:hidden}.statement-band .eyebrow{color:rgba(23,25,18,.65)}.statement{font-size:clamp(42px,6.6vw,90px);line-height:1.04;letter-spacing:-.075em;font-weight:500;max-width:1050px;margin:90px 0 80px;position:relative;z-index:1}.statement-strike{font-family:Georgia,serif;font-weight:400;font-style:italic;text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--coral);opacity:.58}.statement-highlight{font-family:Georgia,serif;font-style:italic;font-weight:400}.statement-foot{color:rgba(23,25,18,.65)}.statement-stamp{position:absolute;right:8%;top:16%;font-family:var(--mono);font-size:11px;line-height:1.05;letter-spacing:.12em;border:1px solid rgba(23,25,18,.35);border-radius:50%;width:113px;height:113px;display:grid;place-content:center;text-align:center;transform:rotate(12deg)}.experiments{padding:130px 0}.experiments-heading{display:flex;align-items:end;justify-content:space-between;margin:55px 0 65px}.experiments-heading>p{max-width:295px;margin:0 7% 8px 20px}.playground-panel{border:1px solid var(--line);background:var(--bg-soft);padding:23px}.panel-header,.panel-footer{font-size:8px}.panel-muted{color:var(--muted);opacity:.7;margin-left:7px}.panel-content{display:grid;grid-template-columns:.7fr 1.3fr;gap:5%;padding:48px 3% 46px;align-items:center}.mood-copy h3{font-size:clamp(35px,4.4vw,58px);letter-spacing:-.08em;line-height:.95;margin:24px 0 17px;font-weight:500}.mood-copy h3 em{color:var(--lime)}.mood-copy>p{font-size:12px;line-height:1.75;color:var(--muted);max-width:290px}.mood-options{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:28px}.mood-button{font-family:var(--mono);font-size:9px;letter-spacing:.11em;color:var(--muted);background:transparent;border:0;border-bottom:1px solid transparent;padding:8px 0;cursor:pointer;transition:all .25s}.mood-button:hover,.mood-button.is-active{color:var(--lime);border-color:var(--lime);padding-left:9px}.mood-stage{height:390px;position:relative;overflow:hidden;background:#222a1a;isolation:isolate;transition:background .6s}.mood-stage.mood-calm{background:#b5c9bf}.mood-stage.mood-sunset{background:#5e2935}.mood-stage:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 10%,rgba(0,0,0,.18) 100%);pointer-events:none}.mood-stage .stage-grid{opacity:.5;z-index:-1}.stage-orb{position:absolute;left:50%;top:50%;width:190px;height:190px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff9c9,#d8ff64 28%,#839a38 63%,#2b361b 100%);box-shadow:0 0 80px rgba(216,255,100,.3),inset -18px -20px 35px rgba(0,0,0,.3);animation:orbFloat 6s ease-in-out infinite}.stage-orb-inner{position:absolute;inset:13px;border-radius:50%;border:1px solid rgba(255,255,255,.4);transform:scaleX(.7) rotate(33deg)}.stage-ring{position:absolute;left:50%;top:50%;width:79%;height:39%;border:1px solid rgba(216,255,100,.8);border-radius:50%;transform:translate(-50%,-50%) rotate(-24deg);animation:orbitSpin 18s linear infinite}.stage-ring-2{width:57%;height:78%;border-color:rgba(255,255,255,.55);transform:translate(-50%,-50%) rotate(42deg);animation-duration:25s;animation-direction:reverse}.stage-star{position:absolute;top:17%;right:22%;font-size:42px;color:#ff8062;animation:spin 18s linear infinite}.stage-coordinate{position:absolute;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:rgba(255,255,255,.65)}.coord-a{left:8%;top:13%}.coord-b{right:8%;bottom:13%}.stage-sticker{position:absolute;left:11%;bottom:13%;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#1b1d14;background:var(--lime);padding:12px 14px;transform:rotate(-9deg);box-shadow:6px 7px 0 rgba(0,0,0,.2)}.stage-index{position:absolute;right:15px;top:15px;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:rgba(255,255,255,.55)}.mood-calm .stage-orb{background:radial-gradient(circle at 32% 25%,#f8ffff,#c7e8df 32%,#719e9b 70%,#3b5b5a);box-shadow:0 0 80px rgba(220,255,246,.3)}.mood-calm .stage-ring{border-color:rgba(255,255,255,.85)}.mood-calm .stage-star{color:#fff}.mood-calm .stage-sticker{background:#f4f4e8}.mood-sunset .stage-orb{background:radial-gradient(circle at 32% 25%,#fff0c3,#ff9a68 32%,#bf4453 70%,#53293c);box-shadow:0 0 80px rgba(255,127,100,.36)}.mood-sunset .stage-ring{border-color:rgba(255,191,143,.8)}.mood-sunset .stage-star{color:#ffe4a1}.mood-sunset .stage-sticker{background:#ffbd83}.panel-footer{padding-top:18px;border-top:1px solid var(--line)}.numbers{padding:20px 0 140px;display:grid;grid-template-columns:.7fr 1.3fr;gap:8%}.numbers-intro h2{font-size:clamp(43px,5.5vw,75px);line-height:.95;letter-spacing:-.08em;font-weight:500;margin:45px 0 0}.numbers-intro h2 em{color:var(--lime)}.numbers-grid{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:20px}.number-item{border-top:1px solid var(--line);padding-top:17px}.number-item strong{font-size:clamp(55px,7vw,94px);letter-spacing:-.09em;font-weight:500;line-height:1}.number-item>span{font-size:22px;color:var(--lime);margin-left:3px}.number-item p{font-family:var(--mono);font-size:8px;line-height:1.7;letter-spacing:.11em;color:var(--muted);margin-top:21px}.contact-section{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;overflow:hidden;padding:90px 0 80px}.contact-inner{position:relative;z-index:2}.contact-title{font-size:clamp(80px,13.5vw,180px);font-weight:500;letter-spacing:-.105em;line-height:.77;margin:85px 0 55px}.contact-title em{color:var(--lime);letter-spacing:-.09em}.contact-bottom{display:flex;justify-content:space-between;align-items:end;max-width:850px}.contact-bottom p{max-width:330px;margin:0}.contact-button{display:inline-flex;align-items:center;gap:50px;background:var(--lime);color:#151810;padding:19px 22px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;transition:transform .3s,box-shadow .3s}.contact-button span{font-size:18px}.contact-button:hover{transform:translateY(-5px);box-shadow:8px 8px 0 var(--coral)}.contact-note{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--muted);margin-top:65px}.contact-orbit{position:absolute;width:520px;height:520px;border:1px solid rgba(216,255,100,.15);border-radius:50%;right:-170px;top:0;display:grid;place-items:center;animation:spin 70s linear infinite}.contact-orbit:before,.contact-orbit:after{content:"";position:absolute;width:80%;height:35%;border:1px solid rgba(216,255,100,.2);border-radius:50%;transform:rotate(52deg)}.contact-orbit:after{transform:rotate(-52deg)}.contact-orbit span{font-size:70px;color:var(--coral)}.site-footer{min-height:105px;display:flex;align-items:center;justify-content:space-between}.footer-brand{font-size:10px}.footer-note,.footer-links{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--muted)}.footer-links{display:flex;gap:30px}.footer-links a{transition:color .2s}.footer-links a:hover{color:var(--lime)}.project-dialog{width:min(520px,calc(100% - 32px));padding:42px;background:var(--bg-soft);color:var(--text);border:1px solid var(--lime);box-shadow:0 25px 100px rgba(0,0,0,.5)}.project-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(8px)}.dialog-close{position:absolute;right:16px;top:12px;border:0;background:none;font-size:28px;cursor:pointer;color:var(--muted)}.project-dialog h2{font-size:42px;line-height:.98;letter-spacing:-.07em;font-weight:500;margin:28px 0 18px}.project-dialog p{font-size:13px;line-height:1.8;color:var(--muted)}.dialog-tags{display:flex;gap:8px;margin:25px 0 35px}.dialog-tags span{padding:8px 10px;border:1px solid var(--line);font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--lime)}.dialog-foot{font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--muted)}.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.reveal.is-visible{opacity:1;transform:translateY(0)}.cursor-dot,.cursor-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:200;border-radius:50%;opacity:0;transform:translate(-50%,-50%)}.cursor-dot{width:5px;height:5px;background:var(--lime)}.cursor-ring{width:32px;height:32px;border:1px solid rgba(216,255,100,.55);transition:width .2s,height .2s,background .2s}.cursor-ring.is-hover{width:55px;height:55px;background:rgba(216,255,100,.08)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes orbitSpin{to{rotate:360deg}}@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -13px}}@keyframes lineMove{0%,100%{left:0}50%{left:80%}}@keyframes marquee{to{transform:translateX(-50%)}}@keyframes orbFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
+@media(max-width:900px){.site-header{padding:0 5vw}.desktop-nav{gap:22px;margin-left:0}.hero-grid{grid-template-columns:1fr .8fr}.hero-title{font-size:clamp(75px,11vw,112px)}.hero-art{min-height:400px}.orbit-core{width:125px}.feature-grid{grid-template-columns:1fr 1fr}.feature-card-small{grid-column:span 2;min-height:390px}.feature-card{min-height:430px}.system-art{top:43%}.numbers{grid-template-columns:1fr;gap:55px}.numbers-intro h2{margin-top:25px}.contact-orbit{right:-270px}.panel-content{grid-template-columns:.8fr 1.2fr;gap:3%}.mood-stage{height:340px}}
+@media(max-width:640px){html{scroll-padding-top:70px}.site-header{height:68px}.desktop-nav,.header-cta{display:none}.header-actions{gap:12px}.menu-toggle{display:block}.mobile-menu{display:flex;position:fixed;z-index:45;inset:68px 0 auto;background:var(--bg);padding:22px 6vw 30px;flex-direction:column;border-bottom:1px solid var(--line);transform:translateY(-120%);opacity:0;pointer-events:none;transition:transform .4s var(--ease),opacity .3s}.mobile-menu.is-open{transform:translateY(0);opacity:1;pointer-events:auto}.mobile-menu>a{padding:17px 0;border-bottom:1px solid var(--line);font-size:27px;letter-spacing:-.06em}.mobile-menu>a span{float:right;font-family:var(--mono);font-size:9px;color:var(--lime);letter-spacing:.1em;margin-top:10px}.mobile-menu p{font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--muted);margin:28px 0 0}.section-wrap{width:88%}.hero{padding-top:30px;min-height:auto}.hero-meta{font-size:7px}.hero-meta .meta-right{font-size:7px}.hero-grid{grid-template-columns:1fr;padding:65px 0 22px;gap:35px}.hero-title{font-size:clamp(73px,16vw,112px)}.hero-kicker{font-size:8px;margin-bottom:18px}.hero-bottom{margin-top:29px}.hero-description{font-size:12px;max-width:260px}.round-link{width:42px;height:42px;flex-shrink:0}.hero-art{min-height:360px;height:100vw;max-height:440px}.orbit-core{width:125px}.hero-foot{font-size:7px;padding:15px 0 24px}.scroll-line{width:55px}.ticker{margin:34px 0 75px;padding:13px 0}.ticker-track{font-size:10px;gap:20px}.intro{padding-bottom:85px}.section-top{font-size:8px}.section-index{font-size:7px}.intro-grid{grid-template-columns:1fr;margin:42px 0 45px;gap:25px}.section-heading{font-size:clamp(57px,13vw,82px)}.intro-aside{margin:0 0 0 auto;max-width:260px}.big-scribble{font-size:35px}.intro-aside p{font-size:12px}.feature-grid{grid-template-columns:1fr;gap:10px}.feature-card,.feature-card-small{grid-column:auto;min-height:420px}.feature-card-wide{min-height:430px}.feature-card-small{min-height:400px}.motion-art{top:46%}.grid-hint{text-align:left;font-size:7px;line-height:1.8}.statement-band{padding:65px 0 55px}.statement{font-size:clamp(40px,9vw,62px);margin:62px 0 58px}.statement-stamp{width:73px;height:73px;font-size:7px;right:6%;top:12%}.statement-foot{font-size:7px}.experiments{padding:85px 0}.experiments-heading{display:block;margin:42px 0 42px}.experiments-heading>p{margin:25px 0 0;max-width:290px;font-size:12px}.playground-panel{padding:14px}.panel-header,.panel-footer{font-size:6px}.panel-content{grid-template-columns:1fr;padding:35px 2% 28px;gap:28px}.mood-copy h3{font-size:49px;margin:18px 0 14px}.mood-copy>p{font-size:11px}.mood-options{flex-direction:row;flex-wrap:wrap;gap:13px;margin-top:18px}.mood-button{font-size:7px}.mood-stage{height:300px}.stage-orb{width:145px;height:145px}.stage-sticker{font-size:7px;padding:9px}.numbers{padding:0 0 85px;gap:38px}.numbers-grid{gap:10px}.number-item strong{font-size:clamp(40px,11vw,65px)}.number-item>span{font-size:14px}.number-item p{font-size:6px}.contact-section{padding:65px 0 55px}.contact-title{font-size:clamp(76px,16vw,112px);margin:75px 0 42px}.contact-bottom{display:block}.contact-bottom p{font-size:12px;max-width:290px;margin-bottom:25px}.contact-button{padding:17px 16px;gap:27px;font-size:8px}.contact-note{font-size:7px;margin-top:43px}.contact-orbit{width:300px;height:300px;right:-200px;top:20px}.contact-orbit span{font-size:45px}.site-footer{min-height:125px;display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px 0}.footer-note{justify-self:end;text-align:right;font-size:6px}.footer-links{grid-column:1/-1;justify-content:space-between;font-size:7px}.project-dialog{padding:30px}.project-dialog h2{font-size:34px}.cursor-dot,.cursor-ring{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+
+/* Operational Registry & Inventory Workstation */
+.registry-section { padding: 70px 0 110px; }
+.registry-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; gap: 1.5rem; flex-wrap: wrap; }
+.registry-header h2 { font-size: clamp(34px, 4.5vw, 62px); letter-spacing: -0.07em; line-height: 1; margin: 0; font-weight: 500; }
+.search-box { display: flex; gap: 0.75rem; align-items: center; }
+.search-input { background: var(--bg-soft); border: 1px solid var(--line); color: var(--text); padding: 0.65rem 1.1rem; border-radius: 4px; font-family: var(--mono); font-size: 0.82rem; outline: none; width: min(320px, 100%); transition: border-color 0.2s, background 0.2s; }
+.search-input:focus { border-color: var(--lime); background: var(--panel); }
+.count-badge { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; color: var(--lime); border: 1px solid var(--line); padding: 0.6rem 0.85rem; border-radius: 4px; background: var(--bg-soft); }
+.kinetic-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); background: var(--bg-soft); border-radius: 2px; }
+.kinetic-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: left; }
+.kinetic-table th { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--line); font-weight: 500; background: color-mix(in srgb, var(--bg-soft) 80%, black); }
+.kinetic-table td { padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--line); transition: background 0.15s, color 0.15s; }
+.kinetic-table tr { cursor: pointer; }
+.kinetic-table tr:hover td { background: color-mix(in srgb, var(--lime) 6%, transparent); }
+.badge-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.65rem; border-radius: 9999px; font-family: var(--mono); font-size: 0.7rem; border: 1px solid var(--line); }
+.badge-live { border-color: var(--lime); color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, transparent); }
+.badge-neutral { border-color: var(--line); color: var(--muted); }
+.action-btn-del { border: 1px solid var(--line); background: transparent; color: var(--muted); padding: 0.3rem 0.65rem; font-family: var(--mono); font-size: 0.7rem; cursor: pointer; border-radius: 2px; transition: all 0.2s; }
+.action-btn-del:hover { border-color: var(--coral); color: var(--coral); }
+
+
+  :root {
+    --lime: #D4AF37;
+    --coral: #FF745C;
+  }
+  body.light-theme {
+    --lime: #D4AF37;
+    --coral: #FF745C;
+  }
+  </style>
+</head>
+<body>
+  <div class="page-noise" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <a class="wordmark" href="#top" aria-label="Jewellery Shop Inventory Management">
+      <span class="wordmark-mark">✦<span>↗</span></span>
+      <span>JEWELLERY SHOP INVENTORY MANAGEMENT</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#registry">Live Registry</a>
+      <a href="#features">Curation</a>
+      <a href="#experiments">Atmosphere</a>
+      <a href="#metrics">Telemetry</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle colour theme" title="Switch theme">
+        <span class="theme-icon">◐</span>
+      </button>
+      <a class="header-cta magnetic" href="#registry">+ New Record <span>↗</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <a href="#registry">Live Registry <span>01</span></a>
+    <a href="#features">Curation <span>02</span></a>
+    <a href="#experiments">Atmosphere <span>03</span></a>
+    <a href="#metrics">Telemetry <span>04</span></a>
+    <p>HAUTE JOAILLERIE & REAL-TIME VAULT REGISTRY</p>
+  </div>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero section-wrap">
+      <div class="hero-meta reveal">
+        <span class="eyebrow"><i class="live-dot"></i> HAUTE JOAILLERIE & LIVE VAULT REGISTRY</span>
+        <span class="meta-right">EST. 2026&nbsp; / &nbsp;LIVE VERIFIED</span>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker reveal">HAUTE JOAILLERIE & REAL-TIME VAULT REGISTRY</p>
+          <h1 class="hero-title reveal">Timeless<br /><span class="title-outline">craft</span> <span class="title-highlight">unveiled<span class="asterisk">✳</span></span><span class="title-period">.</span></h1>
+          <div class="hero-bottom reveal">
+            <p class="hero-description">Curating extraordinary precious gems, rare metals, and bespoke heirlooms. Live appraisal telemetry, conflict-free verification, and vault status.</p>
+            <a class="round-link" href="#registry" aria-label="Explore registry"><span>↓</span></a>
+          </div>
+        </div>
+        <div class="hero-art reveal" id="heroArt" aria-label="Interactive orbital art">
+          <div class="art-grid"></div>
+          <div class="art-caption caption-top">ATELIER STAGE — LIVE REPLAY</div>
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="orbit orbit-three"></div>
+          <div class="orbit-core">
+            <div class="core-shine"></div>
+            <span>✦</span>
+          </div>
+          <div class="orbit-satellite satellite-one"><span>✳</span></div>
+          <div class="orbit-satellite satellite-two"><span>↗</span></div>
+          <div class="orbit-satellite satellite-three"><span>+</span></div>
+          <div class="float-label label-one">PRECISION<br />ASSAYED</div>
+          <div class="float-label label-two">100% NOMINAL<br />VERIFIED ↘</div>
+          <div class="art-cross cross-one">✳</div>
+          <div class="art-cross cross-two">✳</div>
+          <div class="art-caption caption-bottom"><span>POINTER TRACKING</span><span>01 / 04</span></div>
+        </div>
+      </div>
+      <div class="hero-foot reveal">
+        <span>EXPLORE OPERATIONAL RECORDS</span>
+        <div class="scroll-line"><i></i></div>
+        <span>LIVE VERIFIED ATELIER ↓</span>
+      </div>
+    </section>
+
+    <!-- TICKER MARQUEE -->
+    <section class="ticker" aria-label="Domain principles">
+      <div class="ticker-track">
+        <span>18K SOLID GOLD</span><b>✳</b><span>GIA CERTIFIED DIAMONDS</span><b>✳</b><span>ATELIER HANDCRAFT</span><b>✳</b><span>RARE EMERALDS & SAPPHIRES</span><b>✳</b><span>TIMELESS HEIRLOOMS</span><b>✳</b><span>18K SOLID GOLD</span><b>✳</b><span>GIA CERTIFIED DIAMONDS</span><b>✳</b><span>ATELIER HANDCRAFT</span><b>✳</b><span>RARE EMERALDS & SAPPHIRES</span><b>✳</b><span>TIMELESS HEIRLOOMS</span><b>✳</b><span>18K SOLID GOLD</span><b>✳</b><span>GIA CERTIFIED DIAMONDS</span><b>✳</b><span>ATELIER HANDCRAFT</span><b>✳</b><span>RARE EMERALDS & SAPPHIRES</span><b>✳</b><span>TIMELESS HEIRLOOMS</span>
+      </div>
+    </section>
+
+    <!-- FEATURES / CURATION CARDS -->
+    <section class="intro section-wrap" id="features">
+      <div class="section-top reveal">
+        <span class="eyebrow">[ 01 — THE CURATION ]</span>
+        <span class="section-index">VERIFIED ARTIFACTS</span>
+      </div>
+      <div class="intro-grid">
+        <h2 class="section-heading reveal">Form follows<br /><em>extraordinary</em><br />feeling<span class="lime-dot">.</span></h2>
+        <div class="intro-aside reveal">
+          <span class="big-scribble">↙</span>
+          <p>Every piece, record, and metric is verified with full cryptographic auditability and tactile physical craft.</p>
+          <a class="text-link" href="#registry">VIEW ALL OPERATIONAL RECORDS <span>↗</span></a>
+        </div>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card feature-card-tall reveal" data-project="gems">
+          <div class="card-top"><span>01 / GEMSTONES</span><span class="card-arrow">↗</span></div>
+          <div class="motion-art" aria-hidden="true">
+            <div class="motion-sun"></div>
+            <div class="motion-ring ring-a"></div>
+            <div class="motion-ring ring-b"></div>
+            <div class="motion-ring ring-c"></div>
+            <div class="motion-spark">✳</div>
+          </div>
+          <div class="card-bottom">
+            <h3>Diamonds &<br />Rare Sapphires.</h3>
+            <p>Precision cuts and certified clarity metrics.</p>
+          </div>
+        </article>
+        <article class="feature-card feature-card-wide reveal" data-project="vault">
+          <div class="card-top"><span>02 / VAULT OPS</span><span class="card-arrow">↗</span></div>
+          <div class="mini-interface" aria-hidden="true">
+            <div class="mini-window">
+              <div class="mini-window-bar"><i></i><i></i><i></i><span>LIVE TELEMETRY HUD</span></div>
+              <div class="mini-window-body">
+                <div class="mini-window-copy"><b>Verified<br />Asset<span>.</span></b><small>100% NOMINAL AUDIT</small></div>
+                <div class="mini-window-shape"><div></div><i>✦</i></div>
+              </div>
+              <div class="mini-window-footer"><span>VAULT INVENTORY</span><span>✳</span></div>
+            </div>
+          </div>
+          <div class="card-bottom">
+            <h3>Appraisals &<br />Showcase Registry.</h3>
+            <p>Instant vault tracking and insurance valuation.</p>
+          </div>
+        </article>
+        <article class="feature-card feature-card-small reveal" data-project="metals">
+          <div class="card-top"><span>03 / ATELIER</span><span class="card-arrow">↗</span></div>
+          <div class="system-art" aria-hidden="true">
+            <div class="system-tile tile-1"></div>
+            <div class="system-tile tile-2"></div>
+            <div class="system-tile tile-3"></div>
+            <div class="system-tile tile-4"></div>
+            <div class="system-plus">+</div>
+          </div>
+          <div class="card-bottom">
+            <h3>Handcrafted<br />Masterpieces.</h3>
+            <p>Bespoke commissions and heirloom restorations.</p>
+          </div>
+        </article>
+      </div>
+      <p class="grid-hint reveal"><span>↗</span> CLICK ANY CARD FOR VERIFIED SPECIFICATIONS & AUDIT DATA</p>
+    </section>
+
+    <!-- STATEMENT BAND -->
+    <section class="statement-band">
+      <div class="statement-inner section-wrap">
+        <span class="eyebrow reveal">[ 02 — THE STANDARD ]</span>
+        <p class="statement reveal">Precious gems have enough <span class="statement-strike">mass production.</span><br />Let's celebrate something <span class="statement-highlight">truly timeless.</span></p>
+        <div class="statement-foot reveal">
+          <span>ZERO GENERIC ARTIFACTS</span>
+          <span>100% PRODUCTION READY ↗</span>
+        </div>
+      </div>
+      <div class="statement-stamp" aria-hidden="true">PURE<br />HIGH<br />CRAFT</div>
+    </section>
+
+    <!-- INTERACTIVE MOOD / STAGE PANEL -->
+    <section class="experiments section-wrap" id="experiments">
+      <div class="section-top reveal">
+        <span class="eyebrow">[ 03 — ATMOSPHERIC STAGES ]</span>
+        <span class="section-index">INTERACTIVE ENVIRONMENT</span>
+      </div>
+      <div class="experiments-heading reveal">
+        <h2 class="section-heading">Sensory<br /><em>lighting</em> control<span class="lime-dot">.</span></h2>
+        <p>Switch between lighting and viewing environments in real-time to inspect physical reflections and audit status.</p>
+      </div>
+      <div class="playground-panel reveal">
+        <div class="panel-header">
+          <div><span class="live-dot"></span> LIVE ENVIRONMENT STUDY <span class="panel-muted">/ 001</span></div>
+          <span class="panel-muted">INTERACTIVE MOOD</span>
+        </div>
+        <div class="panel-content">
+          <div class="mood-copy">
+            <span class="eyebrow">PHYSICAL ATMOSPHERE</span>
+            <h3 id="moodTitle">Explore the<br /><em>gemstone light.</em></h3>
+            <p id="moodDescription">Experience each piece under different illumination environments: Showcase spotlight, Vault reflection, or Atelier golden hour.</p>
+            <div class="mood-options" role="group" aria-label="Choose visual mood">
+              <button class="mood-button is-active" data-mood="electric" type="button">01 / SHOWCASE</button>
+              <button class="mood-button" data-mood="calm" type="button">02 / VAULT</button>
+              <button class="mood-button" data-mood="sunset" type="button">03 / ATELIER</button>
+            </div>
+          </div>
+          <div class="mood-stage mood-electric" id="moodStage">
+            <div class="stage-grid"></div>
+            <div class="stage-orb"><div class="stage-orb-inner"></div></div>
+            <div class="stage-ring stage-ring-1"></div>
+            <div class="stage-ring stage-ring-2"></div>
+            <div class="stage-star">✳</div>
+            <span class="stage-coordinate coord-a">ATELIER 01</span>
+            <span class="stage-coordinate coord-b">NOMINAL</span>
+            <span class="stage-sticker">VERIFIED<br />RECORD</span>
+            <span class="stage-index">ENV / 01</span>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <span>REAL-TIME COLOR MIXING</span>
+          <span>FEEL THE DIFFERENCE ↗</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPERATIONAL REGISTRY & INVENTORY WORKSTATION -->
+    <section class="registry-section section-wrap" id="registry">
+      <div class="section-top reveal">
+        <span class="eyebrow">[ 04 — OPERATIONAL REGISTRY ]</span>
+        <span class="section-index">LIVE DATABASE</span>
+      </div>
+      <div class="registry-header reveal" style="margin-top:2.5rem;">
+        <div>
+          <h2>Operational Registry & Verified Items</h2>
+          <p style="font-size:0.95rem; color:var(--muted); margin:0.5rem 0 0;">
+            Searchable, filterable ledger of verified catalog assets, appraisals, and status allocations.
+          </p>
+        </div>
+        <div class="search-box">
+          <input
+            id="registrySearch"
+            class="search-input"
+            type="text"
+            placeholder="Search title, category, or status..."
+            oninput="handleSearch(this.value)"
+          />
+          <span class="count-badge" id="recordCountBadge">6 Records</span>
+        </div>
+      </div>
+      <div class="kinetic-table-wrap reveal">
+        <table class="kinetic-table">
+          <thead>
+            <tr>
+              <th>Specification</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th style="text-align:right;">Valuation (USD)</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="registryTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NUMBERS & KPI METRICS -->
+    <section class="numbers section-wrap" id="metrics">
+      <div class="numbers-intro reveal">
+        <span class="eyebrow">[ 05 — THE METRICS ]</span>
+        <h2>Precision<br />by the <em>numbers.</em></h2>
+      </div>
+      <div class="numbers-grid">
+        <div class="number-item reveal">
+          <strong data-count="6">0</strong><span> items</span>
+          <p>PIECES IN ATELIER</p>
+        </div>
+        <div class="number-item reveal">
+          <span>$</span><strong data-count="27600">0</strong>
+          <p>VALUATION (USD)</p>
+        </div>
+        <div class="number-item reveal">
+          <strong data-count="100">0</strong><span>%</span>
+          <p>CERTIFIED & ASSAYED</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT / RESERVATION -->
+    <section class="contact-section" id="contact">
+      <div class="contact-orbit" aria-hidden="true"><span>✳</span></div>
+      <div class="contact-inner section-wrap">
+        <span class="eyebrow reveal">[ 06 — ATELIER INTAKE ]</span>
+        <h2 class="contact-title reveal">Ready to<br /><em>elevate?</em></h2>
+        <div class="contact-bottom reveal">
+          <p>Schedule an appraisal, commission a bespoke piece, or access private vault allocations.</p>
+          <a class="contact-button magnetic" href="#registry" onclick="openNewModal()">
+            COMMISSION A RECORD <span>↗</span>
+          </a>
+        </div>
+        <span class="contact-note">ALL SPECIFICATIONS CRYPTOGRAPHICALLY ASSAYED & VERIFIED.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-wrap">
+    <a class="wordmark footer-brand" href="#top">
+      <span class="wordmark-mark">✦<span>↗</span></span>
+      <span>JEWELLERY SHOP INVENTORY MANAGEMENT</span>
+    </a>
+    <span class="footer-note">AN EXPERIMENT IN EXTRAORDINARY DIGITAL FEELING.</span>
+    <div class="footer-links">
+      <a href="#top">BACK TO TOP ↑</a>
+      <span>© 2026 JEWELLERY SHOP INVENTORY MANAGEMENT</span>
+    </div>
+  </footer>
+
+  <!-- REUSABLE PROJECT & ITEM DIALOG -->
+  <dialog class="project-dialog" id="projectDialog">
+    <button class="dialog-close" id="dialogClose" aria-label="Close dialog" type="button">×</button>
+    <span class="eyebrow" id="dialogEyebrow">SPECIFICATION / 01</span>
+    <h2 id="dialogTitle">Movement with a purpose.</h2>
+    <p id="dialogDescription">Verified specifications and live telemetry attributes for this item.</p>
+    <div class="dialog-tags" id="dialogTags">
+      <span>VERIFIED</span><span>NOMINAL</span>
+    </div>
+    <span class="dialog-foot">CRYPTOGRAPHIC AUDIT 100% NOMINAL ↗</span>
+  </dialog>
+
+  <script>
+  (() => {
+    const $ = (s, root = document) => root.querySelector(s);
+    const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+
+    // 1. Scroll Progress
+    const progress = $('#scrollProgress');
+    const updateProgress = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress) progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // 2. Viewport Reveal Observer
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    $$('.reveal').forEach(el => revealObserver.observe(el));
+
+    // 3. Theme Toggle with LocalStorage
+    const themeToggle = $('#themeToggle');
+    const savedTheme = localStorage.getItem('kinetic-theme');
+    if (savedTheme === 'light') document.body.classList.add('light-theme');
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('light-theme');
+        const theme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+        localStorage.setItem('kinetic-theme', theme);
+        themeToggle.querySelector('.theme-icon').textContent = theme === 'light' ? '☼' : '◐';
+      });
+      if (savedTheme === 'light') themeToggle.querySelector('.theme-icon').textContent = '☼';
+    }
+
+    // 4. Mobile Menu
+    const menuToggle = $('#menuToggle');
+    const mobileMenu = $('#mobileMenu');
+    if (menuToggle && mobileMenu) {
+      const closeMenu = () => {
+        mobileMenu.classList.remove('is-open');
+        mobileMenu.setAttribute('aria-hidden', 'true');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      };
+      menuToggle.addEventListener('click', () => {
+        const open = !mobileMenu.classList.contains('is-open');
+        mobileMenu.classList.toggle('is-open', open);
+        mobileMenu.setAttribute('aria-hidden', String(!open));
+        menuToggle.setAttribute('aria-expanded', String(open));
+      });
+      $$('#mobileMenu a').forEach(link => link.addEventListener('click', closeMenu));
+      window.addEventListener('resize', () => { if (window.innerWidth > 640) closeMenu(); });
+    }
+
+    // 5. Interactive Mood Switcher
+    const moodContent = {
+      electric: {
+        title: "Explore the<br /><em>gemstone light.</em>",
+        description: "Experience each piece under different illumination environments: Showcase spotlight, Vault reflection, or Atelier golden hour.",
+        index: 'ENV / 01'
+      },
+      calm: {
+        title: 'Quiet reflection.<br /><em>Pure focus.</em>',
+        description: 'Soft subdued hues, reduced specular highlights, and archival preservation focus.',
+        index: 'ENV / 02'
+      },
+      sunset: {
+        title: 'Warm radiance.<br /><em>Golden hour.</em>',
+        description: 'Rich champagne and rose gold undertones illuminating high-craft facets.',
+        index: 'ENV / 03'
+      }
+    };
+    const moodStage = $('#moodStage');
+    $$('.mood-button').forEach(button => button.addEventListener('click', () => {
+      const mood = button.dataset.mood;
+      $$('.mood-button').forEach(item => item.classList.toggle('is-active', item === button));
+      if (moodStage) {
+        moodStage.className = `mood-stage mood-${mood}`;
+        $('#moodTitle').innerHTML = moodContent[mood].title;
+        $('#moodDescription').textContent = moodContent[mood].description;
+        $('.stage-index', moodStage).textContent = moodContent[mood].index;
+      }
+    }));
+
+    // 6. Interactive Dialog
+    const dialog = $('#projectDialog');
+    const cardInfo = {
+      gems: {
+        eyebrow: 'SPECIFICATION / 01 — GEMSTONES & PRECISION',
+        title: 'Diamonds & Rare Minerals.',
+        description: 'Every gemstone is individually certified with laser-inscribed girdle serials, optical symmetry grading, and verifiable conflict-free provenance.',
+        tags: ['GIA CERTIFIED', 'VVS1', 'IDEAL CUT', 'ETHICAL PROVENANCE']
+      },
+      vault: {
+        eyebrow: 'SPECIFICATION / 02 — VAULT & TELEMETRY',
+        title: 'Archival Vault & Operational Ledger.',
+        description: 'Continuous biometric vault climate logs, real-time appraisal valuation updates, and audited transfer receipts.',
+        tags: ['BIOMETRIC VAULT', 'AUDITED LEDGER', 'INSURED', 'NOMINAL']
+      },
+      metals: {
+        eyebrow: 'SPECIFICATION / 03 — METALS & ALLOYS',
+        title: '24K Solid Gold & 950 Platinum.',
+        description: 'High-density grain structure, metallurgical assay testing, and hand-burnished comfort fit profiles.',
+        tags: ['ASSAYED 99.9%', '950 PLATINUM', 'SOLID ALLOY', 'BESPOKE']
+      }
+    };
+
+    $$('.feature-card').forEach(card => {
+      const openCard = () => {
+        const data = cardInfo[card.dataset.project];
+        if (!data || !dialog) return;
+        $('#dialogEyebrow').textContent = data.eyebrow;
+        $('#dialogTitle').innerHTML = data.title;
+        $('#dialogDescription').textContent = data.description;
+        $('#dialogTags').innerHTML = data.tags.map(t => `<span>${t}</span>`).join('');
+        dialog.showModal();
+      };
+      card.addEventListener('click', openCard);
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); } });
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+    });
+
+    const closeBtn = $('#dialogClose');
+    if (closeBtn) closeBtn.addEventListener('click', () => dialog.close());
+    if (dialog) dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+
+    // 7. Animated Count-Up Numbers
+    const counters = $$('[data-count]');
+    const countObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.count) || 0;
+        const duration = 1200;
+        const start = performance.now();
+        const tick = now => {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 4);
+          el.textContent = Math.round(target * eased).toLocaleString();
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        countObserver.unobserve(el);
+      });
+    }, { threshold: 0.3 });
+    counters.forEach(el => countObserver.observe(el));
+
+    // 8. Pointer response on hero artwork
+    const heroArt = $('#heroArt');
+    if (heroArt && window.matchMedia('(pointer:fine)').matches) {
+      heroArt.addEventListener('pointermove', event => {
+        const rect = heroArt.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        heroArt.style.setProperty('--pointer-x', `${x * 18}px`);
+        heroArt.style.setProperty('--pointer-y', `${y * 18}px`);
+        const core = $('.orbit-core', heroArt);
+        if (core) core.style.translate = `${x * 12}px ${y * 12}px`;
+      });
+      heroArt.addEventListener('pointerleave', () => {
+        const core = $('.orbit-core', heroArt);
+        if (core) core.style.translate = '0 0';
+      });
+    }
+
+    // 9. Pointer-Tracking Custom Cursor
+    if (window.matchMedia('(pointer:fine)').matches) {
+      const dot = $('.cursor-dot');
+      const ring = $('.cursor-ring');
+      if (dot && ring) {
+        let mouseX = -100, mouseY = -100, ringX = -100, ringY = -100;
+        window.addEventListener('pointermove', event => {
+          mouseX = event.clientX; mouseY = event.clientY;
+          dot.style.opacity = '1'; ring.style.opacity = '1';
+          dot.style.left = `${mouseX}px`; dot.style.top = `${mouseY}px`;
+        }, { passive: true });
+        const follow = () => {
+          ringX += (mouseX - ringX) * .16;
+          ringY += (mouseY - ringY) * .16;
+          ring.style.left = `${ringX}px`; ring.style.top = `${ringY}px`;
+          requestAnimationFrame(follow);
+        };
+        requestAnimationFrame(follow);
+        $$('a, button, .feature-card, .kinetic-table tr').forEach(el => {
+          el.addEventListener('pointerenter', () => ring.classList.add('is-hover'));
+          el.addEventListener('pointerleave', () => ring.classList.remove('is-hover'));
+        });
+      }
+    }
+
+    // 10. Magnetic CTA buttons
+    if (window.matchMedia('(pointer:fine)').matches) {
+      $$('.magnetic').forEach(el => {
+        el.addEventListener('pointermove', event => {
+          const rect = el.getBoundingClientRect();
+          const x = event.clientX - rect.left - rect.width / 2;
+          const y = event.clientY - rect.top - rect.height / 2;
+          el.style.transform = `translate(${x * .12}px, ${y * .16}px)`;
+        });
+        el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      });
+    }
+
+    // 11. Live Operational Registry Table Logic
+    let items = [{"id": "piece-01", "title": "18K Gold Solitaire Diamond Ring (1.25 ct)", "category": "Rings", "status": "In Showcase", "priority": "High", "metric_value": 4850, "desc": "Hand-set round brilliant diamond on 18K solid yellow gold band. GIA certified VVS1 clarity."}, {"id": "piece-02", "title": "Platinum Emerald Cut Tennis Bracelet", "category": "Bracelets", "status": "In Vault", "priority": "High", "metric_value": 8200, "desc": "42 precision emerald-cut conflict-free diamonds set in 950 solid platinum clasp."}, {"id": "piece-03", "title": "Rose Gold Pav\u00e9 Diamond Pendant", "category": "Necklaces", "status": "In Showcase", "priority": "Normal", "metric_value": 2450, "desc": "Bespoke rose gold circular halo with micro-pav\u00e9 diamonds on fine 18-inch cable chain."}, {"id": "piece-04", "title": "Vintage Sapphire & Diamond Halo Ring", "category": "Rings", "status": "Reserved", "priority": "Normal", "metric_value": 6300, "desc": "Ceylonese untreated royal blue sapphire encircled by 14 brilliant-cut accent diamonds."}, {"id": "piece-05", "title": "24K Solid Gold Cuban Link Chain (48.5g)", "category": "Chains", "status": "In Showcase", "priority": "High", "metric_value": 3950, "desc": "High-density hand-polished Cuban links with double-safety box clasp. Assayed 99.9% purity."}, {"id": "piece-06", "title": "Tahitian South Sea Pearl Drop Earrings", "category": "Earrings", "status": "In Showcase", "priority": "Normal", "metric_value": 1850, "desc": "Pair of 11mm peacock green cultured Tahitian pearls with 18K white gold shepherd hooks."}];
+    let currentFilter = '';
+
+    window.handleSearch = function(val) {
+      currentFilter = val.trim().toLowerCase();
+      renderTable();
+    };
+
+    window.openDetail = function(id) {
+      const item = items.find(i => i.id === id);
+      if (!item || !dialog) return;
+      $('#dialogEyebrow').textContent = `ASSET RECORD / ${item.id.toUpperCase()}`;
+      $('#dialogTitle').textContent = item.title;
+      $('#dialogDescription').textContent = item.desc || 'Verified operational ledger entry.';
+      const tags = [
+        item.status.toUpperCase(),
+        `PRIORITY: ${item.priority.toUpperCase()}`,
+        item.category.toUpperCase(),
+        `VALUATION: $${Number(item.metric_value).toLocaleString()}`
+      ];
+      $('#dialogTags').innerHTML = tags.map(t => `<span>${t}</span>`).join('');
+      dialog.showModal();
+    };
+
+    window.deleteItem = function(id, e) {
+      if (e) e.stopPropagation();
+      items = items.filter(i => i.id !== id);
+      renderTable();
+    };
+
+    window.openNewModal = function() {
+      const title = prompt("Enter specification / item name:");
+      if (!title || !title.trim()) return;
+      const val = Number(prompt("Enter valuation (USD):", "3500")) || 3500;
+      const newItem = {
+        id: "piece-" + Math.floor(Math.random() * 9000 + 1000),
+        title: title.trim(),
+        category: "Bespoke",
+        status: "In Showcase",
+        priority: "High",
+        metric_value: val,
+        desc: "Newly registered bespoke heirloom specification in active atelier registry."
+      };
+      items.unshift(newItem);
+      renderTable();
+    };
+
+    function renderTable() {
+      const tbody = $('#registryTableBody');
+      if (!tbody) return;
+      const filtered = items.filter(i => {
+        if (!currentFilter) return true;
+        const text = (i.title + ' ' + i.category + ' ' + i.status + ' ' + i.priority).toLowerCase();
+        return text.includes(currentFilter);
+      });
+
+      $('#recordCountBadge').textContent = `${filtered.length} Records`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:3rem; color:var(--muted); font-family:var(--mono);">No records match your query.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(i => {
+        const isLive = i.status === 'In Showcase' || i.status === 'Operational' || i.status === 'Active';
+        const badgeCls = isLive ? 'badge-pill badge-live' : 'badge-pill badge-neutral';
+        return `
+          <tr onclick="openDetail('${i.id}')">
+            <td style="font-weight:600; font-size:0.92rem;">${i.title}</td>
+            <td><span class="badge-pill">${i.category}</span></td>
+            <td><span class="${badgeCls}">${i.status}</span></td>
+            <td style="font-family:var(--mono); font-size:0.8rem;">${i.priority}</td>
+            <td style="text-align:right; font-family:var(--mono); font-weight:600;">$${Number(i.metric_value).toLocaleString()}</td>
+            <td style="text-align:right;" onclick="event.stopPropagation()">
+              <button class="action-btn-del" onclick="deleteItem('${i.id}', event)">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    renderTable();
+  })();
+  </script>
+</body>
+</html>

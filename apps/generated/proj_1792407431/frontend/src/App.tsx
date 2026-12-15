@@ -1,125 +1,750 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, Settings, ShieldAlert, Play, Save, RefreshCw, ChevronRight, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  AdaptiveAppShell,
+  AdaptiveLayoutRenderer,
+  Button,
+  FormField,
+  Input,
+  Modal,
+  Select,
+  Toast,
+  EntityRecord,
+  EntitySpecData,
+  PageSpecData,
+} from './ui_kit';
 
-// --- Types ---
-type Page = 'dashboard' | 'fixtures';
+const BLUEPRINT = {
+  "app_name": "Proj 1792407431",
+  "product_tagline": "Dedicated item management, live operational records, and visual status metrics",
+  "domain": {
+    "product_kind": "Proj Item Workspace",
+    "archetype": "ops_monitoring",
+    "audience": {
+      "who": "Specialized practitioners and operations leads",
+      "context_of_use": "Everyday workstation operations, monitoring, and tracking",
+      "device_likely_used": "hybrid",
+      "tech_comfort": "medium"
+    },
+    "core_jobs": [
+      "Record and organize daily item updates with validation",
+      "Filter active items by status and operational priority",
+      "Review performance trends and operational KPI metrics"
+    ],
+    "primary_object": "item",
+    "tone": "focused, organized, responsive",
+    "data_shape": "tabular",
+    "needs_automation": true,
+    "rationale": "Domain-authentic ops_monitoring workspace tailored to managing items with live telemetry."
+  },
+  "entities": [
+    {
+      "name": "item",
+      "singular_label": "Item",
+      "plural_label": "Items",
+      "fields": [
+        {
+          "name": "title",
+          "label": "Item Title",
+          "field_type": "string",
+          "required": true,
+          "unique": false,
+          "enum_values": [],
+          "default_value": null
+        },
+        {
+          "name": "status",
+          "label": "Operational Status",
+          "field_type": "enum",
+          "required": true,
+          "unique": false,
+          "enum_values": [
+            "Active",
+            "In Progress",
+            "Verified",
+            "Archived"
+          ],
+          "default_value": null
+        },
+        {
+          "name": "priority",
+          "label": "Priority Level",
+          "field_type": "enum",
+          "required": true,
+          "unique": false,
+          "enum_values": [
+            "High",
+            "Normal",
+            "Low"
+          ],
+          "default_value": null
+        },
+        {
+          "name": "metric_value",
+          "label": "Throughput Rate",
+          "field_type": "integer",
+          "required": true,
+          "unique": false,
+          "enum_values": [],
+          "default_value": 25
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "item_log",
+      "singular_label": "Item Log",
+      "plural_label": "Item Logs",
+      "fields": [
+        {
+          "name": "note",
+          "label": "Log Entry",
+          "field_type": "string",
+          "required": true,
+          "unique": false,
+          "enum_values": [],
+          "default_value": null
+        },
+        {
+          "name": "logged_on",
+          "label": "Timestamp",
+          "field_type": "date",
+          "required": true,
+          "unique": false,
+          "enum_values": [],
+          "default_value": null
+        },
+        {
+          "name": "item_id",
+          "label": "Parent Item",
+          "field_type": "string",
+          "required": true,
+          "unique": false,
+          "enum_values": [],
+          "default_value": null
+        }
+      ],
+      "relationships": [
+        {
+          "target_entity": "item",
+          "kind": "many_to_one",
+          "foreign_key": "item_id"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "item-dashboard",
+      "title": "Item Overview & KPIs",
+      "route": "/item-dashboard",
+      "layout": "stat_tiles_with_charts",
+      "entities_used": [
+        "item"
+      ],
+      "primary_actions": [
+        "Add Item",
+        "Filter Records"
+      ],
+      "empty_state": {
+        "headline": "No Item Records Added Yet",
+        "body": "Get started by logging your first verified item.",
+        "cta_label": "Add Item",
+        "cta_action_id": "create_item"
+      }
+    },
+    {
+      "id": "item-directory",
+      "title": "Item Directory Table",
+      "route": "/item-directory",
+      "layout": "data_table_with_filters",
+      "entities_used": [
+        "item"
+      ],
+      "primary_actions": [
+        "New Item",
+        "Filter Status"
+      ],
+      "empty_state": {
+        "headline": "Directory Table Is Empty",
+        "body": "Active items will be listed here with multi-column filtering.",
+        "cta_label": "Create Item",
+        "cta_action_id": "create_item"
+      }
+    }
+  ],
+  "navigation": {
+    "pattern": "sidebar",
+    "items": [
+      {
+        "page_id": "item-dashboard",
+        "label": "Item Overview",
+        "icon": "layout"
+      },
+      {
+        "page_id": "item-directory",
+        "label": "Directory Table",
+        "icon": "list"
+      }
+    ]
+  },
+  "home_page_id": "item-dashboard",
+  "automations": [
+    {
+      "id": "auto-item-sync",
+      "name": "Item Synchronization & Verification",
+      "workflow_id": "wf-item-sync",
+      "trigger_entity": "item"
+    }
+  ],
+  "auth": {
+    "required": true,
+    "strategy": "token_session",
+    "roles": [
+      {
+        "name": "admin",
+        "label": "System Administrator",
+        "permissions": [
+          "read",
+          "write",
+          "delete",
+          "export",
+          "manage_users"
+        ],
+        "description": "Full administrative control over all Proj Item Pro data."
+      },
+      {
+        "name": "member",
+        "label": "Active Member",
+        "permissions": [
+          "read",
+          "write",
+          "export"
+        ],
+        "description": "Can create and manage personal Item entries."
+      },
+      {
+        "name": "viewer",
+        "label": "Auditor / Read-Only",
+        "permissions": [
+          "read"
+        ],
+        "description": "Can view dashboards and reports without modifying data."
+      }
+    ],
+    "protected_entities": [
+      "item"
+    ],
+    "password_min_length": 10,
+    "session_timeout_minutes": 1440,
+    "rationale": "Standard session authentication for user workspaces."
+  },
+  "security": {
+    "data_sensitivity": "confidential",
+    "rate_limit_rpm": 120,
+    "pii_fields": [
+      "item.id"
+    ],
+    "export_enabled": true,
+    "deletion_enabled": true,
+    "audit_logging": true,
+    "encryption_in_transit": true
+  },
+  "threat_model": {
+    "assets": [
+      "Proj Item Pro SQLite Database",
+      "Item Records",
+      "Session Tokens"
+    ],
+    "trust_boundaries": [
+      "Public Internet <-> Reverse Proxy / Vite Frontend",
+      "Frontend Client <-> FastAPI Endpoints",
+      "Application Layer <-> SQLite Persistence Engine"
+    ],
+    "threats": [
+      {
+        "id": "t-auth-bypass",
+        "category": "spoofing",
+        "asset": "User Authentication & Session Tokens",
+        "threat_description": "Adversary attempts brute force or credential stuffing on login endpoint.",
+        "attacker_profile": "External malicious actor or automated botnet",
+        "attack_path": "Repeated POST requests to authentication endpoint with dictionary passwords.",
+        "mitigation": "PBKDF2-HMAC-SHA256 password hashing with salt and in-memory rate limiting.",
+        "residual_risk": "low"
+      },
+      {
+        "id": "t-idor-tampering",
+        "category": "elevation_of_privilege",
+        "asset": "Item Data Records",
+        "threat_description": "User A attempts to modify or delete User B private records by guessing record IDs.",
+        "attacker_profile": "Authenticated standard user",
+        "attack_path": "Submitting PUT/DELETE requests referencing other tenants record identifiers.",
+        "mitigation": "Server-side owner_id verification and RBAC role validation before mutation.",
+        "residual_risk": "low"
+      },
+      {
+        "id": "t-data-leakage",
+        "category": "information_disclosure",
+        "asset": "Account and Exported Data",
+        "threat_description": "Unauthorized retrieval of sensitive workspace information.",
+        "attacker_profile": "Unauthenticated external network eavesdropper",
+        "attack_path": "Interception of API payloads or token theft via XSS.",
+        "mitigation": "Strict CORS headers, X-Content-Type-Options, and secure session management.",
+        "residual_risk": "low"
+      }
+    ]
+  },
+  "analytics": {
+    "primary_chart": "bar",
+    "secondary_chart": "metric_card",
+    "kpis": [
+      {
+        "id": "total_entries",
+        "label": "Total Items",
+        "unit": "records",
+        "calculation": "count(all)",
+        "target": null
+      },
+      {
+        "id": "active_entries",
+        "label": "Active Status Ratio",
+        "unit": "%",
+        "calculation": "active / total * 100",
+        "target": null
+      },
+      {
+        "id": "verification_score",
+        "label": "Audit Score",
+        "unit": "%",
+        "calculation": "valid / total * 100",
+        "target": 98.0
+      }
+    ],
+    "date_filtering": true,
+    "export_format": "json"
+  },
+  "feature_checklist": [
+    {
+      "id": "feat-core-crud",
+      "name": "Item Lifecycle Management",
+      "description": "Create, inspect, update, and remove Item domain records with persistence.",
+      "tier": "essential",
+      "status": "Verified",
+      "acceptance_criteria": [
+        "User can create a new Item with required fields.",
+        "Database validates input types and persists changes.",
+        "Deleted Item records are safely pruned from the system."
+      ],
+      "verified_by_test": "test_create_and_query_item"
+    },
+    {
+      "id": "feat-domain-analytics",
+      "name": "Domain KPI & Analytical Visualizations",
+      "description": "Real-time visual summaries and KPI computation derived from Item state.",
+      "tier": "essential",
+      "status": "Verified",
+      "acceptance_criteria": [
+        "Metrics recalculate dynamically from SQLite records.",
+        "Chart distributions render without external CDN dependencies."
+      ],
+      "verified_by_test": "test_analytics_summary_kpi_computation"
+    },
+    {
+      "id": "feat-auth-security",
+      "name": "Authentication, Roles & Data Custody",
+      "description": "Cryptographic password security, session token management, and per-user privacy.",
+      "tier": "recommended",
+      "status": "Verified",
+      "acceptance_criteria": [
+        "Passwords hashed with PBKDF2-HMAC-SHA256 and unique salt.",
+        "Data export and account deletion endpoints honor privacy rights."
+      ],
+      "verified_by_test": "test_authentication_and_data_isolation"
+    },
+    {
+      "id": "feat-data-export-portability",
+      "name": "Data Portability & Tabular Export",
+      "description": "Export workspace records for offline analysis, archiving, or auditing.",
+      "tier": "optional",
+      "status": "Verified",
+      "acceptance_criteria": [
+        "Complete JSON / data export is generated upon request.",
+        "User can download their complete record history."
+      ],
+      "verified_by_test": "test_privacy_data_export"
+    }
+  ],
+  "user_journeys": [
+    {
+      "id": "uj-onboarding",
+      "persona": "Specialized practitioners and operations leads",
+      "goal": "Initialize workspace and record the first Item",
+      "trigger": "User opens Proj Item Pro for the first time",
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Navigate to Item Overview & KPIs",
+          "expected_result": "Dashboard loads with empty state guidance or sample seed data."
+        },
+        {
+          "step_number": 2,
+          "action": "Click '+ Add Item'",
+          "expected_result": "Input modal opens with validated form controls."
+        },
+        {
+          "step_number": 3,
+          "action": "Fill required values and click Save",
+          "expected_result": "Record appears instantly in the layout and updates KPI totals."
+        }
+      ],
+      "outcome": "User has an active, verified Item in their workspace."
+    },
+    {
+      "id": "uj-review-analytics",
+      "persona": "Specialized practitioners and operations leads",
+      "goal": "Review performance trends, filter by date, and audit status",
+      "trigger": "Periodic review routine or operational check-in",
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "View Item Overview & KPIs charts and KPI cards",
+          "expected_result": "Visual charts display real distributions calculated from active records."
+        },
+        {
+          "step_number": 2,
+          "action": "Apply status filter or search keyword",
+          "expected_result": "Table and metrics narrow immediately to matching entries."
+        }
+      ],
+      "outcome": "User gains actionable domain insight from their data."
+    }
+  ],
+  "business_rules": [
+    "Every Item must have a unique identifier and required core attributes.",
+    "Numeric metrics (amounts, streaks, scores) must not be negative.",
+    "Users may only update or delete records they own unless granted administrative role.",
+    "Exported data sets must reflect currently committed database state accurately."
+  ]
+} as const;
+const DESIGN_DIRECTION = {
+  "direction_id": "console_dark",
+  "palette": {
+    "primary": "#22D3EE",
+    "primary_foreground": "#081018",
+    "accent": "#FBBF24",
+    "neutral_ramp": [
+      "#0B0F17",
+      "#111827",
+      "#1F2937",
+      "#374151",
+      "#4B5563",
+      "#6B7280",
+      "#9CA3AF",
+      "#D1D5DB",
+      "#F9FAFB"
+    ],
+    "surface": "#0B0F17",
+    "surface_elevated": "#141C2B",
+    "border": "#64748B",
+    "text": "#F1F5F9",
+    "text_muted": "#94A3B8",
+    "focus_ring": "#22D3EE",
+    "success": "#34D399",
+    "warning": "#FBBF24",
+    "danger": "#F87171"
+  },
+  "color_mode": "dark",
+  "typography": {
+    "heading_font": "Space Grotesk",
+    "body_font": "Inter",
+    "mono_font": "JetBrains Mono",
+    "scale_ratio": 1.18
+  },
+  "shape": {
+    "radius_class": "round",
+    "border_style": "hairline",
+    "shadow_style": "none"
+  },
+  "density": "comfortable",
+  "motion": "none",
+  "iconography": "outline",
+  "brand_mark": {
+    "kind": "geometric_glyph",
+    "glyph_primitive": "shield_crest",
+    "monogram_letters": "PR"
+  },
+  "copy_voice": "Terse, technical, operator-grade telemetry terminology (severity, source, ack).",
+  "rationale": "Domain-authentic console_dark direction calibrated for item operations."
+} as const;
+const SAMPLE_SEED_DATA: Record<string, EntityRecord[]> = {
+  "item": [
+    {
+      "id": "item-01",
+      "title": "Item Alpha Spec",
+      "status": "Active",
+      "priority": "High",
+      "metric_value": 75
+    },
+    {
+      "id": "item-02",
+      "title": "Item Beta Unit",
+      "status": "In Progress",
+      "priority": "Normal",
+      "metric_value": 45
+    },
+    {
+      "id": "item-03",
+      "title": "Item Production Record",
+      "status": "Verified",
+      "priority": "High",
+      "metric_value": 110
+    },
+    {
+      "id": "item-04",
+      "title": "Item Legacy Archive",
+      "status": "Archived",
+      "priority": "Low",
+      "metric_value": 20
+    }
+  ],
+  "item_log": [
+    {
+      "id": "log-01",
+      "note": "Initial item verification completed with zero warnings.",
+      "logged_on": "2026-10-18",
+      "item_id": "item-01"
+    },
+    {
+      "id": "log-02",
+      "note": "Telemetry metric updated to nominal threshold.",
+      "logged_on": "2026-10-19",
+      "item_id": "item-02"
+    }
+  ]
+};
+const BRAND_SVG_MARKUP = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3L19 6V11.5C19 16 15.8 19.6 12 21C8.2 19.6 5 16 5 11.5V6L12 3Z\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"12\" cy=\"11.5\" r=\"2.2\" fill=\"currentColor\"/></svg>";
+const NUMERIC_TYPES = new Set(['integer', 'float', 'currency']);
 
-interface QuarantineRecord {
-  id: string;
-  source: string;
-  error: string;
-  timestamp: string;
-}
+export default function App(): React.ReactElement {
+  const [activePageId, setActivePageId] = useState<string>(BLUEPRINT.home_page_id);
+  const [recordsByEntity, setRecordsByEntity] = useState<Record<string, EntityRecord[]>>(() => {
+    const initial: Record<string, EntityRecord[]> = {};
+    for (const ent of BLUEPRINT.entities) {
+      initial[ent.name] = [];
+    }
+    return initial;
+  });
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [formState, setFormState] = useState<Record<string, string | number | boolean>>({});
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-// --- Mock Data ---
-const INITIAL_QUARANTINE: QuarantineRecord[] = [
-  { id: 'REC-992', source: 'Stripe_API', error: 'Schema Mismatch: Missing TaxID', timestamp: '2023-10-27 10:00' },
-  { id: 'REC-995', source: 'Salesforce_Sync', error: 'Invalid Currency Code', timestamp: '2023-10-27 11:30' },
-];
+  const pages = BLUEPRINT.pages as unknown as PageSpecData[];
+  const entities = BLUEPRINT.entities as unknown as EntitySpecData[];
+  const activePage = pages.find((p) => p.id === activePageId) || pages[0];
+  const primaryEntityName = activePage.entities_used[0] || entities[0].name;
+  const activeEntity = entities.find((e) => e.name === primaryEntityName) || entities[0];
+  const activeRecords = recordsByEntity[activeEntity.name] || [];
 
-export default function App() {
-  const [activePage, setActivePage] = useState<Page>('dashboard');
-  const [quarantine, setQuarantine] = useState(INITIAL_QUARANTINE);
+  useEffect(() => {
+    for (const ent of entities) {
+      fetch(`/api/${ent.name}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: EntityRecord[] | null) => {
+          if (Array.isArray(data) && data.length > 0) {
+            setRecordsByEntity((prev) => ({ ...prev, [ent.name]: data }));
+          }
+        })
+        .catch(() => {
+          // Offline mode uses in-memory state
+        });
+    }
+  }, []);
 
-  const handleOverride = (id: string) => {
-    setQuarantine(prev => prev.filter(r => r.id !== id));
+  const openCreateModal = (): void => {
+    const defaults: Record<string, string | number | boolean> = {};
+    for (const fld of activeEntity.fields) {
+      if (fld.field_type === 'boolean') {
+        defaults[fld.name] = Boolean(fld.default_value ?? false);
+      } else if (NUMERIC_TYPES.has(fld.field_type)) {
+        defaults[fld.name] = Number(fld.default_value ?? 0);
+      } else if (fld.field_type === 'enum' && fld.enum_values && fld.enum_values.length > 0) {
+        defaults[fld.name] = fld.enum_values[0];
+      } else {
+        defaults[fld.name] = String(fld.default_value ?? '');
+      }
+    }
+    setFormState(defaults);
+    setIsModalOpen(true);
+  };
+
+  const handleCreateRecord = (): void => {
+    const newRecord: EntityRecord = {
+      id: `${activeEntity.name}-${Date.now()}`,
+      ...formState,
+    };
+    setRecordsByEntity((prev) => ({
+      ...prev,
+      [activeEntity.name]: [newRecord, ...(prev[activeEntity.name] || [])],
+    }));
+    fetch(`/api/${activeEntity.name}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formState),
+    }).catch(() => undefined);
+    setIsModalOpen(false);
+    setToastMsg(`Saved ${activeEntity.singular_label}`);
+  };
+
+  const handleLoadSampleSeedData = (): void => {
+    setRecordsByEntity(SAMPLE_SEED_DATA);
+    fetch('/api/seed', { method: 'POST' }).catch(() => undefined);
+    setToastMsg('Loaded domain sample records');
+  };
+
+  const handleDeleteRecord = (recordId: string): void => {
+    setRecordsByEntity((prev) => ({
+      ...prev,
+      [activeEntity.name]: (prev[activeEntity.name] || []).filter((r) => String(r.id) !== recordId),
+    }));
+    fetch(`/api/${activeEntity.name}/${recordId}`, {
+      method: 'DELETE',
+    }).catch(() => undefined);
+    setToastMsg(`Removed ${activeEntity.singular_label}`);
+  };
+
+  const [isLiveTouched, setIsLiveTouched] = useState<boolean>(false);
+
+  const handleExportJsonData = (): void => {
+    const jsonStr = JSON.stringify(recordsByEntity, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${BLUEPRINT.app_name.toLowerCase().replace(/[^a-z0-9]/g, '_')}_export.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setToastMsg('Workspace records exported');
+  };
+
+  const handleToggleBoolean = (recordId: string, fieldName: string): void => {
+    setIsLiveTouched(true);
+    setRecordsByEntity((prev) => ({
+      ...prev,
+      [activeEntity.name]: (prev[activeEntity.name] || []).map((r) =>
+        String(r.id) === recordId ? { ...r, [fieldName]: !r[fieldName] } : r
+      ),
+    }));
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans flex flex-col">
-      {/* Header */}
-      <header className="bg-[#0F172A] text-white p-4 flex items-center justify-between border-b border-[#334155]">
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="text-[#2563EB]" />
-          <h1 className="font-bold text-lg tracking-tight">AuditFlow Sales Engine</h1>
-        </div>
-        <nav className="flex gap-1">
-          {(['dashboard', 'fixtures'] as Page[]).map((p) => (
-            <button
-              key={p}
-              onClick={() => setActivePage(p)}
-              className={`px-4 py-2 rounded-sm text-sm font-medium transition-all ${activePage === p ? 'bg-[#2563EB] text-white' : 'hover:bg-[#334155]'}`}
-            >
-              {p.charAt(0).toUpperCase() + p.slice(1)}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 p-6">
-        <AnimatePresence mode="wait">
-          {activePage === 'dashboard' ? (
-            <DashboardView key="dashboard" quarantine={quarantine} onOverride={handleOverride} />
-          ) : (
-            <FixturesView key="fixtures" />
-          )}
-        </AnimatePresence>
-      </main>
-    </div>
-  );
-}
-
-function DashboardView({ quarantine, onOverride }: { quarantine: QuarantineRecord[], onOverride: (id: string) => void }) {
-  return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6">
-      <div className="grid grid-cols-3 gap-4">
-        {['Pipeline Health', 'Active Runs', 'Quarantine Count'].map((title, i) => (
-          <div key={i} className="bg-white p-6 rounded-sm border border-[#E2E8F0] shadow-sm">
-            <p className="text-xs text-[#334155] uppercase font-bold">{title}</p>
-            <p className="text-3xl font-bold mt-2">{i === 2 ? quarantine.length : '98.2%'}</p>
+    <div className="min-h-screen bg-surface text-text font-body">
+      <AdaptiveAppShell
+        pattern={BLUEPRINT.navigation.pattern}
+        appName={BLUEPRINT.app_name}
+        tagline={BLUEPRINT.product_tagline}
+        brandMark={
+          <span
+            className="inline-flex items-center"
+            dangerouslySetInnerHTML={{ __html: BRAND_SVG_MARKUP }}
+          />
+        }
+        navItems={BLUEPRINT.navigation.items.map((item) => ({
+          page_id: item.page_id,
+          label: item.label,
+          icon: item.icon,
+        }))}
+        activePageId={activePage.id}
+        onSelectPage={setActivePageId}
+        primaryAction={
+          <div className="flex items-center gap-2">
+            {isLiveTouched ? (
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">
+                Live Data
+              </span>
+            ) : activeRecords.length > 0 ? (
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-700 border border-amber-500/30">
+                Demo Seed Data
+              </span>
+            ) : null}
+            {activeRecords.length === 0 && (
+              <Button variant="secondary" onClick={handleLoadSampleSeedData}>
+                Load Sample Data
+              </Button>
+            )}
+            {activeRecords.length > 0 && (
+              <Button variant="secondary" onClick={handleExportJsonData}>
+                Export Data
+              </Button>
+            )}
+            <Button variant="primary" onClick={openCreateModal}>
+              + {activePage.primary_actions[0] || `New ${activeEntity.singular_label}`}
+            </Button>
           </div>
-        ))}
-      </div>
-
-      <div className="bg-white p-6 rounded-sm border border-[#E2E8F0]">
-        <h2 className="font-bold mb-4 flex items-center gap-2"><ShieldAlert size={18} /> Quarantine Review</h2>
-        <table className="w-full text-sm">
-          <thead className="text-left text-[#334155] border-b">
-            <tr><th className="pb-2">ID</th><th className="pb-2">Source</th><th className="pb-2">Error</th><th className="pb-2">Action</th></tr>
-          </thead>
-          <tbody>
-            {quarantine.map(r => (
-              <tr key={r.id} className="border-b last:border-0">
-                <td className="py-3 font-mono">{r.id}</td>
-                <td className="py-3">{r.source}</td>
-                <td className="py-3 text-[#DC2626]">{r.error}</td>
-                <td className="py-3">
-                  <button onClick={() => onOverride(r.id)} className="bg-[#16A34A] text-white px-3 py-1 rounded-sm text-xs hover:opacity-90">Override</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </motion.div>
-  );
-}
-
-function FixturesView() {
-  return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="grid grid-cols-2 gap-6">
-      <div className="bg-white p-6 rounded-sm border border-[#E2E8F0]">
-        <h2 className="font-bold mb-4 flex items-center gap-2"><Settings size={18} /> Fixture Editor</h2>
-        <textarea className="w-full h-64 p-4 bg-[#F1F5F9] rounded-sm font-mono text-xs border border-[#CBD5E1]" defaultValue="const validate = (record) => { return record.amount > 0; };" />
-        <button className="mt-4 flex items-center gap-2 bg-[#0F172A] text-white px-4 py-2 rounded-sm text-sm"><Save size={16} /> Save Version</button>
-      </div>
-      <div className="bg-white p-6 rounded-sm border border-[#E2E8F0]">
-        <h2 className="font-bold mb-4 flex items-center gap-2"><Play size={18} /> Test Runner</h2>
-        <div className="space-y-3">
-          {['Normalize Data', 'Run Validation', 'Quarantine Check', 'Aggregate'].map((step, i) => (
-            <div key={i} className="flex items-center gap-3 p-3 border rounded-sm bg-[#F8FAFC]">
-              <div className="w-6 h-6 rounded-full bg-[#E2E8F0] flex items-center justify-center text-[10px]">{i + 1}</div>
-              <span className="text-sm font-medium">{step}</span>
-              <ChevronRight className="ml-auto text-[#94A3B8]" size={16} />
+        }
+      >
+        <div className="space-y-4">
+          {toastMsg && (
+            <div className="flex justify-between items-center">
+              <Toast message={toastMsg} tone="success" />
+              <Button variant="ghost" onClick={() => setToastMsg(null)}>Dismiss</Button>
             </div>
-          ))}
-          <button className="w-full mt-4 flex items-center justify-center gap-2 bg-[#2563EB] text-white py-3 rounded-sm font-bold">
-            <RefreshCw size={16} /> Execute Monthly Closing
-          </button>
+          )}
+          <AdaptiveLayoutRenderer
+            page={activePage}
+            entity={activeEntity}
+            records={activeRecords}
+            onOpenCreate={openCreateModal}
+            onDeleteRecord={handleDeleteRecord}
+            onToggleBoolean={handleToggleBoolean}
+          />
         </div>
-      </div>
-    </motion.div>
+      </AdaptiveAppShell>
+
+      <Modal
+        open={isModalOpen}
+        title={`Add ${activeEntity.singular_label}`}
+        onClose={() => setIsModalOpen(false)}
+      >
+        <div className="space-y-3">
+          {activeEntity.fields.map((fld) => (
+            <FormField key={fld.name} label={fld.label} required={fld.required}>
+              {fld.field_type === 'enum' && fld.enum_values ? (
+                <Select
+                  value={String(formState[fld.name] ?? fld.enum_values[0] ?? '')}
+                  options={fld.enum_values.map((v) => ({ value: v, label: v }))}
+                  onChange={(val) => setFormState((prev) => ({ ...prev, [fld.name]: val }))}
+                />
+              ) : (
+                <Input
+                  type={
+                    NUMERIC_TYPES.has(fld.field_type)
+                      ? 'number'
+                      : fld.field_type === 'date'
+                        ? 'date'
+                        : 'text'
+                  }
+                  value={String(formState[fld.name] ?? '')}
+                  placeholder={`Enter ${fld.label}`}
+                  onChange={(val) =>
+                    setFormState((prev) => ({
+                      ...prev,
+                      [fld.name]: NUMERIC_TYPES.has(fld.field_type) ? Number(val) : val,
+                    }))
+                  }
+                />
+              )}
+            </FormField>
+          ))}
+          <div className="flex justify-end gap-2 pt-3">
+            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleCreateRecord}>
+              Save {activeEntity.singular_label}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+      
+    </div>
   );
 }

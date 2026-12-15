@@ -8,7 +8,6 @@ import {
   Network,
   CheckCircle2,
   Package,
-  Lock,
   Leaf,
   Activity,
 } from 'lucide-react';
@@ -39,7 +38,7 @@ export const SidebarStepper: React.FC = memo(() => {
   const {
     activeStep,
     setActiveStep,
-    unlockedSteps,
+    unlockStep,
     completedSteps,
     currentProject,
     promptInput,
@@ -128,32 +127,30 @@ export const SidebarStepper: React.FC = memo(() => {
         </div>
 
         {STEPS.map((step) => {
-          const isUnlocked = unlockedSteps.has(step.id);
           const isCompleted = isStepCompleted(step.id);
-          const isClickable = isUnlocked || isCompleted || step.id === 'projects' || step.id === 'describe';
           const isActive = activeStep === step.id;
           const Icon = step.icon;
 
           return (
             <motion.button
               key={step.id}
-              onClick={() => isClickable && setActiveStep(step.id)}
-              disabled={!isClickable}
-              whileHover={isClickable && !isActive ? { x: 2, transition: { duration: 0.15 } } : {}}
-              whileTap={isClickable ? { scale: 0.98 } : {}}
-              className={`w-full group text-left px-3 py-2.5 text-xs relative flex items-center justify-between rounded-lg transition-colors overflow-hidden ${
+              onClick={() => {
+                unlockStep(step.id);
+                setActiveStep(step.id);
+              }}
+              whileHover={!isActive ? { x: 2, transition: { duration: 0.15 } } : {}}
+              whileTap={{ scale: 0.98 }}
+              className={`w-full group text-left px-3 py-2.5 text-xs relative flex items-center justify-between rounded-lg transition-colors overflow-hidden cursor-pointer ${
                 isActive
                   ? 'text-[#F7F5EF] font-medium shadow-sm'
-                  : isClickable
-                  ? 'text-[#E4E8DF] hover:bg-[#1E5443]/60 hover:text-white'
-                  : 'text-[#68736B] cursor-not-allowed opacity-40'
+                  : 'text-[#E4E8DF] hover:bg-[#1E5443]/60 hover:text-white'
               }`}
             >
               {isActive && (
                 <motion.div
                   layoutId="sidebarActivePill"
                   transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                  className="absolute inset-0 bg-[#28624E] border-l-2 border-[#76B69A] rounded-lg z-0"
+                  className="absolute inset-0 bg-[#28624E] border border-[#76B69A]/30 rounded-lg shadow-subtle z-0"
                 />
               )}
               <div className="flex items-center gap-2.5 min-w-0 relative z-10">
@@ -175,8 +172,6 @@ export const SidebarStepper: React.FC = memo(() => {
                   <span className="w-1.5 h-1.5 rounded-full bg-[#76B69A] shadow-[0_0_6px_#76B69A]" />
                 ) : isCompleted ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#76B69A]" />
-                ) : !isClickable ? (
-                  <Lock className="w-3 h-3 text-[#68736B]" />
                 ) : (
                   <span className="text-[10px] text-[#A3C2B3] font-mono">•</span>
                 )}

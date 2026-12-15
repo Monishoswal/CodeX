@@ -145,3 +145,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 }));
+
+export const authHeaders = (): Record<string, string> => {
+  const token = useAuthStore.getState().token;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};

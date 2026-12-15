@@ -8,10 +8,17 @@ export default {
         bg: 'var(--bg)',
         'bg-subtle': 'var(--bg-subtle)',
         surface: 'var(--surface)',
+        card: 'var(--surface)',
+        ivory: 'var(--bg)',
         'surface-2': 'var(--surface-2)',
         'surface-elevated': 'var(--surface-elevated)',
         'surface-selected': 'var(--surface-selected)',
         'surface-sage': 'var(--surface-sage)',
+        charcoal: {
+          DEFAULT: 'var(--text)',
+          muted: 'var(--text-muted)',
+          dim: 'var(--text-dim)',
+        },
         sidebar: {
           DEFAULT: 'var(--sidebar-bg)',
           active: 'var(--sidebar-active)',

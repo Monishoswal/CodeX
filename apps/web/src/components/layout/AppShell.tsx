@@ -21,7 +21,7 @@ import { KineticMeshBackground } from '../motion/KineticMeshBackground';
 import { CompilationHUD } from '../motion/CompilationHUD';
 
 export const AppShell: React.FC = () => {
-  const { activeStep, unlockedSteps, currentProject } = useProjectStore();
+  const { activeStep, unlockedSteps, currentProject, setActiveStep } = useProjectStore();
   const { user, logout } = useAuthStore();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
@@ -72,23 +72,32 @@ export const AppShell: React.FC = () => {
 
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F7F5EF] text-[#202A24] font-sans antialiased">
+    <div className="flex h-screen w-screen overflow-hidden bg-bg text-text font-sans antialiased selection:bg-forest selection:text-white">
       <SidebarStepper />
 
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#F7F5EF]">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-bg">
         {/* Top Studio Control Bar */}
-        <header className="h-13 bg-[#FFFEFA] border-b border-[#E3E5DD] px-6 flex items-center justify-between shrink-0 z-10 shadow-subtle">
+        <header className="h-14 bg-surface border-b border-border px-6 flex items-center justify-between shrink-0 z-10 shadow-subtle transition-colors">
           <div className="flex items-center gap-3 text-xs min-w-0">
-            <span className="font-semibold text-[#174C3C] flex items-center gap-1.5 tracking-tight">
-              <Layers className="w-4 h-4 text-[#174C3C]" />
+            <button
+              type="button"
+              onClick={() => setActiveStep('projects')}
+              className="font-semibold text-forest flex items-center gap-1.5 tracking-tight select-none hover:opacity-80 transition-opacity cursor-pointer"
+            >
+              <Layers className="w-4 h-4 text-forest" />
               <span>CodeX Studio</span>
-            </span>
-            <span className="text-[#CBD0C4]">/</span>
-            <span className="font-medium text-[#68736B] truncate max-w-[200px]" title={currentProject?.name}>
+            </button>
+            <span className="text-border-bright">/</span>
+            <button
+              type="button"
+              onClick={() => setActiveStep('projects')}
+              className="font-medium text-text-muted hover:text-text truncate max-w-[220px] transition-colors cursor-pointer text-left"
+              title={currentProject?.name}
+            >
               {currentProject?.name || 'Default Workspace'}
-            </span>
-            <span className="text-[#CBD0C4]">/</span>
-            <span className="font-medium text-[#174C3C] bg-[#E4E8DF] border border-[#CBD7CE] px-2.5 py-0.5 rounded-full text-[11px] truncate">
+            </button>
+            <span className="text-border-bright">/</span>
+            <span className="font-medium text-forest bg-sage-soft border border-sage-muted px-2.5 py-0.5 rounded-full text-[11px] truncate shadow-2xs">
               {getStepTitle()}
             </span>
           </div>
@@ -96,14 +105,14 @@ export const AppShell: React.FC = () => {
           <div className="flex items-center gap-3 text-xs">
             {user ? (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#202A24] flex items-center gap-1.5 bg-[#F3F3EC] border border-[#E3E5DD] px-3 py-1 rounded-lg">
-                  <UserIcon className="w-3.5 h-3.5 text-[#174C3C]" />
-                  <span className="truncate max-w-[120px] font-medium">{user.name}</span>
+                <span className="text-xs text-text flex items-center gap-1.5 bg-surface-2 border border-border px-3 py-1 rounded-lg shadow-2xs">
+                  <UserIcon className="w-3.5 h-3.5 text-forest" />
+                  <span className="truncate max-w-[140px] font-medium">{user.name}</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="text-xs font-medium text-[#68736B] hover:text-[#174C3C] px-2 py-1 rounded transition-colors"
+                  className="text-xs font-medium text-text-muted hover:text-forest hover:bg-surface-2 px-2.5 py-1 rounded-lg transition-all"
                 >
                   Sign Out
                 </button>
@@ -112,7 +121,7 @@ export const AppShell: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsAuthModalOpen(true)}
-                className="text-xs font-medium text-white bg-[#174C3C] hover:bg-[#103A2D] px-3.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+                className="text-xs font-semibold text-white bg-forest hover:bg-forest-hover px-4 py-1.5 rounded-lg transition-all flex items-center gap-1.5 shadow-sm active:scale-[0.98]"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sign In</span>
@@ -181,17 +190,17 @@ export const AppShell: React.FC = () => {
         </main>
 
         {/* Bottom Studio Status Footer */}
-        <footer className="h-7 bg-[#FFFEFA] border-t border-[#E3E5DD] px-6 flex items-center justify-between shrink-0 text-[11px] text-[#68736B] z-10 select-none">
+        <footer className="h-7 bg-surface border-t border-border px-6 flex items-center justify-between shrink-0 text-[11px] text-text-muted z-10 select-none">
           <div className="flex items-center gap-3">
-            <span className="font-medium text-[#202A24]">AI Workflow Studio</span>
-            <span className="text-[#CBD0C4]">•</span>
+            <span className="font-medium text-text">CodeX Platform</span>
+            <span className="text-border-bright">•</span>
             <span className="hidden sm:inline">Press [Ctrl + Enter] to compile</span>
           </div>
           <div className="flex items-center gap-3">
-            <span>Verified Spec & Blueprints</span>
-            <span className="text-[#CBD0C4]">•</span>
-            <span className="text-[#287A50] font-medium flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#287A50]"></span>
+            <span>Verified Spec &amp; Blueprints</span>
+            <span className="text-border-bright">•</span>
+            <span className="text-success font-medium flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-success"></span>
               Ready
             </span>
           </div>

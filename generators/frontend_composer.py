@@ -111,8 +111,29 @@ def _compose_index_html(blueprint: AppBlueprint, direction: DesignDirection) -> 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{blueprint.app_name} — {blueprint.product_tagline}</title>
+    <style>
+      #motion-canvas {{
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.38;
+      }}
+      #root {{
+        position: relative;
+        z-index: 1;
+      }}
+      .surface-card, .card {{
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }}
+    </style>
   </head>
-  <body class="bg-surface text-text font-body antialiased">
+  <body class="bg-surface text-text font-body antialiased relative">
+    <canvas id="motion-canvas"></canvas>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
@@ -183,6 +204,9 @@ const NUMERIC_TYPES = new Set(['integer', 'float', 'currency']);
 export default function App(): React.ReactElement {{
   const [activePageId, setActivePageId] = useState<string>(BLUEPRINT.home_page_id);
   const [recordsByEntity, setRecordsByEntity] = useState<Record<string, EntityRecord[]>>(() => {{
+    if (SAMPLE_SEED_DATA && Object.keys(SAMPLE_SEED_DATA).length > 0) {{
+      return JSON.parse(JSON.stringify(SAMPLE_SEED_DATA));
+    }}
     const initial: Record<string, EntityRecord[]> = {{}};
     for (const ent of BLUEPRINT.entities) {{
       initial[ent.name] = [];
@@ -212,6 +236,58 @@ export default function App(): React.ReactElement {{
         .catch(() => {{
           // Offline mode uses in-memory state
         }});
+    }}
+
+    const canvas = document.getElementById('motion-canvas') as HTMLCanvasElement | null;
+    let animId: number | null = null;
+    if (canvas) {{
+      const ctx = canvas.getContext('2d');
+      if (ctx) {{
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = window.devicePixelRatio || 1;
+        const resize = () => {{
+          width = window.innerWidth;
+          height = window.innerHeight;
+          dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }};
+        window.addEventListener('resize', resize);
+        resize();
+
+        const prim = DESIGN_DIRECTION.palette.primary || '#6366F1';
+        const particles = Array.from({{ length: 32 }}, () => ({{
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          radius: Math.random() * 2.2 + 1,
+        }}));
+
+        const loop = () => {{
+          if (!document.hidden) {{
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = prim;
+            ctx.globalAlpha = 0.35;
+            for (const p of particles) {{
+              p.x = (p.x + p.vx + width) % width;
+              p.y = (p.y + p.vy + height) % height;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              ctx.fill();
+            }}
+            ctx.globalAlpha = 1.0;
+          }}
+          animId = requestAnimationFrame(loop);
+        }};
+        animId = requestAnimationFrame(loop);
+        return () => {{
+          window.removeEventListener('resize', resize);
+          if (animId) cancelAnimationFrame(animId);
+        }};
+      }}
     }}
   }}, []);
 
@@ -312,15 +388,6 @@ export default function App(): React.ReactElement {{
         onSelectPage={{setActivePageId}}
         primaryAction={{
           <div className="flex items-center gap-2">
-            {{isLiveTouched ? (
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">
-                Live Data
-              </span>
-            ) : activeRecords.length > 0 ? (
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-700 border border-amber-500/30">
-                Demo Seed Data
-              </span>
-            ) : null}}
             {{activeRecords.length === 0 && (
               <Button variant="secondary" onClick={{handleLoadSampleSeedData}}>
                 Load Sample Data

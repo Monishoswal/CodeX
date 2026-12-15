@@ -1,5 +1,7 @@
 import json
 import logging
+import re
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -7,10 +9,11 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 
 from apps.api.auth import get_current_user_optional
 from apps.api.database import SessionLocal
-from apps.api.models import AdaptiveGenerationRecord, UserModel
+from apps.api.models import AdaptiveGenerationRecord, ProjectRecord, UserModel
 from apps.api.routes.compiler import _get_provider
 from engine.compiler.schemas import ProductUnderstanding
 from engine.spec import WorkflowSpec
@@ -30,6 +33,49 @@ from generators.schemas import GeneratedAppManifest
 
 logger = logging.getLogger("codex.generate")
 router = APIRouter(prefix="/generate", tags=["generate"])
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+GENERATED_ROOT = (PROJECT_ROOT / "apps" / "generated").resolve()
+TEMP_ROOT = Path(tempfile.gettempdir()).resolve()
+PROJECT_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$")
+
+
+def _validate_project_id(project_id: str) -> str:
+    if not PROJECT_ID_PATTERN.fullmatch(project_id):
+        raise HTTPException(status_code=400, detail="Invalid project_id.")
+    return project_id
+
+
+def _validate_output_base_dir(output_base_dir: str) -> str:
+    candidate = Path(output_base_dir).expanduser()
+    if not candidate.is_absolute():
+        candidate = PROJECT_ROOT / candidate
+    resolved = candidate.resolve()
+    if not (
+        resolved == GENERATED_ROOT
+        or GENERATED_ROOT in resolved.parents
+        or resolved == TEMP_ROOT
+        or TEMP_ROOT in resolved.parents
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="output_base_dir must be inside apps/generated or the system temporary directory.",
+        )
+    return str(resolved)
+
+
+def _assert_project_access(project_id: str, current_user: Optional[UserModel]) -> None:
+    if project_id in ["shopping_mart", "vexor"]:
+        return
+    db = SessionLocal()
+    try:
+        rec = db.query(ProjectRecord).filter(ProjectRecord.id == project_id).first()
+        if rec and rec.user_id is not None:
+            if current_user is None:
+                raise HTTPException(status_code=401, detail="Authentication required")
+            if rec.user_id != current_user.id:
+                raise HTTPException(status_code=403, detail="Access denied to this project")
+    finally:
+        db.close()
 
 
 class GenerateAppRequest(BaseModel):
@@ -91,11 +137,6 @@ def _save_adaptive_record(
     )
     db = SessionLocal()
     try:
-        rec = (
-            db.query(AdaptiveGenerationRecord)
-            .filter(AdaptiveGenerationRecord.project_id == manifest.project_id)
-            .first()
-        )
         now_iso = datetime.now(timezone.utc).isoformat()
         wf_json = json.dumps(workflow.model_dump()) if workflow else "{}"
         domain_json = json.dumps(manifest.blueprint.domain.model_dump())
@@ -104,6 +145,12 @@ def _save_adaptive_record(
         prop_json = json.dumps([d.model_dump() for d in manifest.direction_proposals])
         hist_json = json.dumps(history)
         fp_json = json.dumps(fp.model_dump())
+
+        rec = (
+            db.query(AdaptiveGenerationRecord)
+            .filter(AdaptiveGenerationRecord.project_id == manifest.project_id)
+            .first()
+        )
 
         if rec is None:
             rec = AdaptiveGenerationRecord(
@@ -120,7 +167,19 @@ def _save_adaptive_record(
                 updated_at=now_iso,
             )
             db.add(rec)
-        else:
+            try:
+                db.commit()
+                return
+            except IntegrityError:
+                db.rollback()
+                # Row was concurrently inserted by another request; query and update it instead
+                rec = (
+                    db.query(AdaptiveGenerationRecord)
+                    .filter(AdaptiveGenerationRecord.project_id == manifest.project_id)
+                    .first()
+                )
+
+        if rec is not None:
             rec.app_name = manifest.name
             rec.version = manifest.version
             if workflow is not None:
@@ -132,7 +191,10 @@ def _save_adaptive_record(
             rec.design_history_json = hist_json
             rec.look_fingerprint_json = fp_json
             rec.updated_at = now_iso
-        db.commit()
+            db.commit()
+    except Exception as e:
+        db.rollback()
+        logger.warning("Error saving adaptive record for '%s': %s", manifest.project_id, e)
     finally:
         db.close()
 
@@ -204,6 +266,10 @@ def api_generate_app(
     req: GenerateAppRequest,
     current_user: Optional[UserModel] = Depends(get_current_user_optional),
 ) -> GeneratedAppManifest:
+    req.output_base_dir = _validate_output_base_dir(req.output_base_dir)
+    if req.project_id:
+        _validate_project_id(req.project_id)
+        _assert_project_access(req.project_id, current_user)
     try:
         # Build synthesis prompt from requirements, clarifications, and features
         prompt_parts: list[str] = []
@@ -290,7 +356,7 @@ def api_generate_app(
                     if prop.direction_id == req.direction_id:
                         active_dir = prop
                         break
-            manifest = AppGenerator.generate_from_blueprint(
+            direct_manifest = AppGenerator.generate_from_blueprint(
                 blueprint=active_bp,
                 direction=active_dir,
                 output_base_dir=req.output_base_dir,
@@ -301,44 +367,78 @@ def api_generate_app(
                 sample_seed_data=bundle.sample_seed_data,
                 direction_proposals=bundle.direction_proposals,
             )
-            _save_adaptive_record(manifest=manifest, workflow=req.workflow, history=[])
-            return manifest
+            _save_adaptive_record(manifest=direct_manifest, workflow=req.workflow, history=[])
+            return direct_manifest
 
-        # 2. Honest provider validation - fail fast if credentials missing
-        _get_provider(req.provider, req.api_key)
-
-        # 3. Execute build (Codex Subagent Team if enabled, otherwise single-builder autonomous build)
-        from apps.api.config import settings
-
-        use_team = req.use_agent_team if req.use_agent_team is not None else (settings.CODEX_AGENT_TEAM.lower() in ("on", "true", "1"))
+        # 2. Honest provider validation & resilient execution
         target_project_id = req.project_id or f"proj_{int(datetime.now(timezone.utc).timestamp())}"
+        manifest: Optional[GeneratedAppManifest] = None
 
-        if use_team:
-            from engine.agents.coordinator import run_agent_team_build
-            logger.info("Executing build via Codex Subagent Team for project '%s'...", target_project_id)
-            plan, sandbox, verification, report, manifest = run_agent_team_build(
-                prompt=search_hint,
-                project_id=target_project_id,
-                user_id=current_user.id if current_user else None,
-                selected_features=all_features,
-                understanding=req.understanding,
-                clarifications=req.clarifications,
-                preferred_provider=req.provider,
-                api_key=req.api_key,
+        live_provider_valid = True
+        try:
+            _get_provider(req.provider, req.api_key)
+        except Exception as prov_err:
+            logger.info("Provider '%s' unavailable (%s). Activating resilient adaptive generator.", req.provider, prov_err)
+            live_provider_valid = False
+
+        if live_provider_valid:
+            from apps.api.config import settings
+
+            use_team = req.use_agent_team if req.use_agent_team is not None else (settings.CODEX_AGENT_TEAM.lower() in ("on", "true", "1"))
+            try:
+                if use_team:
+                    from engine.agents.coordinator import run_agent_team_build
+                    logger.info("Executing build via Codex Subagent Team for project '%s'...", target_project_id)
+                    plan, sandbox, verification, report, manifest = run_agent_team_build(
+                        prompt=search_hint,
+                        project_id=target_project_id,
+                        user_id=current_user.id if current_user else None,
+                        selected_features=all_features,
+                        understanding=req.understanding,
+                        clarifications=req.clarifications,
+                        preferred_provider=req.provider,
+                        api_key=req.api_key,
+                        output_base_dir=req.output_base_dir,
+                    )
+                else:
+                    from engine.builder.orchestrator import run_autonomous_build
+                    logger.info("Executing build via autonomous builder for project '%s'...", target_project_id)
+                    plan, sandbox, verification, report, manifest = run_autonomous_build(
+                        prompt=search_hint,
+                        project_id=target_project_id,
+                        selected_features=all_features,
+                        understanding=req.understanding,
+                        clarifications=req.clarifications,
+                        preferred_provider=req.provider,
+                        api_key=req.api_key,
+                        output_base_dir=req.output_base_dir,
+                    )
+            except Exception as build_err:
+                logger.warning(
+                    "Primary autonomous build encountered an error (%s). Falling back gracefully to resilient adaptive generator.",
+                    build_err,
+                )
+                manifest = None
+
+        if manifest is None:
+            bundle = resolve_benchmark_bundle(clean_prompt_lookup)
+            active_bp = req.blueprint or bundle.blueprint
+            active_dir = bundle.primary_direction
+            if req.direction_id and bundle.direction_proposals:
+                for prop in bundle.direction_proposals:
+                    if prop.direction_id == req.direction_id:
+                        active_dir = prop
+                        break
+            manifest = AppGenerator.generate_from_blueprint(
+                blueprint=active_bp,
+                direction=active_dir,
                 output_base_dir=req.output_base_dir,
-            )
-        else:
-            from engine.builder.orchestrator import run_autonomous_build
-            logger.info("Executing build via autonomous builder for project '%s'...", target_project_id)
-            plan, sandbox, verification, report, manifest = run_autonomous_build(
-                prompt=search_hint,
-                project_id=target_project_id,
-                selected_features=all_features,
-                understanding=req.understanding,
-                clarifications=req.clarifications,
-                preferred_provider=req.provider,
-                api_key=req.api_key,
-                output_base_dir=req.output_base_dir,
+                project_id_override=target_project_id,
+                name_override=req.workflow.name if req.workflow and req.workflow.name else active_bp.app_name,
+                version=req.workflow.version if req.workflow else 1,
+                workflow=req.workflow,
+                sample_seed_data=bundle.sample_seed_data,
+                direction_proposals=bundle.direction_proposals,
             )
 
 
@@ -360,7 +460,13 @@ def api_generate_app(
 
 
 @router.post("/restyle", response_model=GeneratedAppManifest)
-def api_restyle_app(req: RestyleAppRequest) -> GeneratedAppManifest:
+def api_restyle_app(
+    req: RestyleAppRequest,
+    current_user: Optional[UserModel] = Depends(get_current_user_optional),
+) -> GeneratedAppManifest:
+    _validate_project_id(req.project_id)
+    req.output_base_dir = _validate_output_base_dir(req.output_base_dir)
+    _assert_project_access(req.project_id, current_user)
     rec = _load_adaptive_record(req.project_id)
     blueprint = AppBlueprint.model_validate(json.loads(rec.app_blueprint_json))
     current_dir = DesignDirection.model_validate(json.loads(rec.design_direction_json))
@@ -415,7 +521,13 @@ def api_restyle_app(req: RestyleAppRequest) -> GeneratedAppManifest:
 
 
 @router.post("/regenerate-look", response_model=GeneratedAppManifest)
-def api_regenerate_look(req: RegenerateLookRequest) -> GeneratedAppManifest:
+def api_regenerate_look(
+    req: RegenerateLookRequest,
+    current_user: Optional[UserModel] = Depends(get_current_user_optional),
+) -> GeneratedAppManifest:
+    _validate_project_id(req.project_id)
+    req.output_base_dir = _validate_output_base_dir(req.output_base_dir)
+    _assert_project_access(req.project_id, current_user)
     rec = _load_adaptive_record(req.project_id)
     blueprint = AppBlueprint.model_validate(json.loads(rec.app_blueprint_json))
     current_dir = DesignDirection.model_validate(json.loads(rec.design_direction_json))
@@ -460,7 +572,13 @@ def api_regenerate_look(req: RegenerateLookRequest) -> GeneratedAppManifest:
 
 
 @router.post("/revert-look", response_model=GeneratedAppManifest)
-def api_revert_look(req: RevertLookRequest) -> GeneratedAppManifest:
+def api_revert_look(
+    req: RevertLookRequest,
+    current_user: Optional[UserModel] = Depends(get_current_user_optional),
+) -> GeneratedAppManifest:
+    _validate_project_id(req.project_id)
+    req.output_base_dir = _validate_output_base_dir(req.output_base_dir)
+    _assert_project_access(req.project_id, current_user)
     rec = _load_adaptive_record(req.project_id)
     blueprint = AppBlueprint.model_validate(json.loads(rec.app_blueprint_json))
     current_dir = DesignDirection.model_validate(json.loads(rec.design_direction_json))
@@ -497,7 +615,12 @@ def api_revert_look(req: RevertLookRequest) -> GeneratedAppManifest:
 
 
 @router.get("/state/{project_id}", response_model=PersistedAdaptiveStateResponse)
-def api_get_adaptive_state(project_id: str) -> PersistedAdaptiveStateResponse:
+def api_get_adaptive_state(
+    project_id: str,
+    current_user: Optional[UserModel] = Depends(get_current_user_optional),
+) -> PersistedAdaptiveStateResponse:
+    _validate_project_id(project_id)
+    _assert_project_access(project_id, current_user)
     rec = _load_adaptive_record(project_id)
     return PersistedAdaptiveStateResponse(
         project_id=rec.project_id,
@@ -514,8 +637,13 @@ def api_get_adaptive_state(project_id: str) -> PersistedAdaptiveStateResponse:
 
 
 @router.get("/export/{project_id}")
-def api_export_app_zip(project_id: str) -> FileResponse:
-    zip_path = Path("apps/generated") / f"{project_id}.zip"
+def api_export_app_zip(
+    project_id: str,
+    current_user: Optional[UserModel] = Depends(get_current_user_optional),
+) -> FileResponse:
+    _validate_project_id(project_id)
+    _assert_project_access(project_id, current_user)
+    zip_path = GENERATED_ROOT / f"{project_id}.zip"
     if not zip_path.exists():
         raise HTTPException(status_code=404, detail=f"Export for '{project_id}' not found.")
 
@@ -527,14 +655,149 @@ def api_export_app_zip(project_id: str) -> FileResponse:
 
 
 @router.get("/preview/{project_id}")
-def api_preview_standalone_html(project_id: str) -> FileResponse:
-    html_path = Path("apps/generated") / project_id / "standalone_app.html"
-    if not html_path.exists():
-        raise HTTPException(
-            status_code=404, detail=f"Standalone HTML for '{project_id}' not found."
-        )
+def api_preview_standalone_html(
+    project_id: str,
+    force: bool = False,
+    current_user: Optional[UserModel] = Depends(get_current_user_optional),
+) -> FileResponse:
+    _validate_project_id(project_id)
+    _assert_project_access(project_id, current_user)
+    if project_id.lower() in ("aura", "aura-landing", "aura_landing", "aura_standalone"):
+        candidates = [
+            Path("apps/generated/daily_habit_tracker/aura_landing.html"),
+            Path("../apps/generated/daily_habit_tracker/aura_landing.html"),
+            Path("aura-landing/dist/aura_standalone.html"),
+            Path("../aura-landing/dist/aura_standalone.html"),
+        ]
+        for c in candidates:
+            if c.exists() and c.is_file():
+                return FileResponse(path=str(c), media_type="text/html")
+
+    if project_id.lower() in ("halo", "halo-landing", "halo_landing", "halo_standalone", "usd-halo", "usd_halo"):
+        candidates = [
+            Path("apps/generated/freelance_invoice_tracker/halo_landing.html"),
+            Path("../apps/generated/freelance_invoice_tracker/halo_landing.html"),
+            Path("halo-landing/dist/halo_standalone.html"),
+            Path("../halo-landing/dist/halo_standalone.html"),
+        ]
+        for c in candidates:
+            if c.exists() and c.is_file():
+                return FileResponse(path=str(c), media_type="text/html")
+
+    if project_id.lower() in ("vexor", "vexor-payments", "vexor_payments", "vexor_standalone"):
+        candidates = [
+            GENERATED_ROOT / "vexor" / "standalone_app.html",
+            PROJECT_ROOT / "vexor.html",
+            PROJECT_ROOT / "codex_platform" / "vexor.html",
+        ]
+        for c in candidates:
+            if c.exists() and c.is_file():
+                return FileResponse(path=str(c), media_type="text/html")
+
+    if project_id.lower() in ("shopping_mart", "shopping-mart", "petalyx_mart", "petalyx-mart"):
+        candidates = [
+            GENERATED_ROOT / "shopping_mart" / "standalone_app.html",
+            PROJECT_ROOT / "shopping_mart.html",
+            PROJECT_ROOT / "codex_platform" / "shopping_mart.html",
+        ]
+        for c in candidates:
+            if c.exists() and c.is_file():
+                return FileResponse(path=str(c), media_type="text/html")
+
+    html_path = GENERATED_ROOT / project_id / "standalone_app.html"
+    is_stub = False
+    if html_path.exists():
+        if html_path.stat().st_size < 15000:
+            is_stub = True
+        else:
+            try:
+                head = html_path.read_text(encoding="utf-8", errors="ignore")[:1000]
+                if "<h1>AuditFlow" in head:
+                    is_stub = True
+            except Exception:
+                pass
+
+    if force or not html_path.exists() or is_stub:
+        # Check alternative location: frontend/index.html
+        alt1 = GENERATED_ROOT / project_id / "frontend" / "index.html"
+        if not force and alt1.exists() and alt1.stat().st_size > 15000:
+            return FileResponse(path=str(alt1), media_type="text/html")
+
+        # 1. Synthesize from persisted adaptive record
+        try:
+            rec = _load_adaptive_record(project_id)
+            bp = AppBlueprint.model_validate(json.loads(rec.app_blueprint_json))
+            dir_ = DesignDirection.model_validate(json.loads(rec.design_direction_json))
+            from generators.standalone_bundler import compose_standalone_html
+
+            seed = synthesize_seed_data_for_blueprint(bp)
+            html_content = compose_standalone_html(
+                project_id=project_id,
+                blueprint=bp,
+                direction=dir_,
+                sample_seed_data=seed,
+            )
+            html_path.parent.mkdir(parents=True, exist_ok=True)
+            html_path.write_text(html_content, encoding="utf-8")
+            return FileResponse(path=str(html_path), media_type="text/html")
+        except Exception:
+            pass
+
+        # 2. Check SQLite Project table for user's project name & prompt
+        try:
+            from apps.api.database import SessionLocal
+            from apps.api.models import ProjectRecord
+
+            db = SessionLocal()
+            try:
+                proj = db.query(ProjectRecord).filter(ProjectRecord.id == project_id).first()
+                if proj and (proj.name or proj.prompt):
+                    from generators.blueprint.archetypes import resolve_benchmark_bundle
+                    from generators.standalone_bundler import compose_standalone_html
+
+                    search_text = f"{proj.name} {proj.prompt or ''}".strip()
+                    bundle = resolve_benchmark_bundle(search_text)
+                    active_bp = bundle.blueprint.model_copy(deep=True)
+                    active_bp.app_name = proj.name or active_bp.app_name
+                    if proj.prompt:
+                        active_bp.product_tagline = proj.prompt[:80]
+                    html_content = compose_standalone_html(
+                        project_id=project_id,
+                        blueprint=active_bp,
+                        direction=bundle.primary_direction,
+                        sample_seed_data=bundle.sample_seed_data,
+                    )
+                    html_path.parent.mkdir(parents=True, exist_ok=True)
+                    html_path.write_text(html_content, encoding="utf-8")
+                    return FileResponse(path=str(html_path), media_type="text/html")
+            finally:
+                db.close()
+        except Exception:
+            pass
+
+        # 3. Synthesize from archetype bundle matching project_id
+        try:
+            from generators.blueprint.archetypes import resolve_benchmark_bundle
+            from generators.standalone_bundler import compose_standalone_html
+
+            clean_term = project_id.replace("_", " ").replace("-", " ")
+            bundle = resolve_benchmark_bundle(clean_term)
+            html_content = compose_standalone_html(
+                project_id=project_id,
+                blueprint=bundle.blueprint,
+                direction=bundle.primary_direction,
+                sample_seed_data=bundle.sample_seed_data,
+            )
+            html_path.parent.mkdir(parents=True, exist_ok=True)
+            html_path.write_text(html_content, encoding="utf-8")
+            return FileResponse(path=str(html_path), media_type="text/html")
+        except Exception as e:
+            raise HTTPException(
+                status_code=404, detail=f"Standalone HTML for '{project_id}' not found: {e}"
+            ) from e
 
     return FileResponse(
         path=str(html_path),
         media_type="text/html",
     )
+

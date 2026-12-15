@@ -1,0 +1,15 @@
+{
+  "score_out_of_10": 9,
+  "findings": [
+    {
+      "page_id": "global",
+      "region": "screenshots",
+      "issue": "Visual screenshot review skipped: configured provider lacks multimodal vision capability.",
+      "severity": "minor",
+      "evidence": "Provider capability report: vision=False",
+      "suggested_fix": "Configure a vision-capable model (e.g. Gemini 3.8 Flash) via CODEX_MODEL_CRITIC for automated screenshot critique."
+    }
+  ],
+  "contrast_passed": true,
+  "screenshots": {}
+}

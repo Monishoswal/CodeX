@@ -116,19 +116,19 @@ export const TestsScreen: React.FC = () => {
             )}
           </motion.button>
 
-          {hasRun && failedCount === 0 && (
-            <motion.button
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={handleNext}
-              className="flex items-center gap-2 bg-sage-soft hover:bg-sage-soft/80 text-forest border border-sage-muted/50 px-5 py-2.5 rounded-xl text-sm font-medium transition-all shadow-sm"
-            >
-              <span>Proceed to Built App</span>
-              <ArrowRight className="w-4 h-4" />
-            </motion.button>
-          )}
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={handleNext}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all shadow-sm cursor-pointer ${
+              hasRun && failedCount === 0
+                ? 'bg-sage-soft hover:bg-sage-soft/80 text-forest border border-sage-muted/50'
+                : 'bg-card border border-border hover:border-forest/40 text-charcoal'
+            }`}
+          >
+            <span>Proceed to Built App</span>
+            <ArrowRight className="w-4 h-4" />
+          </motion.button>
         </div>
       </div>
 

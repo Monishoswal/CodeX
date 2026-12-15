@@ -3,7 +3,8 @@
 import json
 from sqlalchemy.orm import Session
 from database import Base, SessionLocal, engine
-from models import CourtReservationModel, CourtVenueModel
+from models import CourtReservationModel, CourtVenueModel, UserModel
+from auth import hash_password
 
 SAMPLE_SEED_DATA = json.loads(r'''{
   "court_reservation": [
@@ -54,6 +55,25 @@ SAMPLE_SEED_DATA = json.loads(r'''{
 def seed_database(db: Session) -> dict[str, int]:
     """Inserts domain sample records if tables are currently empty."""
     inserted: dict[str, int] = {}
+    if db.query(UserModel).count() == 0:
+        admin_u = UserModel(
+            id="usr-admin",
+            email="admin@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Admin Director",
+            role="admin",
+        )
+        member_u = UserModel(
+            id="usr-member",
+            email="member@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Active Member",
+            role="member",
+        )
+        db.add_all([admin_u, member_u])
+        db.commit()
+        inserted["users"] = 2
+
     records_court_reservation = SAMPLE_SEED_DATA.get("court_reservation", [])
     existing_court_reservation = db.query(CourtReservationModel).count()
     count_court_reservation = 0
@@ -61,6 +81,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_court_reservation:
             allowed = ['court_name', 'booking_date', 'time_slot', 'player_captain', 'court_fee']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(CourtReservationModel(**payload))
             count_court_reservation += 1
     inserted["court_reservation"] = count_court_reservation
@@ -71,6 +93,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_court_venue:
             allowed = ['venue_title', 'surface_type', 'lighting_status', 'hourly_rate']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(CourtVenueModel(**payload))
             count_court_venue += 1
     inserted["court_venue"] = count_court_venue

@@ -1,0 +1,10 @@
+{
+  "mappings": [],
+  "unmapped_steps": [
+    "Daily Habit Check-in & Streak Engine -> Receive Check-in Request (n1)",
+    "Daily Habit Check-in & Streak Engine -> Check Duplicate Submission (n2)",
+    "Daily Habit Check-in & Streak Engine -> Calculate Streaks & Apply Freeze (n3)",
+    "Daily Habit Check-in & Streak Engine -> Dispatch Notification & Activity Feed (n4)"
+  ],
+  "orphan_functions": []
+}

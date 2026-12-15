@@ -23,6 +23,11 @@ if (-not (Test-Path $cleanPython)) {
 }
 
 Write-Host "[2/3] Checking undeclared dependency imports in clean environment..." -ForegroundColor Yellow
+$install = & $cleanPython -m pip install --disable-pip-version-check --quiet -e ".[dev]"
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Failed to install declared Python dependencies into .clean_venv."
+    exit 1
+}
 $missing = @()
 
 & $cleanPython -c "import jwt" 2>&1 | Out-Null

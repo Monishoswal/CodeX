@@ -3,7 +3,8 @@
 import json
 from sqlalchemy.orm import Session
 from database import Base, SessionLocal, engine
-from models import PatientVisitModel, ExamRoomModel
+from models import PatientVisitModel, ExamRoomModel, UserModel
+from auth import hash_password
 
 SAMPLE_SEED_DATA = json.loads(r'''{
   "patient_visit": [
@@ -52,6 +53,25 @@ SAMPLE_SEED_DATA = json.loads(r'''{
 def seed_database(db: Session) -> dict[str, int]:
     """Inserts domain sample records if tables are currently empty."""
     inserted: dict[str, int] = {}
+    if db.query(UserModel).count() == 0:
+        admin_u = UserModel(
+            id="usr-admin",
+            email="admin@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Admin Director",
+            role="admin",
+        )
+        member_u = UserModel(
+            id="usr-member",
+            email="member@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Active Member",
+            role="member",
+        )
+        db.add_all([admin_u, member_u])
+        db.commit()
+        inserted["users"] = 2
+
     records_patient_visit = SAMPLE_SEED_DATA.get("patient_visit", [])
     existing_patient_visit = db.query(PatientVisitModel).count()
     count_patient_visit = 0
@@ -59,6 +79,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_patient_visit:
             allowed = ['patient_full_name', 'appointment_slot', 'attending_clinician', 'visit_stage', 'chief_complaint']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(PatientVisitModel(**payload))
             count_patient_visit += 1
     inserted["patient_visit"] = count_patient_visit
@@ -69,6 +91,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_exam_room:
             allowed = ['room_code', 'wing_floor', 'sanitation_state']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(ExamRoomModel(**payload))
             count_exam_room += 1
     inserted["exam_room"] = count_exam_room

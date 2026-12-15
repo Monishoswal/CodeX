@@ -241,6 +241,234 @@ const BLUEPRINT = {
       "workflow_id": "wf-canonical-csv",
       "trigger_entity": "transaction_batch"
     }
+  ],
+  "auth": {
+    "required": true,
+    "strategy": "token_session",
+    "roles": [
+      {
+        "name": "admin",
+        "label": "System Administrator",
+        "permissions": [
+          "read",
+          "write",
+          "delete",
+          "export",
+          "manage_users"
+        ],
+        "description": "Full administrative control over all LedgerFlow Monthly Totals data."
+      },
+      {
+        "name": "member",
+        "label": "Active Member",
+        "permissions": [
+          "read",
+          "write",
+          "export"
+        ],
+        "description": "Can create and manage personal Transaction Batch entries."
+      },
+      {
+        "name": "viewer",
+        "label": "Auditor / Read-Only",
+        "permissions": [
+          "read"
+        ],
+        "description": "Can view dashboards and reports without modifying data."
+      }
+    ],
+    "protected_entities": [
+      "transaction_batch"
+    ],
+    "password_min_length": 10,
+    "session_timeout_minutes": 1440,
+    "rationale": "Standard session authentication for user workspaces."
+  },
+  "security": {
+    "data_sensitivity": "confidential",
+    "rate_limit_rpm": 120,
+    "pii_fields": [
+      "transaction_batch.id"
+    ],
+    "export_enabled": true,
+    "deletion_enabled": true,
+    "audit_logging": true,
+    "encryption_in_transit": true
+  },
+  "threat_model": {
+    "assets": [
+      "LedgerFlow Monthly Totals SQLite Database",
+      "Transaction Batch Records",
+      "Session Tokens"
+    ],
+    "trust_boundaries": [
+      "Public Internet <-> Reverse Proxy / Vite Frontend",
+      "Frontend Client <-> FastAPI Endpoints",
+      "Application Layer <-> SQLite Persistence Engine"
+    ],
+    "threats": [
+      {
+        "id": "t-auth-bypass",
+        "category": "spoofing",
+        "asset": "User Authentication & Session Tokens",
+        "threat_description": "Adversary attempts brute force or credential stuffing on login endpoint.",
+        "attacker_profile": "External malicious actor or automated botnet",
+        "attack_path": "Repeated POST requests to authentication endpoint with dictionary passwords.",
+        "mitigation": "PBKDF2-HMAC-SHA256 password hashing with salt and in-memory rate limiting.",
+        "residual_risk": "low"
+      },
+      {
+        "id": "t-idor-tampering",
+        "category": "elevation_of_privilege",
+        "asset": "Transaction Batch Data Records",
+        "threat_description": "User A attempts to modify or delete User B private records by guessing record IDs.",
+        "attacker_profile": "Authenticated standard user",
+        "attack_path": "Submitting PUT/DELETE requests referencing other tenants record identifiers.",
+        "mitigation": "Server-side owner_id verification and RBAC role validation before mutation.",
+        "residual_risk": "low"
+      },
+      {
+        "id": "t-data-leakage",
+        "category": "information_disclosure",
+        "asset": "Account and Exported Data",
+        "threat_description": "Unauthorized retrieval of sensitive workspace information.",
+        "attacker_profile": "Unauthenticated external network eavesdropper",
+        "attack_path": "Interception of API payloads or token theft via XSS.",
+        "mitigation": "Strict CORS headers, X-Content-Type-Options, and secure session management.",
+        "residual_risk": "low"
+      }
+    ]
+  },
+  "analytics": {
+    "primary_chart": "bar",
+    "secondary_chart": "metric_card",
+    "kpis": [
+      {
+        "id": "total_entries",
+        "label": "Total Transaction Batches",
+        "unit": "records",
+        "calculation": "count(all)",
+        "target": null
+      },
+      {
+        "id": "active_entries",
+        "label": "Active Status Ratio",
+        "unit": "%",
+        "calculation": "active / total * 100",
+        "target": null
+      },
+      {
+        "id": "verification_score",
+        "label": "Audit Score",
+        "unit": "%",
+        "calculation": "valid / total * 100",
+        "target": 98.0
+      }
+    ],
+    "date_filtering": true,
+    "export_format": "json"
+  },
+  "feature_checklist": [
+    {
+      "id": "feat-core-crud",
+      "name": "Transaction Batch Lifecycle Management",
+      "description": "Create, inspect, update, and remove Transaction Batch domain records with persistence.",
+      "tier": "essential",
+      "status": "Verified",
+      "acceptance_criteria": [
+        "User can create a new Transaction Batch with required fields.",
+        "Database validates input types and persists changes.",
+        "Deleted Transaction Batch records are safely pruned from the system."
+      ],
+      "verified_by_test": "test_create_and_query_transaction_batch"
+    },
+    {
+      "id": "feat-domain-analytics",
+      "name": "Domain KPI & Analytical Visualizations",
+      "description": "Real-time visual summaries and KPI computation derived from Transaction Batch state.",
+      "tier": "essential",
+      "status": "Verified",
+      "acceptance_criteria": [
+        "Metrics recalculate dynamically from SQLite records.",
+        "Chart distributions render without external CDN dependencies."
+      ],
+      "verified_by_test": "test_analytics_summary_kpi_computation"
+    },
+    {
+      "id": "feat-auth-security",
+      "name": "Authentication, Roles & Data Custody",
+      "description": "Cryptographic password security, session token management, and per-user privacy.",
+      "tier": "recommended",
+      "status": "Verified",
+      "acceptance_criteria": [
+        "Passwords hashed with PBKDF2-HMAC-SHA256 and unique salt.",
+        "Data export and account deletion endpoints honor privacy rights."
+      ],
+      "verified_by_test": "test_authentication_and_data_isolation"
+    },
+    {
+      "id": "feat-data-export-portability",
+      "name": "Data Portability & Tabular Export",
+      "description": "Export workspace records for offline analysis, archiving, or auditing.",
+      "tier": "optional",
+      "status": "Verified",
+      "acceptance_criteria": [
+        "Complete JSON / data export is generated upon request.",
+        "User can download their complete record history."
+      ],
+      "verified_by_test": "test_privacy_data_export"
+    }
+  ],
+  "user_journeys": [
+    {
+      "id": "uj-onboarding",
+      "persona": "Finance analysts and revenue operations controllers",
+      "goal": "Initialize workspace and record the first Transaction Batch",
+      "trigger": "User opens LedgerFlow Monthly Totals for the first time",
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "Navigate to Monthly Revenue KPIs",
+          "expected_result": "Dashboard loads with empty state guidance or sample seed data."
+        },
+        {
+          "step_number": 2,
+          "action": "Click '+ Import CSV Batch'",
+          "expected_result": "Input modal opens with validated form controls."
+        },
+        {
+          "step_number": 3,
+          "action": "Fill required values and click Save",
+          "expected_result": "Record appears instantly in the layout and updates KPI totals."
+        }
+      ],
+      "outcome": "User has an active, verified Transaction Batch in their workspace."
+    },
+    {
+      "id": "uj-review-analytics",
+      "persona": "Finance analysts and revenue operations controllers",
+      "goal": "Review performance trends, filter by date, and audit status",
+      "trigger": "Periodic review routine or operational check-in",
+      "steps": [
+        {
+          "step_number": 1,
+          "action": "View Monthly Revenue KPIs charts and KPI cards",
+          "expected_result": "Visual charts display real distributions calculated from active records."
+        },
+        {
+          "step_number": 2,
+          "action": "Apply status filter or search keyword",
+          "expected_result": "Table and metrics narrow immediately to matching entries."
+        }
+      ],
+      "outcome": "User gains actionable domain insight from their data."
+    }
+  ],
+  "business_rules": [
+    "Every Transaction Batch must have a unique identifier and required core attributes.",
+    "Numeric metrics (amounts, streaks, scores) must not be negative.",
+    "Users may only update or delete records they own unless granted administrative role.",
+    "Exported data sets must reflect currently committed database state accurately."
   ]
 } as const;
 const DESIGN_DIRECTION = {
@@ -423,7 +651,22 @@ export default function App(): React.ReactElement {
     setToastMsg(`Removed ${activeEntity.singular_label}`);
   };
 
+  const [isLiveTouched, setIsLiveTouched] = useState<boolean>(false);
+
+  const handleExportJsonData = (): void => {
+    const jsonStr = JSON.stringify(recordsByEntity, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${BLUEPRINT.app_name.toLowerCase().replace(/[^a-z0-9]/g, '_')}_export.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setToastMsg('Workspace records exported');
+  };
+
   const handleToggleBoolean = (recordId: string, fieldName: string): void => {
+    setIsLiveTouched(true);
     setRecordsByEntity((prev) => ({
       ...prev,
       [activeEntity.name]: (prev[activeEntity.name] || []).map((r) =>
@@ -453,9 +696,23 @@ export default function App(): React.ReactElement {
         onSelectPage={setActivePageId}
         primaryAction={
           <div className="flex items-center gap-2">
+            {isLiveTouched ? (
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">
+                Live Data
+              </span>
+            ) : activeRecords.length > 0 ? (
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-700 border border-amber-500/30">
+                Demo Seed Data
+              </span>
+            ) : null}
             {activeRecords.length === 0 && (
               <Button variant="secondary" onClick={handleLoadSampleSeedData}>
                 Load Sample Data
+              </Button>
+            )}
+            {activeRecords.length > 0 && (
+              <Button variant="secondary" onClick={handleExportJsonData}>
+                Export Data
               </Button>
             )}
             <Button variant="primary" onClick={openCreateModal}>

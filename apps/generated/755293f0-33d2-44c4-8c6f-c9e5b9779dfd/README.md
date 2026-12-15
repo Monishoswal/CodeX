@@ -1,67 +1,56 @@
-# Habit Tracker & Streak Consistency Engine
+# HabitForge
 
-> Deterministic CSV batch ingestion, validation, and monthly revenue aggregation
+> Establish daily routines, maintain consistency, and visualize long-term progress.
 
-## Product & Domain Summary
-- **Product Kind**: Tabular File Ingestion & Monthly Revenue Reconciliation
-- **Archetype**: `analytics_dashboard`
-- **Primary Object**: `transaction_batch`
-- **Target Audience**: Finance analysts and revenue operations controllers (Desktop reconciliation workstation during monthly close)
-- **Navigation Pattern**: `top_tabs`
-- **Home Page**: `monthly-kpis` (`stat_tiles_with_charts`)
+Built autonomously by Codex.
 
-## Design Direction (`ledger_precision`)
-- **Color Mode**: `light` | **Primary**: `#0F3D5E` | **Surface**: `#F8FAFC`
-- **Typography**: Heading `IBM Plex Sans` · Body `IBM Plex Sans` · Mono `IBM Plex Mono`
-- **Shape & Density**: Radius `sharp` · Density `compact`
-- **Rationale**: Finance analysts reconciling monthly CSV exports work in bright spreadsheets and need IBM Plex Sans tabular numerals, compact tables, and deep navy contrast.
-
-## Domain Entities
-- **Transaction Batches** (`transaction_batch`): `batch_code` (string), `reporting_month` (string), `source_csv_file` (file_ingest), `total_amount` (currency), `valid_rows` (integer), `status` (enum)
-- **Rejected Records** (`rejected_record`): `row_number` (integer), `rejection_reason` (string), `raw_payload` (text), `batch_id` (string)
-
-## Application Screens
-- **Monthly Revenue KPIs** (`/monthly-kpis`) — Layout: `stat_tiles_with_charts`
-- **Batch Ledger Table** (`/batch-ledger`) — Layout: `data_table_with_filters`
-- **Rejected Row Quarantine** (`/rejected-quarantine`) — Layout: `data_table_with_filters`
+## Domain Model
+- **User** (`users`): Registered platform user accounts with authentication and role.
+- **Category** (`categories`): Groups related habits into structured categories.
+- **Habit** (`habits`): Core habit record representing a daily routine being tracked.
+- **CompletionLog** (`completion_logs`): Daily record of habit status (done, skipped, frozen).
+- **Notification** (`notifications`): In-app notifications and alerts feed.
+- **ActivityFeed** (`activity_feeds`): Chronological log of user actions and habit updates.
+- **AuditLog** (`audit_logs`): Immutable administrative audit log of system events.
+- **ChangeHistory** (`change_histories`): Tracks past revisions and modifications to records.
 
 ## API Endpoints
-- `GET /api/transaction_batch`
-- `POST /api/transaction_batch`
-- `PUT /api/transaction_batch/{item_id}`
-- `DELETE /api/transaction_batch/{item_id}`
-- `GET /api/rejected_record`
-- `POST /api/rejected_record`
-- `PUT /api/rejected_record/{item_id}`
-- `DELETE /api/rejected_record/{item_id}`
-- `GET /api/auth/status`
-- `GET /api/privacy/export`
-- `DELETE /api/privacy/account`
-- `GET /api/security/threat-model`
-- `GET /api/analytics/summary`
-- `POST /api/seed`
-- `GET /api/health`
-- `POST /api/automations/run`
+- `POST /api/auth/register`: Register new user account
+- `POST /api/auth/login`: Sign in with email and password
+- `POST /api/auth/password-reset-request`: Request self-serve password reset email
+- `GET /api/habits`: List and filter user habits with search and multi-column sort
+- `POST /api/habits`: Create a new habit with field validation and duplicate check
+- `PUT /api/habits/{id}`: Update habit details and record change history
+- `DELETE /api/habits/{id}`: Remove a habit record
+- `POST /api/habits/{id}/checkin`: Record daily completion status (done, skipped, frozen) with duplicate check-in prevention
+- `GET /api/categories`: List habit categories
+- `POST /api/categories`: Create a new habit category
+- `GET /api/dashboard/metrics`: Fetch dashboard metrics, completion counters, and streak overviews
+- `GET /api/analytics/trends`: Fetch trend charts data and calendar heatmaps
+- `GET /api/analytics/monthly-summary`: Fetch aggregated monthly summary consistency breakdown
+- `POST /api/habits/import-csv`: Upload and seed habits from CSV spreadsheet
+- `GET /api/habits/export-csv`: Download filtered habit datasets as CSV
+- `GET /api/notifications`: Fetch in-app notification feed
+- `GET /api/activity-feed`: Fetch chronological activity feed of updates
+- `GET /api/admin/users`: Admin panel: list and manage registered users
+- `GET /api/admin/audit-logs`: Admin panel: inspect immutable audit logs
 
-## SQLAlchemy Models
-- `TransactionBatchModel`
-- `RejectedRecordModel`
-- `AutomationExecutionModel`
+## Workflows
+- **Daily Habit Check-in & Streak Engine**: Records daily completion, checks for duplicate check-ins, updates streaks, and allocates freeze tokens if missed.
 
-## Local Execution
+## Running the Application
 
-### 1. Instant Standalone UI
-Open `standalone_app.html` directly in any browser (zero external CDN dependencies).
+### 1. Instant Browser Preview
+Open `standalone_app.html` directly in any web browser.
 
-### 2. Backend API (`FastAPI` + `SQLite`)
+### 2. Backend (FastAPI + SQLite)
 ```bash
 cd backend
 pip install -r requirements.txt
-python seed.py
 uvicorn main:app --reload --port 8000
 ```
 
-### 3. React + Vite Frontend
+### 3. Frontend (React + Vite)
 ```bash
 cd frontend
 npm install

@@ -99,10 +99,10 @@ class RateLimitTracker:
 
 def with_retry(
     fn: Callable[..., Any],
-    max_retries: int = 5,
-    initial_backoff: float = 1.0,
-    max_backoff: float = 32.0,
-    jitter_range: Tuple[float, float] = (0.1, 0.5),
+    max_retries: int = 3,
+    initial_backoff: float = 0.5,
+    max_backoff: float = 3.0,
+    jitter_range: Tuple[float, float] = (0.1, 0.4),
 ) -> Any:
     """
     Executes a callable with exponential backoff and jitter on rate limits (429) or transient 5xx errors.

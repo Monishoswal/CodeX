@@ -30,7 +30,16 @@ class ArchitectAgent(BaseAgent):
     def execute(self, tool_ctx: AgentToolContext, input_artifacts: Dict[str, Any]) -> Dict[str, Any]:
         prompt: str = input_artifacts.get("prompt", "")
         selected_features: List[str] = input_artifacts.get("selected_features", [])
-        understanding: Optional[ProductUnderstanding] = input_artifacts.get("understanding")
+        understanding_raw = input_artifacts.get("understanding")
+        understanding: Optional[ProductUnderstanding] = None
+        if understanding_raw is not None:
+            if isinstance(understanding_raw, ProductUnderstanding):
+                understanding = understanding_raw
+            elif isinstance(understanding_raw, dict):
+                try:
+                    understanding = ProductUnderstanding.model_validate(understanding_raw)
+                except Exception:
+                    pass
 
         logger.info("ArchitectAgent: Designing plan and API contract for '%s'...", prompt[:40])
 

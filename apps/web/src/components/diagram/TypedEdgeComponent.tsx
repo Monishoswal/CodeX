@@ -34,6 +34,11 @@ export const TypedEdgeComponent: React.FC<EdgeProps<Edge<TypedEdgeData>>> = memo
     const dataType = data?.dataType || 'table';
     const rowCount = data?.rowCount;
     const isExecuting = Boolean(data?.isExecuting);
+    const isTraversed = typeof rowCount === 'number' || Boolean(data?.isTraversed);
+    const isRejectionBranch =
+      dataType === 'rejected' ||
+      dataType === 'unmatched' ||
+      (data?.schemaDetails || '').toLowerCase().includes('rejected');
 
     return (
       <>
@@ -42,17 +47,32 @@ export const TypedEdgeComponent: React.FC<EdgeProps<Edge<TypedEdgeData>>> = memo
           path={edgePath}
           markerEnd={markerEnd}
           style={{
-            stroke: isHovered ? '#174C3C' : isExecuting ? '#174C3C' : '#CBD7CE',
-            strokeWidth: isHovered ? 2.5 : isExecuting ? 2 : 1.5,
-            strokeDasharray: isExecuting ? '5 4' : undefined,
-            transition: 'stroke 0.15s, stroke-width 0.15s',
+            stroke: isExecuting
+              ? '#000000'
+              : isRejectionBranch
+                ? '#D97706'
+                : isTraversed
+                  ? '#000000'
+                  : isHovered
+                    ? '#174C3C'
+                    : '#52525B',
+            strokeWidth: isExecuting ? 3 : isTraversed ? 2.5 : isHovered ? 2.5 : 2,
+            strokeDasharray: isExecuting ? '5 4' : isRejectionBranch ? '6 4' : undefined,
+            transition: 'stroke 0.2s, stroke-width 0.2s',
           }}
         />
 
         {isExecuting && (
-          <circle r="3" fill="#174C3C" pointerEvents="none">
-            <animateMotion dur="1s" repeatCount="indefinite" path={edgePath} />
-          </circle>
+          <g pointerEvents="none">
+            {/* Soft subtle halo */}
+            <circle r="7" fill="#000000" opacity="0.15">
+              <animateMotion dur="0.8s" repeatCount="indefinite" path={edgePath} />
+            </circle>
+            {/* Solid crisp black dot */}
+            <circle r="4.5" fill="#000000">
+              <animateMotion dur="0.8s" repeatCount="indefinite" path={edgePath} />
+            </circle>
+          </g>
         )}
 
         <EdgeLabelRenderer>

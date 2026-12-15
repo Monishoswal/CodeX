@@ -11,12 +11,50 @@ from apps.api.auth import get_current_user_optional
 from apps.api.database import get_db
 from apps.api.models import (
     AdaptiveGenerationRecord,
+    AgentRunModel,
     ProjectAttachmentRecord,
     ProjectRecord,
     UserModel,
 )
 
 router = APIRouter(prefix="/projects", tags=["Projects"])
+
+
+def _get_accessible_project(
+    project_id: str,
+    db: Session,
+    current_user: Optional[UserModel],
+) -> ProjectRecord:
+    """Load a project and enforce ownership for user-owned records."""
+    rec = db.query(ProjectRecord).filter(ProjectRecord.id == project_id).first()
+    if not rec:
+        if (
+            project_id in ["shopping_mart", "vexor", "default-project"]
+            or project_id.startswith("demo-")
+            or project_id.startswith("new-")
+            or project_id.startswith("proj-")
+        ):
+            rec = ProjectRecord(
+                id=project_id,
+                name=project_id.replace("-", " ").replace("_", " ").title(),
+                prompt="Software workflow application",
+                status="draft",
+                current_step=1,
+                user_id=current_user.id if current_user else None,
+            )
+            db.add(rec)
+            db.commit()
+            db.refresh(rec)
+            return rec
+        raise HTTPException(status_code=404, detail="Project not found")
+    if project_id in ["shopping_mart", "vexor", "default-project"] or project_id.startswith("demo-"):
+        return rec
+    if rec.user_id is not None:
+        if current_user is None:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
+        if rec.user_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this project")
+    return rec
 
 
 class ProjectCreate(BaseModel):
@@ -74,12 +112,23 @@ def list_projects(
     if current_user:
         user_records = (
             db.query(ProjectRecord)
-            .filter(ProjectRecord.user_id == current_user.id)
+            .filter(
+                (ProjectRecord.user_id == current_user.id)
+                | (ProjectRecord.id.in_(["shopping_mart", "vexor"]))
+            )
             .order_by(ProjectRecord.created_at.desc())
             .all()
         )
     else:
-        user_records = db.query(ProjectRecord).order_by(ProjectRecord.created_at.desc()).all()
+        user_records = (
+            db.query(ProjectRecord)
+            .filter(
+                (ProjectRecord.user_id.is_(None))
+                | (ProjectRecord.id.in_(["shopping_mart", "vexor"]))
+            )
+            .order_by(ProjectRecord.created_at.desc())
+            .all()
+        )
 
     for rec in user_records:
         proj = ProjectResponse(
@@ -138,14 +187,7 @@ def get_project(
     if project_id in DEFAULT_SHOWCASE_PROJECTS:
         return _enrich_project_with_adaptive_state(DEFAULT_SHOWCASE_PROJECTS[project_id], db)
 
-    # Check database
-    rec = db.query(ProjectRecord).filter(ProjectRecord.id == project_id).first()
-    if not rec:
-        raise HTTPException(status_code=404, detail="Project not found")
-
-    # If project belongs to a user, check ownership if user is logged in
-    if rec.user_id and current_user and rec.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this project")
+    rec = _get_accessible_project(project_id, db, current_user)
 
     proj = ProjectResponse(
         id=rec.id,
@@ -157,6 +199,72 @@ def get_project(
         user_id=rec.user_id,
     )
     return _enrich_project_with_adaptive_state(proj, db)
+
+
+@router.delete("/{project_id}", status_code=status.HTTP_200_OK)
+def delete_project(
+    project_id: str,
+    db: Session = Depends(get_db),
+    current_user: Optional[UserModel] = Depends(get_current_user_optional),
+) -> dict[str, Any]:
+    """Deletes a project and all associated records, generations, runs, and attachments."""
+    rec = db.query(ProjectRecord).filter(ProjectRecord.id == project_id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    # Enforce access permissions for user-owned projects
+    if rec.user_id is not None:
+        if current_user is None:
+            # Allow deleting demo, client-generated or showcase records if unauthenticated
+            if (
+                project_id not in ["shopping_mart", "vexor", "default-project"]
+                and not project_id.startswith(("demo-", "new-", "proj-"))
+            ):
+                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
+        elif rec.user_id != current_user.id:
+            if (
+                project_id not in ["shopping_mart", "vexor", "default-project"]
+                and not project_id.startswith(("demo-", "new-", "proj-"))
+            ):
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this project")
+
+    # 1. Delete associated attachments (files from disk and DB rows)
+    attachments = db.query(ProjectAttachmentRecord).filter(ProjectAttachmentRecord.project_id == project_id).all()
+    for att in attachments:
+        if att.storage_path and os.path.exists(att.storage_path):
+            try:
+                os.remove(att.storage_path)
+            except Exception:
+                pass
+        db.delete(att)
+
+    # 2. Delete adaptive generations
+    clean_slug = "".join(c if c.isalnum() else "_" for c in rec.name.lower()).strip("_")
+    db.query(AdaptiveGenerationRecord).filter(
+        AdaptiveGenerationRecord.project_id.in_([project_id, clean_slug])
+    ).delete(synchronize_session=False)
+
+    # 3. Delete agent runs
+    db.query(AgentRunModel).filter(AgentRunModel.project_id == project_id).delete(synchronize_session=False)
+
+    # 4. Clean in-memory feature flags
+    try:
+        from apps.api.routes.features import _PROJECT_FEATURES
+
+        _PROJECT_FEATURES.pop(project_id, None)
+    except Exception:
+        pass
+
+    # 5. Delete project record
+    project_name = rec.name
+    db.delete(rec)
+    db.commit()
+
+    return {
+        "status": "deleted",
+        "id": project_id,
+        "message": f"Project '{project_name}' deleted successfully",
+    }
 
 
 class AttachmentResponse(BaseModel):
@@ -182,6 +290,8 @@ async def upload_attachment(
     db: Session = Depends(get_db),
     current_user: Optional[UserModel] = Depends(get_current_user_optional),
 ) -> AttachmentResponse:
+    _get_accessible_project(project_id, db, current_user)
+
     # Validate attachment type
     if attachment_type not in ("sample_data", "migration", "screenshot"):
         raise HTTPException(
@@ -264,6 +374,7 @@ def list_attachments(
     db: Session = Depends(get_db),
     current_user: Optional[UserModel] = Depends(get_current_user_optional),
 ) -> List[AttachmentResponse]:
+    _get_accessible_project(project_id, db, current_user)
     records = db.query(ProjectAttachmentRecord).filter(ProjectAttachmentRecord.project_id == project_id).all()
     results: list[AttachmentResponse] = []
     for r in records:
@@ -295,11 +406,8 @@ def list_agent_runs(
     """Returns the recorded agent execution history for a project."""
     from engine.agents.store import get_agent_runs_for_project
 
-    rec = db.query(ProjectRecord).filter(ProjectRecord.id == project_id).first()
-    if rec and rec.user_id and current_user and rec.user_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this project")
+    _get_accessible_project(project_id, db, current_user)
 
-    runs = get_agent_runs_for_project(project_id, user_id=None)
+    runs = get_agent_runs_for_project(project_id, user_id=current_user.id if current_user else None)
     return [r.model_dump() for r in runs]
-
 

@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// Direction: ledger_precision
+// Direction: editorial_calm
 export default {
   content: [
     "./index.html",

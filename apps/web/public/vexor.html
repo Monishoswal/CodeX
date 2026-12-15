@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vexor — Global Payments Infrastructure &amp; Account Portal</title>
+  
+  <!-- Inter Font Family (variable 100-900) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       VEXOR GLOBAL PAYMENTS — SIGNUP CTA & FOOTER
+       Scale reference frame: 1440x720 / 1440x960 desktop reference
+       Breakpoints: Tablet (768px), Phone (390px)
+       ========================================================================== */
+
+    @font-face {
+      font-family: "Inter Vexor";
+      src: local("Inter"), local("Inter-Regular");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #000000;
+      --fg: #ffffff;
+      --placeholder: #808081;
+      --input-fill: #000000;
+      --input-border: rgba(255, 255, 255, 0.15);
+      --input-border-focus: rgba(255, 255, 255, 0.45);
+      --accent-gradient: linear-gradient(135deg, #FF8A73 0%, #F0605A 100%);
+      --card-border-grad: linear-gradient(135deg, rgba(244, 118, 104, 0.67) 0%, rgba(244, 118, 104, 0.29) 100%);
+      --divider: rgba(255, 255, 255, 0.2);
+      
+      /* Default base scale fallback before container query calculation */
+      --u: clamp(0.72px, calc(100vw / 1440), 1.05px);
+      --v: min(calc(100vw / 1240), calc(100dvh / 720));
+      
+      --card-max-w: 1380px;
+      --pad-x: clamp(20px, calc(30 * var(--u)), 48px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: "Inter Vexor", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Container query context */
+    .vexor-root {
+      container-type: inline-size;
+      container-name: vexor-frame;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(24px, calc(36 * var(--u)), 48px) var(--pad-x) clamp(24px, calc(32 * var(--u)), 40px);
+      position: relative;
+      background: #000000;
+    }
+
+    @container vexor-frame (min-width: 960px) {
+      :root {
+        --u: calc(100cqw / 1440);
+        --v: min(calc(100cqw / 1240), calc(100dvh / 720));
+      }
+    }
+
+    /* ==========================================================================
+       TOP MINIMAL BRAND BAR (Opt-in sound toggle & live status)
+       ========================================================================== */
+    .top-bar {
+      width: 100%;
+      max-width: var(--card-max-w);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: clamp(20px, calc(30 * var(--u)), 40px);
+      z-index: 10;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.7);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FF8A73;
+      box-shadow: 0 0 8px #FF8A73;
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .audio-toggle-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.75);
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .audio-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* ==========================================================================
+       MAIN CTA CARD
+       Dimensions: ~1380u x 340u with 20u radius
+       Filled with swirling coral and crimson smoke media (plate + loop video)
+       ========================================================================== */
+    .cta-card {
+      width: 100%;
+      max-width: var(--card-max-w);
+      min-height: calc(340 * var(--u));
+      position: relative;
+      border-radius: clamp(16px, calc(20 * var(--u)), 24px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(36px, calc(50 * var(--u)), 64px) clamp(20px, calc(40 * var(--u)), 60px);
+      text-align: center;
+      box-shadow: 0 20px 80px -20px rgba(0, 0, 0, 0.9),
+                  0 0 0 1px rgba(244, 118, 104, 0.2);
+      
+      /* Card border gradient */
+      border: 1px solid transparent;
+      background: 
+        linear-gradient(#000000, #000000) padding-box,
+        var(--card-border-grad) border-box;
+      
+      /* One-time entrance trigger */
+      opacity: 0;
+      transform: translateY(12px);
+      animation: cardEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    }
+
+    /* Card background media layers */
+    .card-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .card-plate {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: right bottom;
+      display: block;
+      transition: opacity 0.6s ease;
+    }
+
+    .card-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: right bottom;
+      opacity: 0; /* Fades in on loadeddata */
+      transition: opacity 0.8s ease-in-out;
+      will-change: opacity;
+    }
+
+    .card-video.is-loaded {
+      opacity: 0.8; /* 80% opacity requirement */
+    }
+
+    /* Dark vignette overlay guaranteeing pristine text contrast over smoke */
+    .card-vignette {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.5) 60%, rgba(0, 0, 0, 0.25) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Card foreground content */
+    .card-content {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: calc(840 * var(--u));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cta-headline {
+      font-size: clamp(26px, calc(34 * var(--u)), 38px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      line-height: 1.15;
+      margin-bottom: clamp(10px, calc(14 * var(--u)), 18px);
+      
+      /* Entrance sequence */
+      opacity: 0;
+      transform: translateY(20px);
+      animation: titleRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+    }
+
+    .cta-sub {
+      font-size: clamp(14px, calc(16 * var(--u)), 17.5px);
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.5;
+      max-width: 620px;
+      margin-bottom: clamp(22px, calc(30 * var(--u)), 38px);
+      
+      /* Entrance sequence */
+      opacity: 0;
+      animation: copyFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+    }
+
+    /* Waitlist form pill */
+    .waitlist-form {
+      width: 100%;
+      max-width: clamp(340px, calc(460 * var(--u)), 500px);
+      position: relative;
+      
+      /* Entrance sequence */
+      opacity: 0;
+      transform: scale(0.94);
+      animation: formExpand 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+    }
+
+    .pill-wrapper {
+      width: 100%;
+      background: var(--input-fill);
+      border: 1px solid var(--input-border);
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      padding: 5px 6px 5px clamp(16px, calc(22 * var(--u)), 24px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45),
+                  0 0 0 1px rgba(255, 255, 255, 0.04);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .pill-wrapper:focus-within {
+      border-color: var(--input-border-focus);
+      box-shadow: 0 4px 25px rgba(244, 118, 104, 0.15),
+                  0 0 0 2px rgba(255, 255, 255, 0.12);
+    }
+
+    .waitlist-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: clamp(13px, calc(14.5 * var(--u)), 15px);
+      color: #ffffff;
+      padding: 8px 10px 8px 0;
+    }
+
+    .waitlist-input::placeholder {
+      color: var(--placeholder);
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .waitlist-input:focus::placeholder {
+      opacity: 0.6;
+    }
+
+    /* Inset coral "Get Free Access" pill button */
+    .waitlist-btn {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      border: none;
+      outline: none;
+      border-radius: 9999px;
+      padding: clamp(10px, calc(12 * var(--u)), 14px) clamp(16px, calc(24 * var(--u)), 28px);
+      font-family: inherit;
+      font-size: clamp(12.5px, calc(13.5 * var(--u)), 14.5px);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      
+      /* Soft inner highlight & outer glow */
+      box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.45),
+                  0 2px 10px rgba(240, 96, 90, 0.35);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.25s ease,
+                  filter 0.2s ease;
+      
+      /* Entrance sequence */
+      opacity: 0;
+      transform: scale(0.85);
+      animation: buttonPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s forwards;
+    }
+
+    .waitlist-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6),
+                  0 6px 24px rgba(240, 96, 90, 0.55);
+      filter: brightness(1.05);
+    }
+
+    .waitlist-btn:active {
+      transform: translateY(0);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                  0 2px 8px rgba(240, 96, 90, 0.4);
+    }
+
+    .waitlist-btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    /* Success confirmation state */
+    .confirmation-msg {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(240, 96, 90, 0.12);
+      border: 1px solid rgba(244, 118, 104, 0.5);
+      border-radius: 9999px;
+      padding: 12px 24px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .confirmation-msg.active {
+      display: flex;
+    }
+
+    .check-icon {
+      width: 18px;
+      height: 18px;
+      color: #FF8A73;
+    }
+
+    /* Error Shake micro-interaction */
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: inputShake 0.4s ease-in-out;
+      border-color: #F0605A !important;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       Directly underneath the card with identical side alignment
+       ========================================================================== */
+    .vexor-footer {
+      width: 100%;
+      max-width: var(--card-max-w);
+      margin-top: clamp(28px, calc(40 * var(--u)), 48px);
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+    }
+
+    .footer-columns {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: clamp(30px, calc(60 * var(--u)), 100px);
+      align-items: start;
+      padding-bottom: clamp(24px, calc(32 * var(--u)), 36px);
+    }
+
+    /* Left column */
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .vexor-mark-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      
+      /* Entrance sequence */
+      opacity: 0;
+      animation: footerMarkFade 0.8s ease 1s forwards;
+    }
+
+    /* Three-slash "W"-like Vexor mark */
+    .vexor-mark-svg {
+      width: 32px;
+      height: 24px;
+      overflow: visible;
+    }
+
+    .footer-copy {
+      font-size: clamp(13px, calc(13.8 * var(--u)), 14.5px);
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.65);
+      max-width: 540px;
+      margin-top: clamp(12px, calc(16 * var(--u)), 20px);
+      letter-spacing: -0.01em;
+    }
+
+    /* Right column */
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .contact-heading {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 6px;
+    }
+
+    .phone-link {
+      font-size: clamp(15px, calc(16.5 * var(--u)), 18px);
+      font-weight: 500;
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+      position: relative;
+      display: inline-block;
+      transition: color 0.2s ease;
+    }
+
+    .phone-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #ffffff;
+      transition: width 0.25s ease;
+    }
+
+    .phone-link:hover::after {
+      width: 100%;
+    }
+
+    .phone-link:hover {
+      color: #FF8A73;
+    }
+
+    .address-block {
+      font-size: clamp(13px, calc(13.5 * var(--u)), 14px);
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.65);
+      font-style: normal;
+    }
+
+    /* Thin divider rule */
+    .footer-rule {
+      width: 100%;
+      height: 1px;
+      background: var(--divider);
+      border: none;
+      margin: 0;
+    }
+
+    /* Bottom copyright and contact bar */
+    .footer-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: clamp(16px, calc(20 * var(--u)), 24px);
+      font-size: clamp(12px, calc(12.8 * var(--u)), 13.5px);
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .email-link {
+      color: #ffffff;
+      text-decoration: none;
+      position: relative;
+      margin-left: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .email-link::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #ffffff;
+      transition: width 0.25s ease;
+    }
+
+    .email-link:hover::after {
+      width: 100%;
+    }
+
+    .email-link:hover {
+      color: #FF8A73;
+    }
+
+    /* ==========================================================================
+       CSS ANIMATION KEYFRAMES
+       ========================================================================== */
+    @keyframes cardEntrance {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes titleRise {
+      0% { opacity: 0; transform: translateY(22px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes copyFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes formExpand {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes buttonPop {
+      0% { opacity: 0; transform: scale(0.85); }
+      70% { transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes footerMarkFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       RESPONSIVE REFERENCE BOXES (Tablet: 768px, Mobile: 390px)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .footer-columns {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .footer-right {
+        align-items: flex-start;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .top-bar {
+        flex-direction: row;
+      }
+
+      .brand-name {
+        display: none;
+      }
+
+      .footer-bottom-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .pill-wrapper {
+        padding: 4px 4px 4px 16px;
+      }
+
+      .waitlist-btn {
+        padding: 10px 16px;
+      }
+    }
+
+    /* ==========================================================================
+       REDUCED MOTION PREFERENCE
+       Static view with no video playback per specification
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      .cta-card, .cta-headline, .cta-sub, .waitlist-form, .waitlist-btn, .vexor-mark-wrap {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .card-video {
+        display: none !important;
+      }
+
+      .card-plate {
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="vexor-root" id="vexorApp">
+    
+    <!-- Minimal Brand & Status Header -->
+    <header class="top-bar">
+      <a href="#" class="brand-group" aria-label="Vexor Global Payments">
+        <svg class="vexor-mark-svg" width="28" height="20" viewBox="0 0 34 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- 3-slash "W"-like dynamic mark -->
+          <path d="M4.5 1.5L0.5 22.5H5.8L9.8 1.5H4.5Z" fill="url(#vexorGrad1)"/>
+          <path d="M16 1.5L12 22.5H17.3L21.3 1.5H16Z" fill="#FFFFFF"/>
+          <path d="M27.5 1.5L23.5 22.5H28.8L32.8 1.5H27.5Z" fill="url(#vexorGrad2)"/>
+          <defs>
+            <linearGradient id="vexorGrad1" x1="0.5" y1="1.5" x2="9.8" y2="22.5" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FF8A73"/>
+              <stop offset="1" stop-color="#F0605A"/>
+            </linearGradient>
+            <linearGradient id="vexorGrad2" x1="23.5" y1="1.5" x2="32.8" y2="22.5" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FFFFFF"/>
+              <stop offset="1" stop-color="#FF8A73"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="brand-name">Vexor</span>
+        <span class="badge-status"><span class="pulse-dot"></span> 38 Currencies Live</span>
+      </a>
+
+      <!-- Opt-in Synthesized Web Audio Toggle -->
+      <button class="audio-toggle-btn" id="audioToggle" aria-label="Toggle synthesized feedback audio">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path id="audioWavePath" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <span id="audioStatusText">Sound: Off</span>
+      </button>
+    </header>
+
+    <!-- Swirling Coral Smoke CTA Card -->
+    <section class="cta-card" id="signupCard" aria-labelledby="ctaTitle">
+      <div class="card-media">
+        <!-- Still Plate WebP -->
+        <img 
+          class="card-plate" 
+          id="plateImg"
+          src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/03c58212-3a59-4c80-b19d-30d05a174563.webp" 
+          alt="Abstract swirling coral, pink and crimson smoke background"
+          loading="eager"
+        >
+        
+        <!-- Seamless Loop Video (5s, muted, playsinline, loop) -->
+        <video 
+          class="card-video" 
+          id="loopVideo" 
+          src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/f6f4ec49-d5dd-4893-8eb4-fa0f932aceaf.mp4" 
+          autoplay 
+          loop 
+          muted 
+          playsinline 
+          aria-hidden="true">
+        </video>
+        
+        <!-- Dark Vignette Overlay for High Text Legibility -->
+        <div class="card-vignette" aria-hidden="true"></div>
+      </div>
+
+      <div class="card-content">
+        <h1 class="cta-headline" id="ctaTitle">Get your Vexor Account</h1>
+        
+        <p class="cta-sub">
+          Join 200+ businesses like yours, powering their global<br>transactions with Vexor.
+        </p>
+
+        <!-- Waitlist Form Pill -->
+        <form class="waitlist-form" id="waitlistForm" novalidate>
+          <div class="pill-wrapper" id="pillWrapper">
+            <label for="emailInput" class="sr-only" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);">Email address</label>
+            <input 
+              type="email" 
+              id="emailInput" 
+              class="waitlist-input" 
+              placeholder="Enter your email to join the waitlist" 
+              required
+              autocomplete="email"
+              spellcheck="false"
+            >
+            <button type="submit" class="waitlist-btn" id="submitBtn">
+              <span>Get Free Access</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div class="confirmation-msg" id="confirmationBadge" role="status" aria-live="polite">
+            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>You're on the list — #248 in queue. Welcome to Vexor.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Footer Underneath Card with Identical Margins -->
+    <footer class="vexor-footer" id="vexorFooter">
+      <div class="footer-columns">
+        <!-- Left Column: Vexor Mark & Global Payment Details -->
+        <div class="footer-left">
+          <a href="#" class="vexor-mark-wrap" aria-label="Vexor home">
+            <svg class="vexor-mark-svg" width="34" height="24" viewBox="0 0 34 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4.5 1.5L0.5 22.5H5.8L9.8 1.5H4.5Z" fill="url(#footGrad1)"/>
+              <path d="M16 1.5L12 22.5H17.3L21.3 1.5H16Z" fill="#FFFFFF"/>
+              <path d="M27.5 1.5L23.5 22.5H28.8L32.8 1.5H27.5Z" fill="url(#footGrad2)"/>
+              <defs>
+                <linearGradient id="footGrad1" x1="0.5" y1="1.5" x2="9.8" y2="22.5" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FF8A73"/>
+                  <stop offset="1" stop-color="#F0605A"/>
+                </linearGradient>
+                <linearGradient id="footGrad2" x1="23.5" y1="1.5" x2="32.8" y2="22.5" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FFFFFF"/>
+                  <stop offset="1" stop-color="#FF8A73"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </a>
+          <p class="footer-copy">
+            Get paid for free from countries in the EU, Asia, and the US. There are no deposit charges. Create an account in your preferred currency and share the details to get paid. We make it easy to go international.
+          </p>
+        </div>
+
+        <!-- Right Column: Contact Us, Phone & Physical Address -->
+        <div class="footer-right">
+          <span class="contact-heading">Contact Us</span>
+          <a href="tel:+442079460321" class="phone-link">+44 20 7946 0321</a>
+          <address class="address-block">
+            Vexor Labs Ltd,<br>
+            12 Harbour Row,<br>
+            Bristol BS1 5TT, UK
+          </address>
+        </div>
+      </div>
+
+      <!-- Thin 20% White Divider Rule -->
+      <hr class="footer-rule" aria-hidden="true">
+
+      <!-- Bottom Bar: Copyright & Email Link -->
+      <div class="footer-bottom-bar">
+        <span>Copyright &copy; Vexor Labs. 2025. All Rights Reserved.</span>
+        <span>Email us: <a href="mailto:hello@vexor.example" class="email-link">hello@vexor.example</a></span>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Vanilla Script: Video fade-in, form validation, and Web Audio feedback -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Video loadeddata fade-in logic
+      const video = document.getElementById('loopVideo');
+      if (video) {
+        if (video.readyState >= 2) {
+          video.classList.add('is-loaded');
+        } else {
+          video.addEventListener('loadeddata', function () {
+            video.classList.add('is-loaded');
+          }, { once: true });
+        }
+      }
+
+      // 2. Synthesized Web Audio feedback (opt-in)
+      let audioCtx = null;
+      let isAudioEnabled = false;
+      const audioBtn = document.getElementById('audioToggle');
+      const audioStatusText = document.getElementById('audioStatusText');
+      const audioWavePath = document.getElementById('audioWavePath');
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            audioCtx = new AudioContext();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.08) {
+        if (!isAudioEnabled || !audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+          
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {
+          // Audio safe fail
+        }
+      }
+
+      function playSuccessChime() {
+        if (!isAudioEnabled || !audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 chord
+        notes.forEach((freq, idx) => {
+          setTimeout(() => {
+            playTone(freq, 0.45, 'sine', 0.07);
+          }, idx * 75);
+        });
+      }
+
+      function playErrorSound() {
+        if (!isAudioEnabled || !audioCtx) return;
+        playTone(180, 0.25, 'triangle', 0.08);
+      }
+
+      if (audioBtn) {
+        audioBtn.addEventListener('click', function () {
+          initAudio();
+          isAudioEnabled = !isAudioEnabled;
+          audioStatusText.textContent = isAudioEnabled ? 'Sound: On' : 'Sound: Off';
+          audioWavePath.style.opacity = isAudioEnabled ? '1' : '0.3';
+          audioBtn.style.borderColor = isAudioEnabled ? 'rgba(244,118,104,0.6)' : 'rgba(255,255,255,0.15)';
+          if (isAudioEnabled) {
+            playTone(659.25, 0.2, 'sine', 0.05);
+          }
+        });
+      }
+
+      // 3. Interactive Waitlist Form Handling
+      const form = document.getElementById('waitlistForm');
+      const emailInput = document.getElementById('emailInput');
+      const pillWrapper = document.getElementById('pillWrapper');
+      const confirmationBadge = document.getElementById('confirmationBadge');
+
+      if (form && emailInput && pillWrapper) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const email = emailInput.value.trim();
+          const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+          if (!emailPattern.test(email)) {
+            // Error shake feedback
+            pillWrapper.classList.remove('shake');
+            void pillWrapper.offsetWidth; // re-flow
+            pillWrapper.classList.add('shake');
+            emailInput.focus();
+            playErrorSound();
+            return;
+          }
+
+          // Valid submission sequence
+          playSuccessChime();
+          pillWrapper.style.transition = 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+          pillWrapper.style.opacity = '0';
+          pillWrapper.style.transform = 'scale(0.95)';
+          
+          setTimeout(() => {
+            pillWrapper.style.display = 'none';
+            confirmationBadge.classList.add('active');
+          }, 280);
+        });
+
+        // Clear shake on input
+        emailInput.addEventListener('input', function () {
+          pillWrapper.classList.remove('shake');
+        });
+      }
+
+    })();
+  </script>
+</body>
+</html>

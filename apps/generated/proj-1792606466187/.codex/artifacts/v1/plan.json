@@ -1,0 +1,1144 @@
+{
+  "app_name": "HabitPulse",
+  "tagline": "Build consistent daily routines, maintain streaks, and achieve milestones.",
+  "stack": {
+    "frontend": "React, TailwindCSS, Lucide Icons, Recharts",
+    "backend": "FastAPI, Python 3.11+",
+    "database": "PostgreSQL, SQLAlchemy, Alembic",
+    "auth": "JWT Bearer tokens with Role-Based Access Control",
+    "storage": "Local / S3 Compatible CSV Export and Import"
+  },
+  "entities": [
+    {
+      "name": "User",
+      "table_name": "users",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "UUID primary key"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Unique user email address"
+        },
+        {
+          "name": "password_hash",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Hashed password string"
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": true,
+          "default": "user",
+          "description": "Role: user or admin"
+        },
+        {
+          "name": "skip_tokens_remaining",
+          "type": "integer",
+          "required": true,
+          "default": 3,
+          "description": "Monthly skip token balance"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "required": true,
+          "default": true,
+          "description": "Account active status"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "default": null,
+          "description": "Creation timestamp"
+        }
+      ],
+      "relationships": [
+        "habits",
+        "check_ins",
+        "notifications",
+        "audit_logs"
+      ],
+      "description": "Registered system users with authentication and roles."
+    },
+    {
+      "name": "Habit",
+      "table_name": "habits",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "UUID primary key"
+        },
+        {
+          "name": "user_id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Owner user ID"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Habit title"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true,
+          "default": "General",
+          "description": "Category group"
+        },
+        {
+          "name": "frequency",
+          "type": "string",
+          "required": true,
+          "default": "daily",
+          "description": "Scheduled frequency"
+        },
+        {
+          "name": "reminder_time",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Notification reminder time HH:MM"
+        },
+        {
+          "name": "current_streak",
+          "type": "integer",
+          "required": true,
+          "default": 0,
+          "description": "Current active streak count"
+        },
+        {
+          "name": "longest_streak",
+          "type": "integer",
+          "required": true,
+          "default": 0,
+          "description": "Historical max streak count"
+        },
+        {
+          "name": "archived",
+          "type": "boolean",
+          "required": true,
+          "default": false,
+          "description": "Archived status"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "default": null,
+          "description": "Creation timestamp"
+        }
+      ],
+      "relationships": [
+        "user",
+        "check_ins"
+      ],
+      "description": "User-defined daily habits with categories and schedules."
+    },
+    {
+      "name": "CheckInRecord",
+      "table_name": "check_in_records",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "UUID primary key"
+        },
+        {
+          "name": "habit_id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Associated habit ID"
+        },
+        {
+          "name": "user_id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Owner user ID"
+        },
+        {
+          "name": "date",
+          "type": "date",
+          "required": true,
+          "default": null,
+          "description": "Calendar date of check-in"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Values: 'yes', 'no', 'skipped'"
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Optional notes or reflections"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "default": null,
+          "description": "Creation timestamp"
+        }
+      ],
+      "relationships": [
+        "habit",
+        "user"
+      ],
+      "description": "Daily Yes/No status per habit per date."
+    },
+    {
+      "name": "Notification",
+      "table_name": "notifications",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "UUID primary key"
+        },
+        {
+          "name": "user_id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Recipient user ID"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Notification title"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Notification body"
+        },
+        {
+          "name": "is_read",
+          "type": "boolean",
+          "required": true,
+          "default": false,
+          "description": "Read status"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "default": null,
+          "description": "Creation timestamp"
+        }
+      ],
+      "relationships": [
+        "user"
+      ],
+      "description": "In-app notifications and milestone alerts."
+    },
+    {
+      "name": "ActivityLog",
+      "table_name": "activity_logs",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "UUID primary key"
+        },
+        {
+          "name": "user_id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Actor user ID"
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Action performed"
+        },
+        {
+          "name": "entity_type",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Target entity"
+        },
+        {
+          "name": "details",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "JSON metadata"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "default": null,
+          "description": "Timestamp"
+        }
+      ],
+      "relationships": [
+        "user"
+      ],
+      "description": "Immutable ledger of user actions and audit trail."
+    }
+  ],
+  "api_endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "summary": "Register a new user account",
+      "request_model": "UserRegisterRequest",
+      "response_model": "UserResponse",
+      "auth_required": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "summary": "Authenticate user with email and password",
+      "request_model": "LoginRequest",
+      "response_model": "TokenResponse",
+      "auth_required": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/password-reset",
+      "summary": "Request self-serve password reset email",
+      "request_model": "PasswordResetRequest",
+      "response_model": "MessageResponse",
+      "auth_required": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/habits",
+      "summary": "List user habits with filters, search, and sort",
+      "request_model": null,
+      "response_model": "List[HabitResponse]",
+      "auth_required": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/habits",
+      "summary": "Create a new habit with validation and auto-clean",
+      "request_model": "HabitCreateRequest",
+      "response_model": "HabitResponse",
+      "auth_required": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/habits/{id}",
+      "summary": "Update an existing habit",
+      "request_model": "HabitUpdateRequest",
+      "response_model": "HabitResponse",
+      "auth_required": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/habits/{id}",
+      "summary": "Remove a habit record",
+      "request_model": null,
+      "response_model": "MessageResponse",
+      "auth_required": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/check-ins",
+      "summary": "Record daily Yes/No check-in with duplicate detection",
+      "request_model": "CheckInCreateRequest",
+      "response_model": "CheckInResponse",
+      "auth_required": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/check-ins/skip",
+      "summary": "Apply a skip token for a missed day",
+      "request_model": "SkipTokenRequest",
+      "response_model": "CheckInResponse",
+      "auth_required": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/metrics",
+      "summary": "Fetch executive dashboard KPIs and counters",
+      "request_model": null,
+      "response_model": "DashboardMetricsResponse",
+      "auth_required": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/analytics/trends",
+      "summary": "Fetch trend charts data for weekly and monthly periods",
+      "request_model": null,
+      "response_model": "TrendAnalyticsResponse",
+      "auth_required": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/analytics/monthly-summary",
+      "summary": "Fetch aggregated monthly summary breakdown",
+      "request_model": null,
+      "response_model": "MonthlySummaryResponse",
+      "auth_required": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/import/csv",
+      "summary": "Upload and process CSV habit data",
+      "request_model": "CSVImportRequest",
+      "response_model": "ImportResultResponse",
+      "auth_required": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/export/csv",
+      "summary": "Export filtered check-in dataset as CSV",
+      "request_model": null,
+      "response_model": "FileResponse",
+      "auth_required": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications",
+      "summary": "Fetch user in-app notification feed",
+      "request_model": null,
+      "response_model": "List[NotificationResponse]",
+      "auth_required": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/activity-logs",
+      "summary": "Fetch chronological activity feed",
+      "request_model": null,
+      "response_model": "List[ActivityLogResponse]",
+      "auth_required": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/users",
+      "summary": "Admin panel user management list",
+      "request_model": null,
+      "response_model": "List[AdminUserResponse]",
+      "auth_required": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/audit-logs",
+      "summary": "Fetch immutable system audit log",
+      "request_model": null,
+      "response_model": "List[AuditLogResponse]",
+      "auth_required": true
+    }
+  ],
+  "pages": [
+    {
+      "id": "login",
+      "title": "Sign In",
+      "route": "/login",
+      "primary_job": "Authenticate user via email and password",
+      "key_components": [
+        "LoginForm",
+        "PasswordResetLink",
+        "ThemeToggle"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Executive Dashboard",
+      "route": "/dashboard",
+      "primary_job": "Display executive overview with key metrics, streak counters, and active tasks",
+      "key_components": [
+        "KpiCards",
+        "StreakCounter",
+        "QuickCheckInGrid",
+        "RecentActivityFeed"
+      ]
+    },
+    {
+      "id": "habits",
+      "title": "Habits Manager",
+      "route": "/habits",
+      "primary_job": "Add, edit, search, filter, and view habits in table or card format",
+      "key_components": [
+        "SearchBar",
+        "CategoryFilter",
+        "MultiColumnSort",
+        "TableView",
+        "CardView",
+        "HabitModal"
+      ]
+    },
+    {
+      "id": "analytics",
+      "title": "Analytics & Trends",
+      "route": "/analytics",
+      "primary_job": "Visualize consistency through trend charts and monthly summaries",
+      "key_components": [
+        "TrendLineChart",
+        "BarChartSummary",
+        "MonthlySummaryTable",
+        "ExportCsvButton"
+      ]
+    },
+    {
+      "id": "import_export",
+      "title": "Data Import & Export",
+      "route": "/import-export",
+      "primary_job": "Upload CSV datasets and export filtered history",
+      "key_components": [
+        "CsvDropzone",
+        "ImportValidationSummary",
+        "ExportConfigurator"
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications & Milestones",
+      "route": "/notifications",
+      "primary_job": "Review in-app notification feed and milestone alerts",
+      "key_components": [
+        "NotificationFeedList",
+        "MilestoneBadgeGrid",
+        "MarkAsReadAction"
+      ]
+    },
+    {
+      "id": "admin",
+      "title": "Admin Panel",
+      "route": "/admin",
+      "primary_job": "Manage registered users, roles, system health metrics, and audit logs",
+      "key_components": [
+        "UserManagementTable",
+        "RoleSelector",
+        "SystemHealthCard",
+        "AuditLogStream"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "daily_checkin_streak_flow",
+      "name": "Daily Habit Check-in & Streak Calculation",
+      "description": "Records daily Yes/No check-in, verifies duplicates, updates current and longest streaks, and triggers milestone notification if applicable.",
+      "trigger": "User submits Yes/No check-in for a habit",
+      "steps": [
+        {
+          "step_id": "s1",
+          "label": "Submit Check-in",
+          "action": "User selects Yes or No for a date",
+          "actor": "user"
+        },
+        {
+          "step_id": "s2",
+          "label": "Validate Duplicate",
+          "action": "System checks if record exists for calendar date",
+          "actor": "system"
+        },
+        {
+          "step_id": "s3",
+          "label": "Calculate Streak",
+          "action": "System updates current streak or resets on missed day",
+          "actor": "system"
+        },
+        {
+          "step_id": "s4",
+          "label": "Milestone Check",
+          "action": "System checks if streak hits milestone (7, 30, 100 days)",
+          "actor": "system"
+        },
+        {
+          "step_id": "s5",
+          "label": "Notify User",
+          "action": "Dispatch in-app push notification for milestone",
+          "actor": "system"
+        }
+      ],
+      "nodes": [
+        {
+          "node_id": "n1",
+          "label": "Check-in Submitted",
+          "node_type": "trigger",
+          "description": "",
+          "inputs": {
+            "habit_id": "string",
+            "date": "date",
+            "status": "string"
+          },
+          "outputs": {
+            "payload": "object"
+          },
+          "implemented_by": "POST /api/check-ins"
+        },
+        {
+          "node_id": "n2",
+          "label": "Duplicate Prevention Check",
+          "node_type": "decision",
+          "description": "",
+          "inputs": {
+            "payload": "object"
+          },
+          "outputs": {
+            "is_duplicate": "boolean"
+          },
+          "implemented_by": "POST /api/check-ins"
+        },
+        {
+          "node_id": "n3",
+          "label": "Update Streak & Metrics",
+          "node_type": "transformation",
+          "description": "",
+          "inputs": {
+            "status": "string",
+            "current_streak": "integer"
+          },
+          "outputs": {
+            "new_streak": "integer",
+            "milestone_reached": "boolean"
+          },
+          "implemented_by": "POST /api/check-ins"
+        },
+        {
+          "node_id": "n4",
+          "label": "Send Milestone Alert",
+          "node_type": "integration",
+          "description": "",
+          "inputs": {
+            "milestone_reached": "boolean",
+            "user_id": "string"
+          },
+          "outputs": {
+            "notification_sent": "boolean"
+          },
+          "implemented_by": "POST /api/check-ins"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "n1",
+          "to_node": "n2",
+          "condition": null
+        },
+        {
+          "from_node": "n2",
+          "to_node": "n3",
+          "condition": "is_duplicate == false"
+        },
+        {
+          "from_node": "n3",
+          "to_node": "n4",
+          "condition": "milestone_reached == true"
+        }
+      ]
+    }
+  ],
+  "design_brief": {
+    "palette": {
+      "primary": "#4F46E5",
+      "primary_hover": "#4338CA",
+      "accent": "#10B981",
+      "background": "#0F172A",
+      "surface": "#1E293B",
+      "text": "#F8FAFC",
+      "muted": "#94A3B8",
+      "border": "#334155"
+    },
+    "typography": {
+      "font_family": "Inter, system-ui, sans-serif",
+      "heading_weight": "700",
+      "body_weight": "400"
+    },
+    "density": "comfortable",
+    "radius_class": "rounded-xl",
+    "motion_feel": "smooth, fluid, responsive",
+    "copy_voice": "motivational, clean, focused, supportive, modern",
+    "avoid": [
+      "cluttered layouts",
+      "low contrast text",
+      "stale stock photos",
+      "unformatted raw database outputs"
+    ]
+  },
+  "feature_map": [
+    {
+      "feature_id": "f_auth",
+      "feature_name": "User accounts (Sign in with email and password)",
+      "implemented_in_entities": [
+        "User"
+      ],
+      "implemented_in_endpoints": [
+        "POST /api/auth/register",
+        "POST /api/auth/login"
+      ],
+      "implemented_in_pages": [
+        "login"
+      ],
+      "acceptance_criteria": [
+        "Users can register with valid email and password.",
+        "Login successfully returns secure JWT token."
+      ]
+    },
+    {
+      "feature_id": "f_roles",
+      "feature_name": "Roles & permissions",
+      "implemented_in_entities": [
+        "User"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/admin/users"
+      ],
+      "implemented_in_pages": [
+        "admin"
+      ],
+      "acceptance_criteria": [
+        "Admins can manage user roles and view system records.",
+        "Standard users are restricted to their personal data."
+      ]
+    },
+    {
+      "feature_id": "f_pwd_reset",
+      "feature_name": "Password reset",
+      "implemented_in_entities": [
+        "User"
+      ],
+      "implemented_in_endpoints": [
+        "POST /api/auth/password-reset"
+      ],
+      "implemented_in_pages": [
+        "login"
+      ],
+      "acceptance_criteria": [
+        "Users can request a self-serve password reset email link."
+      ]
+    },
+    {
+      "feature_id": "f_add_edit",
+      "feature_name": "Add & edit records",
+      "implemented_in_entities": [
+        "Habit",
+        "CheckInRecord"
+      ],
+      "implemented_in_endpoints": [
+        "POST /api/habits",
+        "PUT /api/habits/{id}",
+        "DELETE /api/habits/{id}"
+      ],
+      "implemented_in_pages": [
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "Users can create, view, update, and remove habits."
+      ]
+    },
+    {
+      "feature_id": "f_req_fields",
+      "feature_name": "Required fields",
+      "implemented_in_entities": [
+        "Habit",
+        "CheckInRecord"
+      ],
+      "implemented_in_endpoints": [
+        "POST /api/habits",
+        "POST /api/check-ins"
+      ],
+      "implemented_in_pages": [
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "Validation prevents submitting forms with missing critical fields."
+      ]
+    },
+    {
+      "feature_id": "f_validation",
+      "feature_name": "Field validation",
+      "implemented_in_entities": [
+        "User",
+        "Habit"
+      ],
+      "implemented_in_endpoints": [
+        "POST /api/auth/register",
+        "POST /api/habits"
+      ],
+      "implemented_in_pages": [
+        "login",
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "Email formats and numeric frequencies are strictly verified."
+      ]
+    },
+    {
+      "feature_id": "f_dupe",
+      "feature_name": "Duplicate detection",
+      "implemented_in_entities": [
+        "CheckInRecord"
+      ],
+      "implemented_in_endpoints": [
+        "POST /api/check-ins"
+      ],
+      "implemented_in_pages": [
+        "dashboard"
+      ],
+      "acceptance_criteria": [
+        "Only one check-in record per habit per calendar date is permitted."
+      ]
+    },
+    {
+      "feature_id": "f_change_history",
+      "feature_name": "Change history",
+      "implemented_in_entities": [
+        "ActivityLog"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/activity-logs"
+      ],
+      "implemented_in_pages": [
+        "dashboard",
+        "admin"
+      ],
+      "acceptance_criteria": [
+        "Past revisions and user modifications are logged."
+      ]
+    },
+    {
+      "feature_id": "f_search",
+      "feature_name": "Search",
+      "implemented_in_entities": [
+        "Habit"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/habits"
+      ],
+      "implemented_in_pages": [
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "Users can instantly search habits by title or category."
+      ]
+    },
+    {
+      "feature_id": "f_filters",
+      "feature_name": "Filters",
+      "implemented_in_entities": [
+        "Habit",
+        "CheckInRecord"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/habits"
+      ],
+      "implemented_in_pages": [
+        "habits",
+        "analytics"
+      ],
+      "acceptance_criteria": [
+        "Filter data by status, date range, or category."
+      ]
+    },
+    {
+      "feature_id": "f_sort",
+      "feature_name": "Multi-column sort",
+      "implemented_in_entities": [
+        "Habit"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/habits"
+      ],
+      "implemented_in_pages": [
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "Sort tables by clicking column headers."
+      ]
+    },
+    {
+      "feature_id": "f_categories",
+      "feature_name": "Categories",
+      "implemented_in_entities": [
+        "Habit"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/habits",
+        "POST /api/habits"
+      ],
+      "implemented_in_pages": [
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "Group related habits into structured categories."
+      ]
+    },
+    {
+      "feature_id": "f_table_view",
+      "feature_name": "Table view",
+      "implemented_in_entities": [
+        "Habit"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/habits"
+      ],
+      "implemented_in_pages": [
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "Standard spreadsheet tabular data view."
+      ]
+    },
+    {
+      "feature_id": "f_card_view",
+      "feature_name": "Card view",
+      "implemented_in_entities": [
+        "Habit"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/habits"
+      ],
+      "implemented_in_pages": [
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "Display records as visual media cards."
+      ]
+    },
+    {
+      "feature_id": "f_dashboard",
+      "feature_name": "Dashboard",
+      "implemented_in_entities": [
+        "Habit",
+        "CheckInRecord"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/dashboard/metrics"
+      ],
+      "implemented_in_pages": [
+        "dashboard"
+      ],
+      "acceptance_criteria": [
+        "Executive overview with key metrics and counters."
+      ]
+    },
+    {
+      "feature_id": "f_trend_charts",
+      "feature_name": "Trend charts",
+      "implemented_in_entities": [
+        "CheckInRecord"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/analytics/trends"
+      ],
+      "implemented_in_pages": [
+        "analytics"
+      ],
+      "acceptance_criteria": [
+        "Interactive line and bar charts tracking metrics."
+      ]
+    },
+    {
+      "feature_id": "f_monthly_summary",
+      "feature_name": "Monthly summary",
+      "implemented_in_entities": [
+        "CheckInRecord"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/analytics/monthly-summary"
+      ],
+      "implemented_in_pages": [
+        "analytics"
+      ],
+      "acceptance_criteria": [
+        "Aggregated breakdown of totals by calendar month."
+      ]
+    },
+    {
+      "feature_id": "f_import_csv",
+      "feature_name": "Import from CSV",
+      "implemented_in_entities": [
+        "Habit"
+      ],
+      "implemented_in_endpoints": [
+        "POST /api/import/csv"
+      ],
+      "implemented_in_pages": [
+        "import_export"
+      ],
+      "acceptance_criteria": [
+        "Upload CSV or Excel spreadsheets to seed records."
+      ]
+    },
+    {
+      "feature_id": "f_export_csv",
+      "feature_name": "Export to CSV",
+      "implemented_in_entities": [
+        "CheckInRecord"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/export/csv"
+      ],
+      "implemented_in_pages": [
+        "analytics",
+        "import_export"
+      ],
+      "acceptance_criteria": [
+        "Download filtered datasets as spreadsheet files."
+      ]
+    },
+    {
+      "feature_id": "f_notifications",
+      "feature_name": "In-app notifications",
+      "implemented_in_entities": [
+        "Notification"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/notifications"
+      ],
+      "implemented_in_pages": [
+        "notifications",
+        "dashboard"
+      ],
+      "acceptance_criteria": [
+        "Bell icon alert feed for important system events."
+      ]
+    },
+    {
+      "feature_id": "f_activity_feed",
+      "feature_name": "Activity feed",
+      "implemented_in_entities": [
+        "ActivityLog"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/activity-logs"
+      ],
+      "implemented_in_pages": [
+        "dashboard"
+      ],
+      "acceptance_criteria": [
+        "Chronological log of updates and changes."
+      ]
+    },
+    {
+      "feature_id": "f_auto_clean",
+      "feature_name": "Auto-clean data",
+      "implemented_in_entities": [
+        "Habit",
+        "CheckInRecord"
+      ],
+      "implemented_in_endpoints": [
+        "POST /api/habits"
+      ],
+      "implemented_in_pages": [
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "Trim whitespace and standardize dates on entry."
+      ]
+    },
+    {
+      "feature_id": "f_dark_mode",
+      "feature_name": "Dark mode",
+      "implemented_in_entities": [],
+      "implemented_in_endpoints": [],
+      "implemented_in_pages": [
+        "dashboard",
+        "habits",
+        "analytics",
+        "admin"
+      ],
+      "acceptance_criteria": [
+        "Toggle between light and dark visual color schemes."
+      ]
+    },
+    {
+      "feature_id": "f_mobile_layout",
+      "feature_name": "Mobile-friendly layout",
+      "implemented_in_entities": [],
+      "implemented_in_endpoints": [],
+      "implemented_in_pages": [
+        "dashboard",
+        "habits",
+        "analytics",
+        "admin"
+      ],
+      "acceptance_criteria": [
+        "Responsive navigation drawer and touch targets."
+      ]
+    },
+    {
+      "feature_id": "f_a11y",
+      "feature_name": "Accessibility mode",
+      "implemented_in_entities": [],
+      "implemented_in_endpoints": [],
+      "implemented_in_pages": [
+        "dashboard",
+        "habits"
+      ],
+      "acceptance_criteria": [
+        "High contrast and enhanced keyboard navigation focus."
+      ]
+    },
+    {
+      "feature_id": "f_audit_log",
+      "feature_name": "Audit log",
+      "implemented_in_entities": [
+        "ActivityLog"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/admin/audit-logs"
+      ],
+      "implemented_in_pages": [
+        "admin"
+      ],
+      "acceptance_criteria": [
+        "Immutable log of user logins and system changes."
+      ]
+    },
+    {
+      "feature_id": "f_admin_panel",
+      "feature_name": "Admin panel",
+      "implemented_in_entities": [
+        "User",
+        "ActivityLog"
+      ],
+      "implemented_in_endpoints": [
+        "GET /api/admin/users",
+        "GET /api/admin/audit-logs"
+      ],
+      "implemented_in_pages": [
+        "admin"
+      ],
+      "acceptance_criteria": [
+        "Manage registered users, settings, and health metrics."
+      ]
+    }
+  ]
+}

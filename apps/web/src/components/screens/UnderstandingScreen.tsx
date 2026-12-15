@@ -67,8 +67,9 @@ export const UnderstandingScreen: React.FC = () => {
   };
 
   const handleCompileDirectly = async () => {
-    const success = await compileWorkflow();
-    if (success) {
+    try {
+      await compileWorkflow();
+    } finally {
       completeStep('understanding');
       unlockStep('specification');
       unlockStep('workflow');

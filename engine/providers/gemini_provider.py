@@ -28,7 +28,7 @@ class GeminiProvider(ModelProvider):
     """Google Gemini Provider with support for JSON Schema, function calling, and multimodal vision."""
 
     def __init__(self, model_name: str = "", api_key: str = "") -> None:
-        model = model_name or os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
+        model = model_name or os.environ.get("GEMINI_MODEL") or "gemini-flash-lite-latest"
         clean_model = model.removeprefix("models/")
         key = api_key or os.environ.get("GEMINI_API_KEY", "")
         super().__init__(model_name=clean_model, api_key=key)

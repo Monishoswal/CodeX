@@ -15,13 +15,19 @@ from argon2.exceptions import VerificationError, VerifyMismatchError
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
+from apps.api.config import settings
 from apps.api.database import get_db
 from apps.api.models import UserModel
 
 _pwd_hasher = PasswordHasher()
 
-# Secret keys for signing JWTs
-JWT_SECRET_KEY = os.environ.get("CODEX_JWT_SECRET") or os.environ.get("GHOSTWRITER_JWT_SECRET", "codex-insecure-dev-secret-key-change-in-prod-382910")
+# Secret key for signing JWTs. Production must provide it explicitly; development
+# gets a per-process secret so a missing environment variable cannot forge tokens.
+JWT_SECRET_KEY = os.environ.get("CODEX_JWT_SECRET") or settings.CODEX_JWT_SECRET
+if not JWT_SECRET_KEY:
+    if settings.ENVIRONMENT.lower() in {"production", "prod", "staging"}:
+        raise RuntimeError("CODEX_JWT_SECRET must be configured outside development.")
+    JWT_SECRET_KEY = secrets.token_urlsafe(32)
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 REFRESH_TOKEN_EXPIRE_DAYS = 7

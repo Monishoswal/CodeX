@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "app_name": "AuditFlow Sales Engine",
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "summary": "System health status check",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": false,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/sales",
+      "summary": "List sales transactions",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": false,
+      "rate_limited": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/sales",
+      "summary": "Create sales transaction",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": false,
+      "rate_limited": false
+    }
+  ],
+  "global_headers": {},
+  "frozen": false,
+  "frozen_at": null
+}

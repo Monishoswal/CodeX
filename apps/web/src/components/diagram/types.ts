@@ -26,6 +26,10 @@ export interface WorkflowNodeData {
   id: string;
   type: string;
   label: string;
+  description?: string;
+  stepNumber?: number;
+  groupId?: string;
+  groupTitle?: string;
   category: NodeCategory;
   config: Record<string, unknown>;
   inputPorts: PortData[];
@@ -40,6 +44,15 @@ export interface WorkflowNodeData {
   outputsSample?: Array<Record<string, unknown>>;
   errorMessage?: string;
   versionChange?: 'added' | 'removed' | 'modified' | 'unchanged';
+}
+
+export interface WorkflowGroupData {
+  [key: string]: unknown;
+  phaseIndex: number;
+  title: string;
+  subtitle: string;
+  stepCount: number;
+  accentColor: string;
 }
 
 export interface TypedEdgeData {

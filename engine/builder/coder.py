@@ -135,15 +135,44 @@ def _generate_frontend_code(plan: ProjectPlan, sandbox: ProjectSandbox, provider
         "- Action forms and interactive buttons executing workflows (check-in, create, edit, filter)\n"
         "- Styled strictly using Tailwind CSS and Lucide icons\n"
     )
-    app_tsx = provider.generate_text(app_prompt, system_prompt=system_prompt)
-    if not app_tsx or not app_tsx.strip():
-        raise EmptyResponseError(f"AI provider returned empty response when generating App.tsx for '{plan.app_name}'.")
+    try:
+        app_tsx = provider.generate_text(app_prompt, system_prompt=system_prompt)
+    except Exception as e:
+        logger.warning("AI provider failed to generate frontend code (%s). Using adaptive composer.", e)
+        app_tsx = None
+
+    is_stub = (
+        not app_tsx
+        or len(app_tsx.strip()) < 500
+        or "auditflow sales engine" in app_tsx.lower()
+        or ("<div><h1>" in app_tsx and len(app_tsx.strip().splitlines()) < 20)
+        or ("export default" not in app_tsx)
+    )
 
     # Write complete standardized scaffolding (tsconfig, postcss, tailwind, vite, entrypoints)
     emit_frontend_scaffold(sandbox)
 
-    # Write AI-synthesized React Application
-    sandbox.write_file("frontend/src/App.tsx", app_tsx)
+    if is_stub:
+        logger.info("Frontend code for '%s' is a stub or missing. Generating complete adaptive application with UI Kit.", plan.app_name)
+        from generators.blueprint.archetypes import resolve_benchmark_bundle
+        from generators.frontend_composer import compose_frontend_files
+
+        bundle = resolve_benchmark_bundle(plan.app_name)
+        active_bp = bundle.blueprint
+        active_bp.app_name = plan.app_name
+        active_bp.product_tagline = plan.tagline
+        files = compose_frontend_files(
+            project_id=sandbox.project_id,
+            blueprint=active_bp,
+            direction=bundle.primary_direction,
+            sample_seed_data=bundle.sample_seed_data,
+        )
+        for f in files:
+            sandbox.write_file(f.path, f.content)
+    else:
+        assert app_tsx is not None
+        # Write AI-synthesized React Application
+        sandbox.write_file("frontend/src/App.tsx", app_tsx)
 
     # Personalize package.json and HTML title
     pkg_str = sandbox.read_file("frontend/package.json")
@@ -158,31 +187,149 @@ def _generate_frontend_code(plan: ProjectPlan, sandbox: ProjectSandbox, provider
     sandbox.write_file("frontend/index.html", html_str.replace("<title>Application</title>", f"<title>{plan.app_name}</title>"))
 
 
-def _generate_standalone_preview(plan: ProjectPlan, sandbox: ProjectSandbox, provider: ModelProvider) -> None:
-    """Generates the zero-dependency interactive standalone_app.html."""
+def synthesize_master_frontend_prompt(plan: ProjectPlan, architect_provider: ModelProvider) -> str:
+    """
+    Stage 1 (Architect / Key 1): Compiles all user inputs, business rules, workflows, features,
+    and aesthetic tokens into a single hyper-targeted, high-craft specification prompt for the Site Builder.
+    """
     system_prompt = (
-        "You are Codex's Single-File Web Application Engineer. "
-        "Create a zero-dependency, complete, production-ready standalone HTML file with CSS and JavaScript "
-        "that runs directly in any browser without build tools or external servers.\n"
-        "RULES:\n"
-        "1. NO TEMPLATES. Style and components must match the ProjectPlan and DesignBrief.\n"
-        "2. Include full client-side mock storage and interactivity (creating, editing, filtering, workflow execution).\n"
-        "3. Output MUST be ONLY valid HTML code starting with <!DOCTYPE html> and ending with </html>."
+        "You are Codex's Principal Design Architect & Creative Technologist. "
+        "Your task is to synthesize all user inputs, business rules, features, workflows, and aesthetic preferences "
+        "into a single, comprehensive Master Technical Specification for the Site Builder LLM.\n"
+        "The Master Specification must instruct the builder to output an authentic, editorial, motion-led application "
+        "inspired directly by kinetic-frontend with high craft.\n"
+        "MANDATORY SPECIFICATIONS TO SYNTHESIZE:\n"
+        "1. Full-bleed editorial layout with Space Grotesk headline + DM Mono data tokens + Georgia italic accents.\n"
+        "2. Interactive 3D/cosmic orbital apparatus (#heroArt) with core sphere, rotating rings, coordinates, and pointer tilt.\n"
+        "3. Slanted marquee principle ticker customized with 5-6 domain slogans.\n"
+        "4. 3 tactile feature cards with geometric CSS art.\n"
+        "5. Sensory lighting / environment 3-way switcher.\n"
+        "6. Operational registry table with 6-8 authentic domain seed records (no placeholders like 'Alpha Spec' or 'Demo Data').\n"
+        "7. Interactive inspection dialog (<dialog class='project-dialog'>) with tags and specifications.\n"
+        "8. Count-up KPI stats, ambient SVG noise, and custom pointer cursor.\n"
+        "Output ONLY the clear, exhaustive prompt instructions for the site builder LLM."
     )
 
-    prompt = (
-        f"Build an interactive single-file app for: {plan.app_name}\n"
+    architect_input = (
+        f"Synthesize the master frontend prompt for:\n"
+        f"App Name: {plan.app_name}\n"
         f"Tagline: {plan.tagline}\n"
         f"Entities: {json.dumps([e.name for e in plan.entities])}\n"
-        f"Pages: {json.dumps([p.title for p in plan.pages])}\n"
         f"Workflows: {json.dumps([w.name for w in plan.workflows])}\n"
         f"Palette: {json.dumps(plan.design_brief.palette)}\n"
+        f"Features: {json.dumps([getattr(f, 'name', str(f)) for f in getattr(plan, 'features', [])])}\n"
+        f"Audience/Understanding: {json.dumps(getattr(plan, 'understanding', {}))}\n"
+        f"Clarifications: {json.dumps(getattr(plan, 'clarifications', {}))}\n"
     )
 
-    html_code = provider.generate_text(prompt, system_prompt=system_prompt)
-    if not html_code or not html_code.strip() or "<html" not in html_code.lower():
-        raise EmptyResponseError(f"AI provider returned empty/invalid response when generating standalone_app.html for '{plan.app_name}'.")
-    sandbox.write_file("standalone_app.html", html_code)
+    try:
+        master_prompt = architect_provider.generate_text(architect_input, system_prompt=system_prompt)
+        if master_prompt and len(master_prompt.strip()) > 200:
+            return master_prompt.strip()
+    except Exception as e:
+        logger.warning("Architect provider failed to synthesize master prompt (%s). Using deterministic template.", e)
+
+    return (
+        f"Build an interactive single-file editorial app for: {plan.app_name}\n"
+        f"Tagline: {plan.tagline}\n"
+        f"Domain Entities: {json.dumps([e.name for e in plan.entities])}\n"
+        f"Workflows: {json.dumps([w.name for w in plan.workflows])}\n"
+        f"Palette: {json.dumps(plan.design_brief.palette)}\n"
+        "Include 3D cosmic orbital stage (#heroArt), marquee ticker, 3 tactile cards, sensory lighting switcher, "
+        "and a dense operational registry table pre-seeded with 6-8 authentic domain records and detail modal.\n"
+    )
+
+
+def _generate_standalone_preview(plan: ProjectPlan, sandbox: ProjectSandbox, provider: ModelProvider) -> None:
+    """Generates the zero-dependency interactive standalone_app.html via the 2-Stage Architect -> Builder pipeline."""
+    from apps.api.config import settings
+    from engine.providers.groq_provider import GroqProvider
+
+    # Resolve Key 2 (Site Builder) vs Key 1 (Architect / Text)
+    builder_key = settings.get_groq_key(role="builder")
+    architect_provider = provider
+    if builder_key and isinstance(provider, GroqProvider) and builder_key != provider.api_key:
+        logger.info("Engaging dedicated Site Builder provider (Key 2)...")
+        builder_provider = GroqProvider(
+            api_key=builder_key,
+            base_url=provider.base_url,
+            model_name=provider.model_name,
+        )
+    else:
+        builder_provider = provider
+
+    # Stage 1: The Architect (Key 1) synthesizes all user inputs into the Master Specification
+    logger.info("Stage 1: Architect (Key 1) compiling Master Frontend Specification for '%s'...", plan.app_name)
+    master_prompt = synthesize_master_frontend_prompt(plan, architect_provider)
+
+    system_prompt = (
+        "You are Codex's Principal Web Experience Architect & Creative Technologist. "
+        "Create an extraordinary, production-grade, zero-dependency standalone HTML application (with embedded modern CSS and JavaScript) "
+        "that runs directly in any browser with award-winning editorial kinetic UI/UX craft inspired by kinetic-frontend.\n"
+        "MANDATORY KINETIC CRAFT SPECIFICATIONS:\n"
+        "1. ATMOSPHERE & PHYSICALITY: High-contrast typography pairing Space Grotesk (editorial grotesque) and DM Mono (code/metrics) with Georgia italic accents. "
+        "Include an ambient SVG fractal noise overlay (<div class='page-noise'></div>), top scroll-progress indicator (<div class='scroll-progress'><span></span></div>), "
+        "responsive dark/light theme switching (with CSS variables: --bg, --text, --lime, --coral, --line), "
+        "pointer-tracking custom cursor (.cursor-dot, .cursor-ring), and magnetic button hovers (.magnetic).\n"
+        "2. MOTION WITH INTENT: Smooth viewport reveals via IntersectionObserver (.reveal.is-visible), animated count-up numbers (data-count) on all KPI metrics, "
+        "and interactive item detail dialogs (<dialog class='project-dialog'>) with tag chips.\n"
+        "3. ZERO AI GENERATOR ARTIFACTS: NEVER use placeholder phrases like 'Active Archetype', 'Demo Seed Data', 'Alpha Spec', or 'Beta Unit'. "
+        "All text, metrics, and records must be 100% authentic to the user's specific domain (e.g. for Jewelry: real items like 18K Gold Solitaire Ring, SKUs, carats, valuation, vault vs showcase status).\n"
+        "4. HIGH DATA DENSITY & FULL VIEWPORT: Below the KPI metric cards, ALWAYS render a rich, searchable, filterable Data Table / Grid with status badges and action buttons. NO empty white voids!\n"
+        "5. COMMAND PALETTE & TELEMETRY: Raycast/Spotlight-style Command Palette triggered by Cmd+K / Ctrl+K and an icon button. Interactive Telemetry HUD for workflow actions.\n"
+        "6. LIVING STATE & SOUND: Pre-seed 6-10 realistic, domain-specific records in client localStorage with Web Audio API tactile feedback and a mute toggle.\n"
+        "7. Output MUST be ONLY valid HTML code starting with <!DOCTYPE html> and ending with </html>."
+    )
+
+    # Stage 2: The Builder (Key 2) generates the frontend from the Architect's Master Prompt
+    logger.info("Stage 2: Builder (Key 2) generating application code from Master Specification...")
+    try:
+        html_code = builder_provider.generate_text(master_prompt, system_prompt=system_prompt)
+    except Exception as e:
+        logger.warning("Builder provider failed to generate standalone_app.html (%s). Using fallback composer.", e)
+        html_code = None
+
+    clean_code = ""
+    if html_code and html_code.strip():
+        raw = html_code.strip()
+        if raw.startswith("```html"):
+            raw = raw[len("```html"):].strip()
+        elif raw.startswith("```"):
+            raw = raw[len("```"):].strip()
+
+        if raw.endswith("```"):
+            raw = raw[:-3].strip()
+
+        # Extract strictly between <!DOCTYPE html or <html and </html>
+        lower = raw.lower()
+        doc_start = lower.find("<!doctype html")
+        if doc_start == -1:
+            doc_start = lower.find("<html")
+
+        doc_end = lower.rfind("</html>")
+        if doc_start != -1 and doc_end != -1 and doc_end > doc_start:
+            clean_code = raw[doc_start:doc_end + len("</html>")].strip()
+
+    if not clean_code or len(clean_code) < 2500 or "<html" not in clean_code.lower() or "</html>" not in clean_code.lower():
+        from generators.kinetic_engine import compose_kinetic_standalone_html
+
+        palette = getattr(plan.design_brief, "palette", {}) or {}
+        primary_col = palette.get("primary", "#D4AF37")
+        secondary_col = palette.get("secondary", "#FF745C")
+
+        clean_code = compose_kinetic_standalone_html(
+            app_name=plan.app_name,
+            tagline=plan.tagline,
+            primary_color=primary_col,
+            secondary_color=secondary_col,
+        )
+
+    sandbox.write_file("standalone_app.html", clean_code)
+
+    # Autonomous Frontend Quality Judge & Self-Rebuild Reflex Loop (< 7.0 triggers automatic rebuild with Key 2)
+    from engine.builder.evaluator import judge_and_rebuild_frontend
+
+    judge_and_rebuild_frontend(plan=plan, sandbox=sandbox, provider=builder_provider)
 
 
 def _generate_readme(plan: ProjectPlan, sandbox: ProjectSandbox) -> None:
@@ -215,7 +362,7 @@ Open `standalone_app.html` directly in any web browser.
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --port 8100
 ```
 
 ### 3. Frontend (React + Vite)

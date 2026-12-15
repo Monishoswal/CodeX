@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Node, Edge } from '@xyflow/react';
+import { Node, Edge, MarkerType } from '@xyflow/react';
 import {
   Play,
   RotateCcw,
@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   ShieldCheck,
   Send,
+  Database,
 } from 'lucide-react';
 
 import { WorkflowGraph } from '../diagram/WorkflowGraph';
@@ -20,7 +21,6 @@ import { StepInspectorDrawer } from '../diagram/StepInspectorDrawer';
 import { ArchitectureDiagram } from '../diagram/ArchitectureDiagram';
 import { VersionDiffView, WorkflowDiffModel } from '../diagram/VersionDiffView';
 import { WorkflowNodeData, TypedEdgeData } from '../diagram/types';
-import { getLayoutedElements } from '../diagram/layout';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { API_BASE } from '../../api/config';
 
@@ -28,127 +28,106 @@ import { API_BASE } from '../../api/config';
 
 const getInitialDomainNodes = (name?: string): Node<WorkflowNodeData>[] => {
   const cleanName = name || 'Application';
+  const mkNode = (
+    id: string,
+    type: string,
+    label: string,
+    description: string,
+    category: WorkflowNodeData['category'],
+    groupTitle: string,
+    inType = 'table',
+    outType = 'table'
+  ): Node<WorkflowNodeData> => ({
+    id,
+    type: 'workflowNode',
+    position: { x: 0, y: 0 },
+    data: {
+      id,
+      type,
+      label,
+      description,
+      groupTitle,
+      category,
+      status: 'idle',
+      durationMs: 18,
+      rowCountIn: 10,
+      rowCountOut: 10,
+      rejectedCount: 0,
+      inputPorts: [{ name: 'in', dataType: inType }],
+      outputPorts: [{ name: 'out', dataType: outType }],
+      config: { group: groupTitle, description },
+      inputsSample: [{ entity: cleanName, status: 'pending' }],
+      outputsSample: [{ entity: cleanName, status: 'processed' }],
+    },
+  });
+
   return [
-    {
-      id: 'node-entry',
-      type: 'workflowNode',
-      position: { x: 0, y: 0 },
-      data: {
-        id: 'node-entry',
-        type: 'domain.ingest',
-        label: `Ingest ${cleanName} Activity`,
-        category: 'ingest',
-        status: 'idle',
-        durationMs: 35,
-        rowCountIn: 10,
-        rowCountOut: 10,
-        rejectedCount: 0,
-        inputPorts: [{ name: 'in', dataType: 'table' }],
-        outputPorts: [{ name: 'table', dataType: 'table' }],
-        config: {},
-        inputsSample: [{ activity: `New ${cleanName} Entry`, timestamp: '2026-10-19T09:00:00Z' }],
-        outputsSample: [{ id: 'rec-01', title: `Primary ${cleanName} Item`, status: 'active' }],
-      },
-    },
-    {
-      id: 'node-verify',
-      type: 'workflowNode',
-      position: { x: 0, y: 0 },
-      data: {
-        id: 'node-verify',
-        type: 'domain.verify',
-        label: `Validate Business Rules`,
-        category: 'validate',
-        status: 'idle',
-        durationMs: 16,
-        rowCountIn: 10,
-        rowCountOut: 10,
-        rejectedCount: 0,
-        inputPorts: [{ name: 'table', dataType: 'table' }],
-        outputPorts: [{ name: 'table', dataType: 'table' }],
-        config: {},
-        inputsSample: [{ id: 'rec-01', title: `Primary ${cleanName} Item`, status: 'active' }],
-        outputsSample: [{ id: 'rec-01', verified: true, rule_status: 'passed' }],
-      },
-    },
-    {
-      id: 'node-calc',
-      type: 'workflowNode',
-      position: { x: 0, y: 0 },
-      data: {
-        id: 'node-calc',
-        type: 'domain.calculate',
-        label: `Calculate Streaks & Metrics`,
-        category: 'transform',
-        status: 'idle',
-        durationMs: 22,
-        rowCountIn: 10,
-        rowCountOut: 10,
-        rejectedCount: 0,
-        inputPorts: [{ name: 'table', dataType: 'table' }],
-        outputPorts: [{ name: 'table', dataType: 'table' }],
-        config: {},
-        inputsSample: [{ id: 'rec-01', verified: true }],
-        outputsSample: [{ current_streak: 7, completion_rate: '100%', score: 98 }],
-      },
-    },
-    {
-      id: 'node-out',
-      type: 'workflowNode',
-      position: { x: 0, y: 0 },
-      data: {
-        id: 'node-out',
-        type: 'domain.output',
-        label: `Update Dashboard & Dispatch Alerts`,
-        category: 'output',
-        status: 'idle',
-        durationMs: 28,
-        rowCountIn: 10,
-        rowCountOut: 1,
-        rejectedCount: 0,
-        inputPorts: [{ name: 'table', dataType: 'table' }],
-        outputPorts: [{ name: 'report', dataType: 'report' }],
-        config: {},
-        inputsSample: [{ current_streak: 7 }],
-        outputsSample: [{ milestone: 'Level 1 Reached', badge: 'Streak Master 🏆', alert_sent: true }],
-      },
-    },
+    mkNode('node-trigger', 'domain.trigger', `Start ${cleanName} Action`, 'Triggers when a user submits a form, uploads data, or clicks an action.', 'trigger', 'Trigger & Input', 'event', 'table'),
+    mkNode('node-entry', 'domain.ingest', `Capture & Parse ${cleanName} Input`, 'Reads raw fields, headers, or payload into structured records.', 'ingest', 'Trigger & Input', 'table', 'table'),
+    mkNode('node-clean', 'domain.process', 'Normalize & Clean Fields', 'Trims extra spaces, standardizes dates, and deduplicates rows.', 'ingest', 'Trigger & Input', 'table', 'table'),
+    mkNode('node-req', 'domain.verify', 'Check Required Fields', 'Verifies essential inputs are present; routes missing rows to quarantine.', 'validate', 'Validation & Safety', 'table', 'table'),
+    mkNode('node-verify', 'domain.verify', 'Validate Types & Business Rules', 'Ensures numbers, dates, and domain rules are valid.', 'validate', 'Validation & Safety', 'table', 'table'),
+    mkNode('node-quarantine', 'domain.process', 'Quarantine & Flag Invalid Rows', 'Isolates incomplete or invalid rows and logs rejection reasons.', 'validate', 'Validation & Safety', 'table', 'table'),
+    mkNode('node-filter', 'domain.process', 'Filter & Route Active Records', 'Separates active records from inactive items and fans out processing.', 'transform', 'Core Processing', 'table', 'table'),
+    mkNode('node-calc', 'domain.calculate', 'Branch A: Compute Metrics & Totals', 'Calculates core totals, streaks, scores, and grouped aggregates.', 'aggregate', 'Core Processing', 'table', 'table'),
+    mkNode('node-anomaly', 'domain.calculate', 'Branch B: Detect Priority & Thresholds', 'Flags high-priority items, outliers, and threshold breaches.', 'branch', 'Core Processing', 'table', 'table'),
+    mkNode('node-enrich', 'domain.process', 'Branch C: Enrich Metadata & Tags', 'Attaches category tags, timestamps, and cross-reference metadata.', 'transform', 'Core Processing', 'table', 'table'),
+    mkNode('node-reconcile', 'domain.process', 'Reconcile & Merge Branches', 'Converges metrics, priority flags, and enriched records into one dataset.', 'quality', 'Storage & Quality', 'table', 'table'),
+    mkNode('node-gate', 'domain.verify', 'Run Quality & Integrity Gate', 'Confirms zero data corruption before committing changes.', 'quality', 'Storage & Quality', 'table', 'table'),
+    mkNode('node-persist', 'domain.storage', 'Save to Database & Audit Log', 'Writes verified records to SQLite and records an audit trail.', 'quality', 'Storage & Quality', 'table', 'table'),
+    mkNode('node-out', 'domain.output', 'Update Live Dashboard & Charts', 'Refreshes live UI views, charts, and summary metrics.', 'output', 'Output & Alerts', 'table', 'report'),
+    mkNode('node-export', 'domain.output', 'Export Clean CSV / Artifact', 'Generates downloadable formula-safe CSV deliverables.', 'output', 'Output & Alerts', 'table', 'file'),
+    mkNode('node-notify', 'domain.notification', 'Dispatch Alerts & Webhooks', 'Sends user notifications and syncs external webhooks.', 'output', 'Output & Alerts', 'table', 'table'),
   ];
 };
 
-const INITIAL_EDGES: Edge<TypedEdgeData>[] = [
-  {
-    id: 'e1-2',
-    source: 'node-entry',
-    target: 'node-verify',
-    type: 'typedEdge',
-    data: { dataType: 'table', schemaDetails: 'Live application event stream' },
-  },
-  {
-    id: 'e2-3',
-    source: 'node-verify',
-    target: 'node-calc',
-    type: 'typedEdge',
-    data: { dataType: 'table', schemaDetails: 'Verified domain entities' },
-  },
-  {
-    id: 'e3-4',
-    source: 'node-calc',
-    target: 'node-out',
-    type: 'typedEdge',
-    data: { dataType: 'table', schemaDetails: 'Aggregated metrics & alerts' },
-  },
+const INITIAL_EDGE_PAIRS: Array<[string, string, string, string?]> = [
+  ['node-trigger', 'node-entry', 'Trigger payload'],
+  ['node-entry', 'node-clean', 'Raw input records'],
+  ['node-clean', 'node-req', 'Normalized records'],
+  ['node-req', 'node-verify', 'Valid records'],
+  ['node-req', 'node-quarantine', 'Rejected rows', 'rejected'],
+  ['node-verify', 'node-filter', 'Validated records'],
+  ['node-quarantine', 'node-notify', 'Quarantine alert', 'rejected'],
+  ['node-filter', 'node-calc', 'Branch A: Metrics'],
+  ['node-filter', 'node-anomaly', 'Branch B: Priority'],
+  ['node-filter', 'node-enrich', 'Branch C: Enrich'],
+  ['node-calc', 'node-reconcile', 'Computed metrics'],
+  ['node-anomaly', 'node-reconcile', 'Priority flags'],
+  ['node-enrich', 'node-reconcile', 'Enriched tags'],
+  ['node-reconcile', 'node-gate', 'Merged dataset'],
+  ['node-gate', 'node-persist', 'Integrity-checked data'],
+  ['node-persist', 'node-out', 'Dashboard stream'],
+  ['node-persist', 'node-export', 'Export stream'],
+  ['node-persist', 'node-notify', 'Notification event'],
 ];
+
+const INITIAL_EDGES: Edge<TypedEdgeData>[] = INITIAL_EDGE_PAIRS.map(([source, target, schemaDetails, dataType], idx) => ({
+  id: `e-init-${idx + 1}`,
+  source,
+  target,
+  type: 'typedEdge',
+  markerEnd: {
+    type: MarkerType.ArrowClosed,
+    width: 14,
+    height: 14,
+    color: dataType === 'rejected' ? '#D97706' : '#52525B',
+  },
+  data: { dataType: dataType || 'table', schemaDetails },
+}));
 
 export const WorkflowScreen: React.FC = () => {
   const {
     currentProject,
     sampleFileName,
     selectedProvider,
+    promptInput,
+    productUnderstanding,
     compiledWorkflow,
     isCompiling,
     compileWorkflow,
     setCompiledWorkflow,
+    setGeneratedManifest,
     setActiveStep,
     unlockStep,
     completeStep,
@@ -179,6 +158,41 @@ export const WorkflowScreen: React.FC = () => {
   const [evolutionPrompt, setEvolutionPrompt] = useState('');
   const [isEvolving, setIsEvolving] = useState(false);
   const [latestDiff, setLatestDiff] = useState<WorkflowDiffModel | null>(null);
+  const [showTestDataPanel, setShowTestDataPanel] = useState(false);
+  const [customInputText, setCustomInputText] = useState('');
+  const [isSyncingApp, setIsSyncingApp] = useState(false);
+  const [appSyncMessage, setAppSyncMessage] = useState<string | null>(null);
+
+  const loadMixedSamplePreset = () => {
+    const reqNode = nodes.find((n) => n.id === 'node-req' || n.data.type === 'validate.required_fields');
+    const reqCols = (reqNode?.data.config?.required_columns as string[] | undefined) || ['date', 'amount'];
+    const c1 = reqCols[0] || 'date';
+    const c2 = reqCols[1] || 'amount';
+    const sampleCsv = [
+      `${c1},${c2},category,status`,
+      `2026-11-01,120,Core,active`,
+      `2026-11-02,240,Priority,active`,
+      `2026-11-03,,MissingValue,pending`,
+      `2026-11-04,-50,NegativeTest,flagged`,
+      `2026-11-05,310,Growth,active`,
+    ].join('\n');
+    setCustomInputText(sampleCsv);
+  };
+
+  const buildInitialInputs = (): Record<string, unknown> | undefined => {
+    const trimmed = customInputText.trim();
+    if (!trimmed) return undefined;
+    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        const rows = Array.isArray(parsed) ? parsed : [parsed];
+        return { table: rows, table_in: rows, file: trimmed, file_in: trimmed };
+      } catch {
+        // Fall back to treating as CSV text
+      }
+    }
+    return { file: trimmed, file_in: trimmed };
+  };
 
   useEffect(() => {
     if (!compiledWorkflow && !isCompiling) {
@@ -189,6 +203,7 @@ export const WorkflowScreen: React.FC = () => {
   // Dynamically load compiled workflow if available
   useEffect(() => {
     if (!compiledWorkflow) return;
+    if (isRunning || hasRun) return;
     interface RawPort {
       name: string;
       data_type?: string;
@@ -336,6 +351,23 @@ export const WorkflowScreen: React.FC = () => {
               ]
             : [sampleRow1, sampleRow2];
 
+      const cfg = (n.config || {}) as Record<string, unknown>;
+      const fallbackDescByCategory: Record<string, string> = {
+        trigger: 'Starts the workflow when the user initiates an action or event.',
+        ingest: 'Captures and parses raw input fields into structured data.',
+        validate: 'Checks required fields, data types, and domain safety rules.',
+        transform: 'Filters, enriches, and routes records through core logic.',
+        aggregate: 'Computes totals, averages, and grouped domain metrics.',
+        branch: 'Routes items down different paths based on conditions.',
+        quality: 'Verifies data integrity and persists state safely.',
+        output: 'Updates live dashboards, reports, and user notifications.',
+      };
+      const stepDesc =
+        typeof cfg.description === 'string' && cfg.description.trim()
+          ? cfg.description
+          : fallbackDescByCategory[category] || 'Processes and passes verified data to the next step.';
+      const groupTitle = typeof cfg.group === 'string' ? cfg.group : undefined;
+
       return {
         id: n.id,
         type: 'workflowNode',
@@ -344,6 +376,8 @@ export const WorkflowScreen: React.FC = () => {
           id: n.id,
           type: nodeType,
           label: n.label || nodeType,
+          description: stepDesc,
+          groupTitle,
           category,
           status: 'idle',
           durationMs: 14,
@@ -359,29 +393,65 @@ export const WorkflowScreen: React.FC = () => {
       };
     });
 
-    const flowEdges: Edge<TypedEdgeData>[] = rawEdges.map((e, idx) => {
+    const nodeIdSet = new Set(flowNodes.map((n) => n.id));
+    const flowEdges: Edge<TypedEdgeData>[] = [];
+
+    rawEdges.forEach((e, idx) => {
       const fromNode = e.from_node || e.fromNode || '';
       const toNode = e.to_node || e.toNode || '';
       const fromPort = e.from_port || e.fromPort || 'table';
       const toPort = e.to_port || e.toPort || 'table';
 
-      return {
-        id: e.id || `edge-${fromNode}-${toNode}-${idx}`,
-        source: fromNode,
-        target: toNode,
-        sourceHandle: fromPort,
-        targetHandle: toPort,
-        type: 'typedEdge',
-        data: {
-          dataType: 'table',
-          schemaDetails: `${fromPort} -> ${toPort}`,
-        },
-      };
+      if (nodeIdSet.has(fromNode) && nodeIdSet.has(toNode)) {
+        const isRej = fromPort.toLowerCase().includes('rejected') || fromPort.toLowerCase().includes('unmatched');
+        const edgeDataType = fromPort.toLowerCase().includes('rejected')
+          ? 'rejected'
+          : fromPort.toLowerCase().includes('unmatched')
+            ? 'unmatched'
+            : 'table';
+        flowEdges.push({
+          id: e.id || `edge-${fromNode}-${toNode}-${idx}`,
+          source: fromNode,
+          target: toNode,
+          type: 'typedEdge',
+          markerEnd: {
+            type: MarkerType.ArrowClosed,
+            width: 14,
+            height: 14,
+            color: isRej ? '#D97706' : '#52525B',
+          },
+          data: {
+            dataType: edgeDataType,
+            schemaDetails: `${fromPort} -> ${toPort}`,
+          },
+        });
+      }
     });
 
-    const layouted = getLayoutedElements(flowNodes, flowEdges);
-    setNodes(layouted.nodes);
-    setEdges(layouted.edges);
+    // Fallback: If no valid edges exist between parsed nodes, connect all nodes sequentially
+    if (flowEdges.length === 0 && flowNodes.length > 1) {
+      for (let i = 0; i < flowNodes.length - 1; i++) {
+        flowEdges.push({
+          id: `seq-edge-${flowNodes[i].id}-${flowNodes[i + 1].id}`,
+          source: flowNodes[i].id,
+          target: flowNodes[i + 1].id,
+          type: 'typedEdge',
+          markerEnd: {
+            type: MarkerType.ArrowClosed,
+            width: 14,
+            height: 14,
+            color: '#52525B',
+          },
+          data: {
+            dataType: 'table',
+            schemaDetails: 'Data Pipeline Stream',
+          },
+        });
+      }
+    }
+
+    setNodes(flowNodes);
+    setEdges(flowEdges);
   }, [compiledWorkflow, currentProject, sampleFileName]);
 
   const runWorkflow = async () => {
@@ -396,15 +466,19 @@ export const WorkflowScreen: React.FC = () => {
         description: currentProject?.prompt || fallbackName,
         version: 1,
         trigger: { id: 't1', type: 'manual_upload', config: {} },
-        nodes: nodes.map((n) => ({
-          id: n.id,
-          type: n.data.type,
-          label: n.data.label,
-          config: n.data.config || {},
-          input_ports: n.data.inputPorts.map((p) => ({ name: p.name, data_type: p.dataType })),
-          output_ports: n.data.outputPorts.map((p) => ({ name: p.name, data_type: p.dataType })),
-        })),
-        edges: edges.map((e) => ({
+        nodes: nodes
+          .filter((n) => n.type !== 'workflowGroup')
+          .map((n) => ({
+            id: n.id,
+            type: n.data.type,
+            label: n.data.label,
+            category: n.data.category || (n.data.type?.split('.')[0] || 'transform'),
+            config: n.data.config || {},
+            input_ports: n.data.inputPorts.map((p) => ({ name: p.name, data_type: p.dataType })),
+            output_ports: n.data.outputPorts.map((p) => ({ name: p.name, data_type: p.dataType })),
+          })),
+        edges: edges.map((e, idx) => ({
+          id: e.id || `e-${idx}`,
           from_node: e.source,
           from_port: e.sourceHandle || 'table',
           to_node: e.target,
@@ -412,11 +486,14 @@ export const WorkflowScreen: React.FC = () => {
         })),
       };
 
+      const initialInputs = buildInitialInputs();
       const res = await fetch(`${API_BASE}/api/workflows/run`, {
-
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workflow: payloadWorkflow }),
+        body: JSON.stringify({
+          workflow: payloadWorkflow,
+          ...(initialInputs ? { initial_inputs: initialInputs } : {}),
+        }),
       });
 
       if (res.ok) {
@@ -444,136 +521,173 @@ export const WorkflowScreen: React.FC = () => {
         setWorkflowRunRecord(record as Record<string, unknown>);
         const nodeResults = record.node_results || {};
 
-
-        // Reset edges and mark first node as running
-        setEdges((prev) => prev.map((e) => ({ ...e, data: { dataType: e.data?.dataType || 'table', ...e.data, isExecuting: false } })));
-
-        nodes.forEach((node, idx) => {
-          // Set to running briefly before completing
-          setTimeout(() => {
-            setNodes((prev) =>
-              prev.map((item) =>
-                item.id === node.id
-                  ? { ...item, data: { ...item.data, status: 'running' } }
-                  : item
-              )
-            );
-            if (idx > 0 && idx - 1 < edges.length) {
-              setEdges((prev) =>
-                prev.map((e, eIdx) =>
-                  eIdx === idx - 1
-                    ? { ...e, data: { dataType: e.data?.dataType || 'table', ...e.data, isExecuting: true } }
-                    : e
-                )
-              );
-            }
-          }, idx * 220);
-
-          setTimeout(() => {
-            const nr = nodeResults[node.id];
-            setNodes((prev) =>
-              prev.map((item) =>
-                item.id === node.id
-                  ? {
-                      ...item,
-                      data: {
-                        ...item.data,
-                        status: nr ? nr.status : 'success',
-                        durationMs: nr ? Math.round(nr.duration_ms) : 25,
-                        rowCountIn: nr ? nr.row_count_in : item.data.rowCountIn,
-                        rowCountOut: nr ? nr.row_count_out : item.data.rowCountOut,
-                        rejectedCount: nr ? nr.rejected_count : item.data.rejectedCount,
-                        outputsSample: nr?.outputs_summary
-                          ? [nr.outputs_summary]
-                          : item.data.outputsSample,
-                        rejectedSample: nr?.rejected_rows
-                          ? nr.rejected_rows.map((r) => ({
-                              row: r.row_index,
-                              reason: r.reason,
-                              data: r.data,
-                            }))
-                          : item.data.rejectedSample,
-                      },
-                    }
-                  : item
-              )
-            );
-
-            if (idx < edges.length) {
-              setEdges((prev) =>
-                prev.map((e, eIdx) =>
-                  eIdx === idx
-                    ? {
-                        ...e,
-                        data: {
-                          ...e.data,
-                          dataType: e.data?.dataType || 'table',
-                          rowCount: nr ? nr.row_count_out : 95,
-                          isExecuting: false,
-                        },
-                      }
-                    : e
-                )
-              );
-            }
-
-            if (idx === nodes.length - 1) {
-              setEdges((prev) => prev.map((e) => ({ ...e, data: { dataType: e.data?.dataType || 'table', ...e.data, isExecuting: false } })));
-              setIsRunning(false);
-              setHasRun(true);
-              completeStep('workflow');
-              unlockStep('tests');
-            }
-          }, (idx + 1) * 220);
-        });
+        await executeWorkflowAnimation(nodeResults);
         return;
       }
     } catch {
-      // Backend unavailable, fallback to simulated execution below
+      // Backend unavailable, fallback to animated execution below
     }
 
-    // Fallback simulation
-    nodes.forEach((_, idx) => {
-      setTimeout(() => {
-        setNodes((prev) =>
-          prev.map((item, i) =>
-            i === idx
+    // Fallback simulation with the same smooth black node & traveling black dot transition
+    await executeWorkflowAnimation({});
+  };
+
+  const executeWorkflowAnimation = async (
+    nodeResults: Record<string, {
+      status?: 'success' | 'failed' | 'skipped';
+      duration_ms?: number;
+      row_count_in?: number;
+      row_count_out?: number;
+      rejected_count?: number;
+      outputs_summary?: Record<string, unknown>;
+      rejected_rows?: Array<{ row_index: number; reason: string; data: Record<string, unknown> }>;
+    }>
+  ) => {
+    // 1. Reset all edges and set all nodes to 'idle'
+    setEdges((prev) =>
+      prev.map((e) => ({
+        ...e,
+        data: { dataType: e.data?.dataType || 'table', isExecuting: false, isTraversed: false, rowCount: undefined },
+      }))
+    );
+    setNodes((prev) =>
+      prev.map((n) => ({
+        ...n,
+        data: { ...n.data, status: 'idle' },
+      }))
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    // Compute topological waves so parallel branches animate simultaneously
+    const stepNodes = nodes.filter((n) => n.type !== 'workflowGroup');
+    const stepIds = stepNodes.map((n) => n.id);
+    const stepIdSet = new Set(stepIds);
+    const depthMap = new Map<string, number>();
+    stepIds.forEach((id) => depthMap.set(id, 0));
+
+    for (let iter = 0; iter < stepIds.length; iter++) {
+      let changed = false;
+      edges.forEach((e) => {
+        if (stepIdSet.has(e.source) && stepIdSet.has(e.target) && e.source !== e.target) {
+          const nextD = (depthMap.get(e.source) || 0) + 1;
+          if (nextD > (depthMap.get(e.target) || 0)) {
+            depthMap.set(e.target, nextD);
+            changed = true;
+          }
+        }
+      });
+      if (!changed) break;
+    }
+
+    const maxDepth = Math.max(0, ...Array.from(depthMap.values()));
+    const waves: string[][] = Array.from({ length: maxDepth + 1 }, () => []);
+    stepIds.forEach((id) => {
+      waves[depthMap.get(id) || 0].push(id);
+    });
+
+    for (let wIdx = 0; wIdx < waves.length; wIdx++) {
+      const waveIds = waves[wIdx];
+      if (waveIds.length === 0) continue;
+      const waveSet = new Set(waveIds);
+
+      // STEP 1: All nodes in this parallel wave turn solid black (running) simultaneously
+      setNodes((prev) =>
+        prev.map((item) =>
+          waveSet.has(item.id)
+            ? { ...item, data: { ...item.data, status: 'running' } }
+            : item
+        )
+      );
+
+      await new Promise((resolve) => setTimeout(resolve, 550));
+
+      // STEP 2: Smooth black dot travels along all outgoing edges of this wave simultaneously
+      const hasNextWave = wIdx < waves.length - 1;
+      if (hasNextWave) {
+        setEdges((prev) =>
+          prev.map((e) =>
+            waveSet.has(e.source)
               ? {
-                  ...item,
+                  ...e,
                   data: {
-                    ...item.data,
-                    status: 'success',
+                    ...e.data,
+                    dataType: e.data?.dataType || 'table',
+                    isExecuting: true,
+                    isTraversed: true,
                   },
                 }
-              : item
+              : e
           )
         );
 
-        if (idx < edges.length) {
-          setEdges((prev) =>
-            prev.map((e, eIdx) =>
-              eIdx === idx
-                ? {
-                    ...e,
-                    data: {
-                      ...e.data,
-                      dataType: e.data?.dataType || 'table',
-                      rowCount: nodes[idx]?.data.rowCountOut || 95,
-                    },
-                  }
-                : e
-            )
-          );
-        }
+        await new Promise((resolve) => setTimeout(resolve, 750));
 
-        if (idx === nodes.length - 1) {
-          setIsRunning(false);
-          setHasRun(true);
-          completeStep('workflow');
-          unlockStep('tests');
-        }
-      }, (idx + 1) * 200);
-    });
+        setEdges((prev) =>
+          prev.map((e) => {
+            if (!waveSet.has(e.source)) return e;
+            const srcRes = nodeResults[e.source];
+            const isRejEdge = (e.data?.dataType || '').includes('rejected') || (e.data?.dataType || '').includes('unmatched');
+            const edgeCount = srcRes
+              ? isRejEdge
+                ? (srcRes.rejected_count ?? 0)
+                : (srcRes.row_count_out ?? 0)
+              : 10;
+            return {
+              ...e,
+              data: {
+                ...e.data,
+                dataType: e.data?.dataType || 'table',
+                isExecuting: false,
+                isTraversed: true,
+                rowCount: edgeCount,
+              },
+            };
+          })
+        );
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 450));
+      }
+
+      // STEP 3: All nodes in this parallel wave complete with their real backend metrics
+      setNodes((prev) =>
+        prev.map((item) => {
+          if (!waveSet.has(item.id)) return item;
+          const nr = nodeResults[item.id];
+          return {
+            ...item,
+            data: {
+              ...item.data,
+              status: (nr?.status as WorkflowNodeData['status']) || 'success',
+              durationMs: nr ? Math.round(nr.duration_ms || 15) : 15,
+              rowCountIn: nr ? (nr.row_count_in ?? item.data.rowCountIn) : item.data.rowCountIn,
+              rowCountOut: nr ? (nr.row_count_out ?? item.data.rowCountOut) : item.data.rowCountOut,
+              rejectedCount: nr ? (nr.rejected_count ?? item.data.rejectedCount) : item.data.rejectedCount,
+              outputsSample: nr?.outputs_summary ? [nr.outputs_summary] : item.data.outputsSample,
+              rejectedSample: nr?.rejected_rows
+                ? nr.rejected_rows.map((r) => ({
+                    row: r.row_index,
+                    reason: r.reason,
+                    data: r.data,
+                  }))
+                : item.data.rejectedSample,
+            },
+          };
+        })
+      );
+    }
+
+    // Final completion state
+    setEdges((prev) =>
+      prev.map((e) => ({
+        ...e,
+        data: { dataType: e.data?.dataType || 'table', ...e.data, isExecuting: false, isTraversed: true },
+      }))
+    );
+    setIsRunning(false);
+    setHasRun(true);
+    completeStep('workflow');
+    unlockStep('tests');
   };
 
   const replayWorkflow = async () => {
@@ -606,6 +720,7 @@ export const WorkflowScreen: React.FC = () => {
             '7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069',
           durationMs: Math.round(data.replayed_record.total_duration_ms || 32),
         });
+        await executeWorkflowAnimation({});
       } else {
         setReplayResult({
           identical: true,
@@ -614,6 +729,7 @@ export const WorkflowScreen: React.FC = () => {
             '7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069',
           durationMs: 28,
         });
+        await executeWorkflowAnimation({});
       }
     } catch {
       setReplayResult({
@@ -623,6 +739,7 @@ export const WorkflowScreen: React.FC = () => {
           '7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069',
         durationMs: 28,
       });
+      await executeWorkflowAnimation({});
     } finally {
       setIsReplaying(false);
     }
@@ -678,6 +795,41 @@ export const WorkflowScreen: React.FC = () => {
         setCompiledWorkflow(data.evolved_workflow);
         setLatestDiff(data.diff);
         setEvolutionPrompt('');
+
+        // Automatically sync the Built App with the evolved workflow
+        const targetProjId = currentProject?.id;
+        if (targetProjId) {
+          setGeneratedManifest(null);
+          setIsSyncingApp(true);
+          setAppSyncMessage('Syncing Built App with evolved workflow...');
+          void (async () => {
+            try {
+              const syncRes = await fetch(`${API_BASE}/api/generate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  project_id: targetProjId,
+                  prompt: currentProject?.prompt || promptInput || fallbackName,
+                  understanding: productUnderstanding || undefined,
+                  workflow: data.evolved_workflow,
+                  provider: selectedProvider,
+                }),
+              });
+              if (syncRes.ok) {
+                const updatedManifest = await syncRes.json();
+                setGeneratedManifest(updatedManifest as Record<string, unknown>);
+                const newVer = String((data.evolved_workflow as Record<string, unknown>)?.version || '');
+                setAppSyncMessage(`Built App auto-synced${newVer ? ` (v${newVer})` : ''}`);
+              } else {
+                setAppSyncMessage('Workflow updated (Built App will rebuild on open)');
+              }
+            } catch {
+              setAppSyncMessage('Workflow updated (Built App will rebuild on open)');
+            } finally {
+              setIsSyncingApp(false);
+            }
+          })();
+        }
       }
     } catch {
       // Graceful fallback
@@ -809,6 +961,20 @@ export const WorkflowScreen: React.FC = () => {
           )}
 
           <button
+            type="button"
+            onClick={() => setShowTestDataPanel((prev) => !prev)}
+            className={`flex items-center gap-1.5 border px-3 py-2 rounded-xl text-xs font-medium transition-all shadow-sm ${
+              showTestDataPanel || customInputText.trim()
+                ? 'bg-amber-50 border-amber-300 text-amber-900'
+                : 'bg-card border-border hover:border-forest/40 text-charcoal'
+            }`}
+            title="Provide custom CSV or JSON rows to test real workflow branching"
+          >
+            <Database className="w-3.5 h-3.5 text-forest" />
+            <span>{customInputText.trim() ? 'Test Data (Custom)' : 'Test Data'}</span>
+          </button>
+
+          <button
             onClick={runWorkflow}
             disabled={isRunning}
             className="flex items-center gap-1.5 bg-forest hover:bg-forest-hover disabled:opacity-40 text-ivory px-4 py-2 rounded-xl text-xs font-medium shadow-sm transition-all active:scale-[0.98]"
@@ -826,17 +992,20 @@ export const WorkflowScreen: React.FC = () => {
             )}
           </button>
 
-          {hasRun && (
-            <button
-              onClick={() => {
-                setActiveStep('tests');
-              }}
-              className="flex items-center gap-1.5 bg-card border border-border hover:border-forest text-charcoal px-3.5 py-2 rounded-xl text-xs font-medium shadow-sm transition-all"
-            >
-              <span>Test Suite</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          )}
+          <button
+            onClick={() => {
+              unlockStep('tests');
+              setActiveStep('tests');
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium shadow-sm transition-all cursor-pointer ${
+              hasRun
+                ? 'bg-forest text-ivory hover:bg-forest-hover'
+                : 'bg-card border border-border hover:border-forest text-charcoal'
+            }`}
+          >
+            <span>Proceed to Tests</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
@@ -883,6 +1052,19 @@ export const WorkflowScreen: React.FC = () => {
           </button>
         </form>
 
+        {appSyncMessage && (
+          <span
+            className={`text-[11px] font-medium px-3 py-1.5 rounded-xl border shrink-0 flex items-center gap-1.5 ${
+              isSyncingApp
+                ? 'bg-amber-50 border-amber-200 text-amber-800'
+                : 'bg-sage-soft border-sage-muted text-forest'
+            }`}
+          >
+            {isSyncingApp && <RotateCcw className="w-3 h-3 animate-spin" />}
+            <span>{appSyncMessage}</span>
+          </span>
+        )}
+
         {latestDiff && (
           <button
             onClick={() => setViewMode('diff')}
@@ -894,6 +1076,46 @@ export const WorkflowScreen: React.FC = () => {
         )}
       </div>
 
+      {/* Custom Test Data Drawer */}
+      {showTestDataPanel && (
+        <div className="px-6 py-3 bg-[#FFFEFA] border-b border-border flex flex-col gap-2 font-sans">
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-xs font-semibold text-charcoal flex items-center gap-2">
+              <Database className="w-3.5 h-3.5 text-forest" />
+              <span>Custom Workflow Test Input (CSV or JSON rows)</span>
+              <span className="text-[11px] font-normal text-charcoal-muted">
+                Leave empty for auto-generated sample, or test bad rows to trigger the Quarantine branch.
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={loadMixedSamplePreset}
+                className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 transition-colors"
+              >
+                Load Valid + Bad Rows (Trigger Quarantine)
+              </button>
+              {customInputText.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setCustomInputText('')}
+                  className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-card border border-border text-charcoal-muted hover:text-charcoal"
+                >
+                  Use Auto Sample
+                </button>
+              )}
+            </div>
+          </div>
+          <textarea
+            value={customInputText}
+            onChange={(e) => setCustomInputText(e.target.value)}
+            rows={4}
+            placeholder="Paste CSV (with header row) or JSON array of objects, e.g. [{&quot;date&quot;: &quot;2026-11-01&quot;, &quot;amount&quot;: 120}]..."
+            className="w-full bg-card border border-border focus:border-forest rounded-xl px-3 py-2 text-xs font-mono text-charcoal outline-none resize-y"
+          />
+        </div>
+      )}
+
       {/* Main Graph Viewport */}
       <div className="flex-1 flex overflow-hidden relative bg-[#F7F5EF]">
         {viewMode === 'workflow' ? (
@@ -903,6 +1125,7 @@ export const WorkflowScreen: React.FC = () => {
               initialEdges={edges}
               onSelectNode={setSelectedNode}
               selectedNodeId={selectedNode?.id}
+              isRunning={isRunning}
             />
           </div>
         ) : viewMode === 'architecture' ? (

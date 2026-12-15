@@ -1,3 +1,4 @@
+import logging
 from typing import Any, Optional, Union
 
 from engine.compiler.providers import ModelProvider
@@ -11,6 +12,8 @@ from engine.compiler.schemas import (
 )
 from engine.compiler.validator import WorkflowValidator
 from engine.spec import WorkflowSpec
+
+logger = logging.getLogger("codex.compiler.pipeline")
 
 
 def interpret(prompt: str, provider: ModelProvider) -> ProductUnderstanding:
@@ -137,14 +140,23 @@ def draft_workflow(
 
     system_prompt = (
         "You are CodeX's Domain Workflow Engine Compiler. "
-        "Compile the product specifications into a strictly typed, valid DAG WorkflowSpec JSON "
+        "Compile the product specifications into a strictly typed, valid, comprehensive DAG WorkflowSpec JSON "
         "tailored 100% to the user's specific application domain. "
-        "DO NOT use generic CSV ingestion or monthly sales nodes unless the project is explicitly a CSV sales pipeline. "
-        "For example, for a Habit Tracker: create nodes for habit check-in, daily target verification, streak calculation, milestone checks, and badge notification. "
-        "For an E-commerce app: cart verification, inventory check, payment processing, invoice generation. "
-        "Every node must have a distinct id, type (e.g. 'domain.ingest', 'domain.verify', 'domain.calculate', 'domain.notify' or specific names like 'habit.check_in', 'streak.compute'), "
-        "label, category ('ingest', 'validate', 'transform', 'aggregate', 'quality', 'output', 'action', 'notification'), "
-        "input_ports, output_ports, and config. Connect all nodes with valid edges from output port to input port."
+        "DO NOT use generic CSV ingestion or monthly sales nodes unless the project is explicitly a CSV sales pipeline.\n\n"
+        "IMPORTANT — MAKE THE WORKFLOW REAL, MULTI-BRANCH, AND COMPLETE FROM THE VERY BASICS (14 to 18 steps):\n"
+        "Do NOT build a flat single-line chain. Build a realistic, production-grade branching DAG across 5 phases:\n"
+        "1. Group 'Trigger & Input' (2-3 nodes): User entry trigger / raw capture -> Parse schema -> Normalize, clean & deduplicate.\n"
+        "2. Group 'Validation & Safety' (4 nodes WITH A BRANCH): Check required fields -> Verify types & formats -> Enforce business rules; PLUS a rejection branch ('rejected_out') to 'Quarantine & Flag Invalid Records'.\n"
+        "3. Group 'Core Processing' (4 nodes WITH PARALLEL BRANCHES): Filter & route active records -> FAN OUT into 3 parallel branches: (A) Compute primary domain metrics/totals, (B) Detect priority/anomaly thresholds, (C) Enrich metadata & cross-references.\n"
+        "4. Group 'Storage & Quality' (3 nodes WITH CONVERGENCE): 'Reconcile & Merge Branches' (all 3 core branches converge here) -> Final quality & integrity gate -> Persist to database & audit log.\n"
+        "5. Group 'Output & Alerts' (3 nodes WITH FAN-OUT): Persist fans out into 3 parallel outputs: Live Dashboard & Charts, Export Deliverable/CSV, and Dispatch Notifications & Webhooks.\n\n"
+        "For EVERY node:\n"
+        "- Use a distinct id (e.g. 'step-01-trigger', 'step-02-capture', ...), a clear plain-English label (3-6 words), and an accurate category ('trigger', 'ingest', 'validate', 'transform', 'aggregate', 'branch', 'quality', 'output').\n"
+        "- Use valid registered or domain node types: 'domain.trigger', 'domain.ingest', 'domain.verify', 'domain.process', 'domain.calculate', 'domain.storage', 'domain.output', 'domain.notification', or 'domain.<action>'.\n"
+        "- Inside node.config, ALWAYS include:\n"
+        "  * 'group': exact phase name from ['Trigger & Input', 'Validation & Safety', 'Core Processing', 'Storage & Quality', 'Output & Alerts']\n"
+        "  * 'description': a crisp 1-sentence plain-English explanation of what this step does from the basics.\n"
+        "- Connect all nodes in order (and any helpful branches) with valid edges from output port to input port."
     )
 
     spec = provider.generate_structured(
@@ -198,14 +210,31 @@ def compile_prompt_to_workflow(
 
     # Stage 1: Interpret (or reuse existing understanding from Step 2)
     if understanding is None:
-        understanding = interpret(prompt, active_provider)
+        try:
+            understanding = interpret(prompt, active_provider)
+        except Exception as e:
+            logger.warning("Primary provider interpret failed (%s). Falling back to domain profiles.", e)
+            from engine.compiler.domain_profiles import build_domain_understanding
+            understanding = build_domain_understanding(prompt)
 
     # Stage 2: Clarify (if answers provided)
     if answers:
-        understanding = clarify(understanding, answers)
+        try:
+            understanding = clarify(understanding, answers)
+        except Exception as e:
+            logger.warning("Clarify failed (%s). Continuing with existing understanding.", e)
 
     # Stage 3: Draft
-    candidate_spec = draft_workflow(understanding, active_provider, prompt=prompt)
+    candidate_spec = None
+    try:
+        candidate_spec = draft_workflow(understanding, active_provider, prompt=prompt)
+    except Exception as e:
+        logger.warning(
+            "Primary provider workflow draft failed (%s). Falling back to resilient domain workflow generator.",
+            e,
+        )
+        from engine.compiler.domain_profiles import build_domain_workflow
+        candidate_spec = build_domain_workflow(prompt=prompt, understanding=understanding)
 
     # Stage 4: Validate
     errors = validate_workflow(candidate_spec)

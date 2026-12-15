@@ -57,11 +57,102 @@ class DynamicDomainNode(BaseNode[DynamicDomainConfig]):
         self.config = self.config_schema.model_validate(raw_config or {})
 
     def execute(self, inputs: dict[str, Any], context: dict[str, Any]) -> NodeResult:
+        import csv
+        import io
+        from engine.types import RejectedRow
+
         data = None
-        for val in inputs.values():
-            if val is not None:
-                data = val
+        for key in ("table", "table_in", "file", "file_in"):
+            if inputs.get(key) is not None:
+                data = inputs[key]
                 break
+        if data is None:
+            for val in inputs.values():
+                if val is not None:
+                    data = val
+                    break
+
+        # Parse CSV string into row dicts if raw file text was passed
+        if isinstance(data, str) and ("," in data or "\n" in data):
+            try:
+                reader = csv.DictReader(io.StringIO(data.strip()))
+                data = [dict(row) for row in reader]
+            except Exception:
+                pass
+
+        # Clean/normalize string fields when this node is a normalize/clean step
+        if isinstance(data, list) and ("normalize" in self.node_id.lower() or "clean" in self.label.lower()):
+            cleaned: list[dict[str, Any]] = []
+            for r in data:
+                if isinstance(r, dict):
+                    cleaned.append({k: (v.strip() if isinstance(v, str) else v) for k, v in r.items()})
+                else:
+                    cleaned.append(r)
+            data = cleaned
+
+        # Validation / verification domain logic
+        if self.category == "validate" or "verify" in self.node_type or "validate" in self.node_type:
+            if isinstance(data, list):
+                valid_rows: list[dict[str, Any]] = []
+                rejected_rows: list[dict[str, Any]] = []
+                rejected_objs: list[RejectedRow] = []
+                for idx, r in enumerate(data, start=1):
+                    is_invalid = False
+                    reason = "Invalid field value"
+                    if not isinstance(r, dict):
+                        is_invalid = True
+                        reason = "Row is not a valid object"
+                    else:
+                        for k, v in r.items():
+                            if v is None or str(v).strip() == "" or v == "NaN":
+                                is_invalid = True
+                                reason = f"Missing required value in '{k}'"
+                                break
+                            if isinstance(v, (int, float)) and v < 0:
+                                is_invalid = True
+                                reason = f"Negative value in '{k}' ({v})"
+                                break
+                    if is_invalid:
+                        row_dict = r if isinstance(r, dict) else {"raw": str(r)}
+                        rejected_rows.append(row_dict)
+                        rejected_objs.append(RejectedRow(row_index=idx, data=row_dict, reason=reason))
+                    else:
+                        valid_rows.append(r)
+
+                rejection_strat = getattr(self.config, "rejection_strategy", "drop")
+                if rejection_strat == "halt" and rejected_rows:
+                    return NodeResult(
+                        node_id=self.node_id,
+                        status=NodeStatus.FAILED,
+                        duration_ms=12.5,
+                        row_count_in=len(data),
+                        row_count_out=0,
+                        rejected_count=len(rejected_rows),
+                        rejected_rows=rejected_objs,
+                        outputs={"table": [], "table_out": [], "valid_out": [], "out": [], "rejected_table": rejected_rows, "rejected_out": rejected_rows},
+                        errors=[f"Validation halted on {len(rejected_rows)} invalid records"],
+                    )
+
+                out_rows = valid_rows if rejection_strat == "drop" else data
+                return NodeResult(
+                    node_id=self.node_id,
+                    status=NodeStatus.SUCCESS,
+                    duration_ms=12.5,
+                    row_count_in=len(data),
+                    row_count_out=len(out_rows),
+                    rejected_count=len(rejected_rows),
+                    rejected_rows=rejected_objs,
+                    outputs={
+                        "table": out_rows,
+                        "table_out": out_rows,
+                        "valid_out": out_rows,
+                        "out": out_rows,
+                        "rejected_table": rejected_rows,
+                        "rejected_out": rejected_rows,
+                    },
+                    errors=[],
+                )
+
         count = len(data) if isinstance(data, list) else 1
         return NodeResult(
             node_id=self.node_id,
@@ -70,7 +161,7 @@ class DynamicDomainNode(BaseNode[DynamicDomainConfig]):
             row_count_in=count,
             row_count_out=count,
             rejected_count=0,
-            outputs={"table": data or [], "out": data or []},
+            outputs={"table": data or [], "table_out": data or [], "out": data or []},
             errors=[],
         )
 

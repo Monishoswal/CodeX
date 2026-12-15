@@ -61,8 +61,10 @@ interface ProjectState {
   setGeneratedManifest: (manifest: Record<string, unknown> | null) => void;
   workflowRunRecord: Record<string, unknown> | null;
   setWorkflowRunRecord: (record: Record<string, unknown> | null) => void;
+  isBuildingApp: boolean;
+  setIsBuildingApp: (building: boolean) => void;
 
-  setCurrentProject: (project: Project) => void;
+  setCurrentProject: (project: Project | null) => void;
   setActiveStep: (step: StepId) => void;
   completeStep: (step: StepId) => void;
   unlockStep: (step: StepId) => void;
@@ -256,8 +258,33 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       return next;
     });
   },
+  isBuildingApp: false,
+  setIsBuildingApp: (building) => set({ isBuildingApp: building }),
 
   setCurrentProject: (project) => {
+    if (!project) {
+      set((state) => {
+        const nextState = {
+          currentProject: null,
+          promptInput: '',
+          sampleFileName: null,
+          productUnderstanding: null,
+          unlockedSteps: new Set<StepId>(['projects', 'describe']),
+          completedSteps: new Set<StepId>(['projects']),
+          compiledWorkflow: null,
+          generatedTests: [],
+          testResults: [],
+          testSuiteSummary: null,
+          generatedManifest: null,
+          workflowRunRecord: null,
+          attachedFiles: [],
+        };
+        persistStoreState({ ...state, ...nextState });
+        return nextState;
+      });
+      return;
+    }
+
     let understanding: ProductUnderstanding | null = null;
     const rawDomainJson = (project as unknown as Record<string, unknown>).domain_analysis_json;
     if (typeof rawDomainJson === 'string' && rawDomainJson.trim()) {
@@ -271,7 +298,8 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       }
     }
 
-    const stepNum = typeof project.current_step === 'number' ? project.current_step : 1;
+    const isFullyBuilt = project.status === 'completed' || project.status === 'ready' || (typeof project.current_step === 'number' && project.current_step >= 7);
+    const stepNum = isFullyBuilt ? PIPELINE_ORDER.length - 1 : (typeof project.current_step === 'number' ? project.current_step : 1);
     const maxIdx = Math.max(1, Math.min(stepNum, PIPELINE_ORDER.length - 1));
     const nextUnlocked = new Set<StepId>(['projects', 'describe']);
     for (let i = 0; i <= maxIdx; i++) {
@@ -281,7 +309,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     if (project.prompt?.trim() && understanding) {
       nextCompleted.add('describe');
     }
-    if (project.status === 'completed') {
+    if (isFullyBuilt) {
       PIPELINE_ORDER.slice(0, maxIdx).forEach((s) => nextCompleted.add(s));
     }
 

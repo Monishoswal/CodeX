@@ -3,7 +3,6 @@ Cross-platform command runner for CodeX.
 Operates identically across Windows (PowerShell/CMD), macOS, and Linux.
 """
 
-import importlib.util
 import re
 import subprocess
 import sys
@@ -80,22 +79,14 @@ def cmd_secret_scan() -> int:
 
 def cmd_lint() -> int:
     print("=== Running Linters ===")
-    if importlib.util.find_spec("ruff"):
-        py_lint = run_cmd([PY_BIN, "-m", "ruff", "check", "."])
-    else:
-        print("[INFO] ruff not installed; verifying python syntax via compileall...")
-        py_lint = run_cmd([PY_BIN, "-m", "compileall", "-q", "apps", "engine", "generators"])
+    py_lint = run_cmd([PY_BIN, "-m", "ruff", "check", "."])
     web_lint = run_cmd([NPM_BIN, "run", "lint"], cwd=ROOT_DIR / "apps" / "web")
     return py_lint or web_lint
 
 
 def cmd_typecheck() -> int:
     print("=== Running Type Checks ===")
-    if importlib.util.find_spec("mypy"):
-        py_types = run_cmd([PY_BIN, "-m", "mypy", "apps/api", "engine", "generators"])
-    else:
-        print("[INFO] mypy not installed; skipping python static typecheck (relying on runtime pydantic validation).")
-        py_types = 0
+    py_types = run_cmd([PY_BIN, "-m", "mypy", "apps/api", "engine", "generators"])
     web_types = run_cmd([NPM_BIN, "run", "typecheck"], cwd=ROOT_DIR / "apps" / "web")
     return py_types or web_types
 

@@ -393,6 +393,18 @@ export const SpecificationScreen: React.FC = () => {
                 })}
               </div>
             </div>
+
+            {/* Bottom Action Banner */}
+            <div className="flex items-center justify-between p-4 bg-sage-soft/50 border border-sage/30 rounded-2xl">
+              <span className="text-xs text-forest font-medium">Ready to inspect visual execution graph?</span>
+              <button
+                onClick={handleApprove}
+                className="flex items-center gap-2 bg-forest hover:bg-forest-hover text-ivory px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-[0.98]"
+              >
+                <span>Proceed to Workflow Graph</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {/* Right Column: Safety Audit & Tech Stack */}

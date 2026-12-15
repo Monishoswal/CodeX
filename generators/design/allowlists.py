@@ -165,6 +165,8 @@ ALLOWED_DIRECTION_IDS: frozenset[str] = frozenset(
         "marketplace_warm",
         "kanban_focus",
         "civic_formal",
+        "liquid_glass_aura",
+        "fintech_halo",
     }
 )
 

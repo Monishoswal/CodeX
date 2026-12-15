@@ -3,7 +3,8 @@
 import json
 from sqlalchemy.orm import Session
 from database import Base, SessionLocal, engine
-from models import HabitRitualModel, ReflectionNoteModel
+from models import HabitRitualModel, ReflectionNoteModel, UserModel
+from auth import hash_password
 
 SAMPLE_SEED_DATA = json.loads(r'''{
   "habit_ritual": [
@@ -46,6 +47,25 @@ SAMPLE_SEED_DATA = json.loads(r'''{
 def seed_database(db: Session) -> dict[str, int]:
     """Inserts domain sample records if tables are currently empty."""
     inserted: dict[str, int] = {}
+    if db.query(UserModel).count() == 0:
+        admin_u = UserModel(
+            id="usr-admin",
+            email="admin@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Admin Director",
+            role="admin",
+        )
+        member_u = UserModel(
+            id="usr-member",
+            email="member@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Active Member",
+            role="member",
+        )
+        db.add_all([admin_u, member_u])
+        db.commit()
+        inserted["users"] = 2
+
     records_habit_ritual = SAMPLE_SEED_DATA.get("habit_ritual", [])
     existing_habit_ritual = db.query(HabitRitualModel).count()
     count_habit_ritual = 0
@@ -53,6 +73,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_habit_ritual:
             allowed = ['ritual_name', 'time_of_day', 'current_streak', 'completed_today', 'cue_prompt']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(HabitRitualModel(**payload))
             count_habit_ritual += 1
     inserted["habit_ritual"] = count_habit_ritual
@@ -63,6 +85,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_reflection_note:
             allowed = ['entry_date', 'energy_level', 'gratitude_takeaway']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(ReflectionNoteModel(**payload))
             count_reflection_note += 1
     inserted["reflection_note"] = count_reflection_note

@@ -22,6 +22,7 @@ from generators.blueprint.schemas import (
     ProductArchetype,
     RelationshipSpec,
 )
+from generators.design.allowlists import FORBIDDEN_PLATFORM_MONOGRAMS
 from generators.design.contrast import validate_and_adjust_palette
 from generators.design.directions import apply_bounded_adjustments, get_curated_direction
 from generators.design.schemas import (
@@ -3571,41 +3572,141 @@ def _build_personal_expense_tracker_bundle() -> BenchmarkArchetypeBundle:
 
 def _synthesize_custom_prompt_bundle(prompt: str) -> BenchmarkArchetypeBundle:
     """Dynamically synthesizes a domain-authentic blueprint bundle for arbitrary user prompts."""
-    words = [w.strip() for w in prompt.lower().split() if len(w.strip()) > 2]
-    lead_word = words[0].capitalize() if words else "Custom"
-    subject = words[-1] if words else "item"
+    import re
+
+    STOP_WORDS = {
+        "i", "want", "to", "build", "a", "an", "the", "create", "make", "can", "you",
+        "please", "app", "application", "software", "system", "platform", "tool", "solution",
+        "for", "with", "and", "in", "of", "on", "at", "by", "from", "is", "it", "this",
+        "that", "describe", "your", "pipeline", "new", "custom", "project", "generate",
+        "need", "something", "like", "which", "where", "our", "their", "user", "users",
+        "give", "having", "error", "also", "hav", "worst", "rubbish", "why", "same", "step"
+    }
+
+    p_lower = prompt.lower()
+    raw_words = [re.sub(r"[^a-z0-9]", "", w) for w in p_lower.split()]
+    cleaned = [w for w in raw_words if w and len(w) > 2 and w not in STOP_WORDS]
+
+    # Detect domain archetype and calibrated design direction
+    if any(k in p_lower for k in ("jewel", "jewelry", "jewellery", "diamond", "gem", "gemstone", "gold shop", "silver", "platinum", "luxury watch", "luxury", "boutique", "ring", "necklace", "bracelet", "earring")):
+        archetype = ProductArchetype.INVENTORY_STOCK
+        default_dir = "editorial_calm"
+        primary_hex = "#D4AF37"  # Champagne Gold
+        ent_field_label = "Valuation (USD)"
+        ent_field_type = FieldType.CURRENCY
+    elif any(k in p_lower for k in ("crypto", "trading", "finance", "money", "wallet", "budget", "invest", "invoice", "billing")):
+        archetype = ProductArchetype.FINANCE_LEDGER
+        default_dir = "ledger_precision"
+        primary_hex = "#0F3D5E"
+        ent_field_label = "Transaction Amount"
+        ent_field_type = FieldType.CURRENCY
+    elif any(k in p_lower for k in ("patient", "clinic", "health", "doctor", "medical", "hospital", "therapy", "dental")):
+        archetype = ProductArchetype.HEALTH_LOG
+        default_dir = "clinical_clean"
+        primary_hex = "#025E8D"
+        ent_field_label = "Triage Priority"
+        ent_field_type = FieldType.INTEGER
+    elif any(k in p_lower for k in ("booking", "court", "ticket", "hotel", "seat", "reservation", "appointment", "venue")):
+        archetype = ProductArchetype.BOOKING_SCHEDULER
+        default_dir = "editorial_calm"
+        primary_hex = "#245436"
+        ent_field_label = "Slot Duration (mins)"
+        ent_field_type = FieldType.INTEGER
+    elif any(k in p_lower for k in ("restaurant", "food", "kitchen", "menu", "pantry", "ingredient")):
+        archetype = ProductArchetype.INVENTORY_STOCK
+        default_dir = "studio_craft"
+        primary_hex = "#82361B"
+        ent_field_label = "Stock Quantity"
+        ent_field_type = FieldType.INTEGER
+    elif any(k in p_lower for k in ("buy", "sell", "store", "shop", "market", "sneaker", "ecommerce", "order", "catalog", "listing")):
+        archetype = ProductArchetype.MARKETPLACE_DIRECTORY
+        default_dir = "marketplace_warm"
+        primary_hex = "#9A3412"
+        ent_field_label = "Price (USD)"
+        ent_field_type = FieldType.CURRENCY
+    elif any(k in p_lower for k in ("task", "project", "kanban", "sprint", "bug", "issue", "board")):
+        archetype = ProductArchetype.KANBAN_PROJECT
+        default_dir = "kanban_focus"
+        primary_hex = "#312E81"
+        ent_field_label = "Story Points"
+        ent_field_type = FieldType.INTEGER
+    elif any(k in p_lower for k in ("lead", "client", "sales", "crm", "contact", "deal")):
+        archetype = ProductArchetype.CRM_PIPELINE
+        default_dir = "civic_formal"
+        primary_hex = "#7F1D1D"
+        ent_field_label = "Deal Value"
+        ent_field_type = FieldType.CURRENCY
+    elif any(k in p_lower for k in ("learning", "course", "lesson", "education", "student", "academy")):
+        archetype = ProductArchetype.LEARNING_COURSE
+        default_dir = "campus_energy"
+        primary_hex = "#1D4ED8"
+        ent_field_label = "Lessons Completed"
+        ent_field_type = FieldType.INTEGER
+    elif any(k in p_lower for k in ("community", "social", "feed", "forum", "post", "discussion")):
+        archetype = ProductArchetype.COMMUNITY_FEED
+        default_dir = "playful_momentum"
+        primary_hex = "#C2381E"
+        ent_field_label = "Engagement Count"
+        ent_field_type = FieldType.INTEGER
+    elif any(k in p_lower for k in ("analytics", "dashboard", "metric", "report", "kpi", "telemetry")):
+        archetype = ProductArchetype.ANALYTICS_DASHBOARD
+        default_dir = "console_dark"
+        primary_hex = "#22D3EE"
+        ent_field_label = "Aggregate Score"
+        ent_field_type = FieldType.INTEGER
+    else:
+        archetype = ProductArchetype.OPS_MONITORING
+        default_dir = "console_dark"
+        primary_hex = "#22D3EE"
+        ent_field_label = "Throughput Rate"
+        ent_field_type = FieldType.INTEGER
+
+    lead_word = cleaned[0].capitalize() if cleaned else "Operational"
+    subject = cleaned[1].lower() if len(cleaned) > 1 else (cleaned[0].lower() if cleaned else "item")
+    if lead_word.lower() == subject:
+        subject = "record"
+
+    if any(k in p_lower for k in ("jewel", "jewelry", "jewellery", "diamond", "gem", "gold", "silver", "platinum", "luxury", "watch", "boutique", "ring")):
+        lead_word = "Fine Jewellery"
+        subject = "piece"
 
     # Normalize entity and class identifiers
     clean_ent = "".join(c for c in subject if c.isalnum() or c == "_")
+    if clean_ent.endswith("s") and len(clean_ent) > 3 and not clean_ent.endswith("ss"):
+        clean_ent = clean_ent[:-1]
     if not clean_ent or clean_ent[0].isdigit():
         clean_ent = "item"
     ent_plural = f"{clean_ent}s"
     ent_title = clean_ent.capitalize()
 
+    app_name = f"{lead_word} {ent_title} Pro"
+    if lead_word.lower() == ent_title.lower():
+        app_name = f"{ent_title} Operations Hub"
+
     domain = DomainAnalysis(
-        product_kind=f"{lead_word} {ent_title} Management Workspace",
-        archetype=ProductArchetype.GENERIC_CRUD,
+        product_kind=f"{lead_word} {ent_title} Workspace",
+        archetype=archetype,
         audience=AudienceProfile(
-            who="Specialized practitioners and operations coordinators",
-            context_of_use="Everyday workstation operations and tracking",
+            who="Specialized practitioners and operations leads",
+            context_of_use="Everyday workstation operations, monitoring, and tracking",
             device_likely_used="hybrid",
             tech_comfort="medium",
         ),
         core_jobs=[
             f"Record and organize daily {clean_ent} updates with validation",
-            f"Filter active {ent_plural} by status and priority",
+            f"Filter active {ent_plural} by status and operational priority",
             "Review performance trends and operational KPI metrics",
         ],
         primary_object=clean_ent,
         tone="focused, organized, responsive",
         data_shape=DataShape.TABULAR,
-        needs_automation=False,
-        rationale=f"Custom operational workspace tailored to managing {ent_plural} without generic collapse.",
+        needs_automation=True,
+        rationale=f"Domain-authentic {archetype.value} workspace tailored to managing {ent_plural} with live telemetry.",
     )
 
     blueprint = AppBlueprint(
-        app_name=f"{lead_word}{ent_title} Pro",
-        product_tagline=f"Specialized {clean_ent} tracking, operational records, and visual status metrics",
+        app_name=app_name,
+        product_tagline=f"Dedicated {clean_ent} management, live operational records, and visual status metrics",
         domain=domain,
         entities=[
             EntitySpec(
@@ -3632,11 +3733,11 @@ def _synthesize_custom_prompt_bundle(prompt: str) -> BenchmarkArchetypeBundle:
                         enum_values=["High", "Normal", "Low"],
                     ),
                     FieldSpec(
-                        name="metric_score",
-                        label="Activity Score",
-                        field_type=FieldType.INTEGER,
+                        name="metric_value",
+                        label=ent_field_label,
+                        field_type=ent_field_type,
                         required=True,
-                        default_value=10,
+                        default_value=25,
                     ),
                 ],
             ),
@@ -3690,7 +3791,7 @@ def _synthesize_custom_prompt_bundle(prompt: str) -> BenchmarkArchetypeBundle:
             ),
             PageSpec(
                 id=f"{clean_ent}-directory",
-                title=f"{ent_title} Table Directory",
+                title=f"{ent_title} Directory Table",
                 route=f"/{clean_ent}-directory",
                 layout=LayoutArchetype.DATA_TABLE_WITH_FILTERS,
                 entities_used=[clean_ent],
@@ -3719,56 +3820,165 @@ def _synthesize_custom_prompt_bundle(prompt: str) -> BenchmarkArchetypeBundle:
             ],
         ),
         home_page_id=f"{clean_ent}-dashboard",
-        automations=[],
+        automations=[
+            AutomationRef(
+                id=f"auto-{clean_ent}-sync",
+                name=f"{ent_title} Synchronization & Verification",
+                workflow_id=f"wf-{clean_ent}-sync",
+                trigger_entity=clean_ent,
+            )
+        ],
     )
 
+    raw_mono = lead_word[:2].upper() if len(lead_word) >= 2 else "OP"
+    monogram = "OP" if raw_mono in FORBIDDEN_PLATFORM_MONOGRAMS else raw_mono
     primary = _customize_direction(
-        direction_id="ledger_precision",
-        primary_hex="#1E293B",
-        monogram=lead_word[:2].upper(),
-        rationale=f"Clean modern design direction customized for {clean_ent} operations.",
-        radius_override=RadiusClass.SOFT,
+        direction_id=default_dir,
+        primary_hex=primary_hex,
+        monogram=monogram,
+        rationale=f"Domain-authentic {default_dir} direction calibrated for {clean_ent} operations.",
+        radius_override=RadiusClass.ROUND,
         density_override=DensityClass.COMFORTABLE,
     )
-    alt1 = _customize_direction(
-        direction_id="clinical_clean",
-        primary_hex="#3B82F6",
-        monogram=lead_word[:2].upper(),
-        rationale="Crisp blue theme with high readability.",
-    )
-    alt2 = _customize_direction(
-        direction_id="console_dark",
-        primary_hex="#334155",
-        monogram=lead_word[:2].upper(),
-        rationale="Dark slate aesthetic for dense operational monitoring.",
-    )
+    fallback_pool = ["console_dark", "clinical_clean", "editorial_calm", "marketplace_warm", "campus_energy", "ledger_precision"]
+    alt_dirs = [d for d in fallback_pool if d != default_dir][:2]
+    alt1 = get_curated_direction(alt_dirs[0])
+    alt2 = get_curated_direction(alt_dirs[1])
 
-    seed: dict[str, list[dict[str, Any]]] = {
-        clean_ent: [
-            {
-                "id": f"{clean_ent}-01",
-                "title": f"Initial {ent_title} Project Alpha",
-                "status": "Active",
-                "priority": "High",
-                "metric_score": 45,
-            },
-            {
-                "id": f"{clean_ent}-02",
-                "title": f"Secondary {ent_title} Beta Review",
-                "status": "In Progress",
-                "priority": "Normal",
-                "metric_score": 30,
-            },
-        ],
-        f"{clean_ent}_log": [
-            {
-                "id": "log-01",
-                "note": "Initial operational milestone completed with zero validation warnings.",
-                "logged_on": "2026-10-12",
-                f"{clean_ent}_id": f"{clean_ent}-01",
-            }
-        ],
-    }
+    if any(k in p_lower for k in ("jewel", "jewelry", "jewellery", "diamond", "gem", "gold", "silver", "platinum", "luxury", "watch", "boutique")):
+        seed: dict[str, list[dict[str, Any]]] = {
+            clean_ent: [
+                {
+                    "id": f"{clean_ent}-01",
+                    "title": "18K Gold Solitaire Diamond Ring (1.25 ct)",
+                    "status": "In Showcase",
+                    "priority": "High",
+                    "metric_value": 4850,
+                },
+                {
+                    "id": f"{clean_ent}-02",
+                    "title": "Platinum Emerald Cut Tennis Bracelet",
+                    "status": "In Vault",
+                    "priority": "High",
+                    "metric_value": 8200,
+                },
+                {
+                    "id": f"{clean_ent}-03",
+                    "title": "Rose Gold Pavé Diamond Pendant",
+                    "status": "In Showcase",
+                    "priority": "Normal",
+                    "metric_value": 2450,
+                },
+                {
+                    "id": f"{clean_ent}-04",
+                    "title": "Vintage Sapphire & Diamond Halo Ring",
+                    "status": "Reserved",
+                    "priority": "Normal",
+                    "metric_value": 6300,
+                },
+                {
+                    "id": f"{clean_ent}-05",
+                    "title": "24K Solid Gold Cuban Link Chain (48.5g)",
+                    "status": "In Showcase",
+                    "priority": "High",
+                    "metric_value": 3950,
+                },
+                {
+                    "id": f"{clean_ent}-06",
+                    "title": "Tahitian South Sea Pearl Drop Earrings",
+                    "status": "Low Stock",
+                    "priority": "Normal",
+                    "metric_value": 1850,
+                },
+            ],
+            f"{clean_ent}_log": [
+                {
+                    "id": "log-01",
+                    "note": "GIA gemological certification verified for 1.25ct Solitaire Diamond Ring.",
+                    "logged_on": "2026-10-18",
+                    f"{clean_ent}_id": f"{clean_ent}-01",
+                },
+                {
+                    "id": "log-02",
+                    "note": "Biometric vault transfer audit completed for Platinum Tennis Bracelet.",
+                    "logged_on": "2026-10-19",
+                    f"{clean_ent}_id": f"{clean_ent}-02",
+                },
+            ],
+        }
+    elif any(k in p_lower for k in ("real estate", "property", "housing", "apartment", "realty", "villa")):
+        seed = {
+            clean_ent: [
+                {"id": f"{clean_ent}-01", "title": "Penthouse Suite at Hudson Yards (3 Bed / 3.5 Bath)", "status": "Active", "priority": "High", "metric_value": 1850000},
+                {"id": f"{clean_ent}-02", "title": "Mid-Century Modern Villa with Pool", "status": "Under Contract", "priority": "High", "metric_value": 1250000},
+                {"id": f"{clean_ent}-03", "title": "Historic Tribeca Cast-Iron Loft", "status": "Active", "priority": "Normal", "metric_value": 980000},
+                {"id": f"{clean_ent}-04", "title": "Waterfront Duplex with Private Berth", "status": "Reserved", "priority": "Normal", "metric_value": 2400000},
+            ],
+            f"{clean_ent}_log": [
+                {"id": "log-01", "note": "Title deeds and structural escrow cleared.", "logged_on": "2026-10-18", f"{clean_ent}_id": f"{clean_ent}-01"},
+                {"id": "log-02", "note": "Architectural inspection verified nominal.", "logged_on": "2026-10-19", f"{clean_ent}_id": f"{clean_ent}-02"},
+            ],
+        }
+    elif any(k in p_lower for k in ("logistics", "freight", "warehouse", "supply", "shipping", "cargo")):
+        seed = {
+            clean_ent: [
+                {"id": f"{clean_ent}-01", "title": "Intermodal Freight Consignment #482-TX", "status": "In Transit", "priority": "High", "metric_value": 1420},
+                {"id": f"{clean_ent}-02", "title": "Cold-Chain Bio-Pharma Dispatch Batch A", "status": "Verified", "priority": "High", "metric_value": 380},
+                {"id": f"{clean_ent}-03", "title": "Overland Bulk Pallet Cargo Manifest #88", "status": "Delivered", "priority": "Normal", "metric_value": 2900},
+                {"id": f"{clean_ent}-04", "title": "Air Express Priority Cargo Batch #109", "status": "Customs Cleared", "priority": "Normal", "metric_value": 650},
+            ],
+            f"{clean_ent}_log": [
+                {"id": "log-01", "note": "Port terminal customs release signed.", "logged_on": "2026-10-18", f"{clean_ent}_id": f"{clean_ent}-01"},
+                {"id": "log-02", "note": "Temperature telemetry logged within 2-8°C band.", "logged_on": "2026-10-19", f"{clean_ent}_id": f"{clean_ent}-02"},
+            ],
+        }
+    else:
+        seed = {
+            clean_ent: [
+                {
+                    "id": f"{clean_ent}-01",
+                    "title": f"Primary {ent_title} Specification",
+                    "status": "Active",
+                    "priority": "High",
+                    "metric_value": 75,
+                },
+                {
+                    "id": f"{clean_ent}-02",
+                    "title": f"Standard Tier {ent_title} Unit",
+                    "status": "In Progress",
+                    "priority": "Normal",
+                    "metric_value": 45,
+                },
+                {
+                    "id": f"{clean_ent}-03",
+                    "title": f"Verified {ent_title} Operational Record",
+                    "status": "Verified",
+                    "priority": "High",
+                    "metric_value": 110,
+                },
+                {
+                    "id": f"{clean_ent}-04",
+                    "title": f"Archived {ent_title} Registry Item",
+                    "status": "Archived",
+                    "priority": "Low",
+                    "metric_value": 20,
+                },
+            ],
+            f"{clean_ent}_log": [
+                {
+                    "id": "log-01",
+                    "note": f"Initial {clean_ent} verification completed with zero warnings.",
+                    "logged_on": "2026-10-18",
+                    f"{clean_ent}_id": f"{clean_ent}-01",
+                },
+                {
+                    "id": "log-02",
+                    "note": "Telemetry metric updated to nominal threshold.",
+                    "logged_on": "2026-10-19",
+                    f"{clean_ent}_id": f"{clean_ent}-02",
+                },
+            ],
+        }
 
     return BenchmarkArchetypeBundle(
         benchmark_key=f"custom_{clean_ent}",
@@ -3813,7 +4023,7 @@ def resolve_benchmark_bundle(prompt: str) -> BenchmarkArchetypeBundle:
         return BENCHMARK_BUNDLES["sports_court_booking"].model_copy(deep=True)
     if any(k in p for k in ("hackathon", "team finder", "student", "squad", "campus")):
         return BENCHMARK_BUNDLES["hackathon_team_finder"].model_copy(deep=True)
-    if any(k in p for k in ("restaurant", "inventory", "pantry", "larder", "kitchen", "stock")):
+    if "restaurant" in p or any(k in p for k in ("pantry", "larder", "kitchen", "ingredient", "purveyor")):
         return BENCHMARK_BUNDLES["restaurant_inventory"].model_copy(deep=True)
     if any(k in p for k in ("clinic", "patient", "appointment", "medical", "doctor", "triage")):
         return BENCHMARK_BUNDLES["clinic_appointment_scheduling"].model_copy(deep=True)

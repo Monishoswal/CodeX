@@ -29,13 +29,13 @@ with zipfile.ZipFile(dest_workspace, "w", zipfile.ZIP_DEFLATED, compresslevel=6)
     for root, dirs, files in os.walk(workspace_root):
         # Filter directories in-place
         dirs[:] = [d for d in dirs if d not in exclude_dir_names and not d.endswith(".egg-info")]
-        
+
         for f in files:
             fp = Path(root) / f
             # Exclude existing zip archives, pyc files, and scratch/lock temp files
             if fp.suffix in (".zip", ".pyc") or f.endswith("~"):
                 continue
-            
+
             rel_path = fp.relative_to(workspace_root)
             arcname = str(rel_path).replace("\\", "/")
             zf.write(fp, arcname)

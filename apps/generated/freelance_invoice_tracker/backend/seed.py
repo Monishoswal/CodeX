@@ -3,7 +3,8 @@
 import json
 from sqlalchemy.orm import Session
 from database import Base, SessionLocal, engine
-from models import ClientInvoiceModel, ClientRetainerModel
+from models import ClientInvoiceModel, ClientRetainerModel, UserModel
+from auth import hash_password
 
 SAMPLE_SEED_DATA = json.loads(r'''{
   "client_invoice": [
@@ -49,6 +50,25 @@ SAMPLE_SEED_DATA = json.loads(r'''{
 def seed_database(db: Session) -> dict[str, int]:
     """Inserts domain sample records if tables are currently empty."""
     inserted: dict[str, int] = {}
+    if db.query(UserModel).count() == 0:
+        admin_u = UserModel(
+            id="usr-admin",
+            email="admin@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Admin Director",
+            role="admin",
+        )
+        member_u = UserModel(
+            id="usr-member",
+            email="member@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Active Member",
+            role="member",
+        )
+        db.add_all([admin_u, member_u])
+        db.commit()
+        inserted["users"] = 2
+
     records_client_invoice = SAMPLE_SEED_DATA.get("client_invoice", [])
     existing_client_invoice = db.query(ClientInvoiceModel).count()
     count_client_invoice = 0
@@ -56,6 +76,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_client_invoice:
             allowed = ['invoice_number', 'client_organization', 'engagement_scope', 'due_date', 'invoice_amount', 'payment_state']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(ClientInvoiceModel(**payload))
             count_client_invoice += 1
     inserted["client_invoice"] = count_client_invoice
@@ -66,6 +88,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_client_retainer:
             allowed = ['client_name', 'billing_cadence', 'monthly_cap']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(ClientRetainerModel(**payload))
             count_client_retainer += 1
     inserted["client_retainer"] = count_client_retainer

@@ -208,6 +208,9 @@ def test_coordinator_end_to_end_pipeline(tmp_path: Path):
     assert sandbox.file_exists("backend/main.py")
     assert sandbox.file_exists("frontend/src/App.tsx")
     assert sandbox.file_exists("frontend/package.json")
+    assert sandbox.file_exists("standalone_app.html")
+    assert sandbox.file_exists("README.md")
+    assert any(f.path == "standalone_app.html" for f in manifest.files)
 
     # 3. Artifacts stored
     assert (sandbox.root_path / ".codex" / "artifacts" / "v1" / "api_contract.json").exists()

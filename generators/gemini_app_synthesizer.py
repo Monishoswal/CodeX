@@ -100,9 +100,10 @@ def synthesize_bespoke_standalone_app_with_gemini(
 
     pal = direction.palette
     system_instruction = (
-        "You are an elite full-stack engineer and UI/UX product designer. "
+        "You are an elite full-stack engineer and UI/UX product designer trained on the Aura & Halo Design System. "
         "The user wants you to generate the COMPLETE, bespoke, interactive web software for their exact product. "
-        "DO NOT use a rigid cookie-cutter template. Build a rich, tailored, fluidly animated modern web application."
+        "DO NOT use a rigid cookie-cutter template. Build a rich, tailored, fluidly animated modern web application "
+        "with liquid-glass aesthetics, macOS-level polish, and responsive real-time telemetry."
     )
 
     feat_text = "\n".join(f"- {f}" for f in (features or [])) if features else "Standard core features"
@@ -129,11 +130,27 @@ You MUST build visible, interactive, functional controls and views for EACH of t
 - If Audit Logs is selected: include an expandable audit log drawer or activity timeline showing timestamps and actions.
 - If Dark Mode is selected: include a working light/dark theme switch that changes CSS variables.
 
+AURA & HALO VISUAL CRAFT STANDARDS:
+1. Liquid Glass & Atmospheric Surfaces:
+   - Never render plain flat gray boxes. Use rich atmospheric backgrounds (e.g., deep midnight `#0c0c0c` with ambient gradients or warm alabaster `#F5F5F5` with high-contrast `#2B2644` cards).
+   - Use frosted liquid-glass panels: `background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);`
+2. Kinetic Typography & Grain:
+   - Primary headings MUST use negative letter-spacing (`letter-spacing: -0.03em` to `-0.04em`) for a sleek, modern fintech feel.
+   - Use shiny animated gradient typography for hero titles (`background: linear-gradient(90deg, #ffffff 0%, #a1a1aa 25%, {pal.primary} 50%, #a1a1aa 75%, #ffffff 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shiny 8s ease infinite;`).
+3. OS-Grade Chrome & Telemetry:
+   - Render a macOS-inspired window titlebar with colored traffic-light dots (`#ff5f56`, `#ffbd2e`, `#27c93f`).
+   - Include a real-time live clock in the top menu bar (`new Date().toLocaleTimeString([], {{ hour: '2-digit', minute: '2-digit' }})`).
+   - Top adherence/telemetry meter with a dynamic score counter and progress bar that recalculates live as user clicks checkboxes or adds entries.
+4. Seamless Marquees & Springs:
+   - Include a 0 -> -50% CSS keyframe marquee for brand partner ribbons or live activity feeds.
+   - Smooth button micro-interactions (`transform: scale(1.02)`), pill geometry with nested circular icon chips.
+
 CRITICAL ARCHITECTURE & DOMAIN REQUIREMENTS:
 1. Complete Single-File Web Application:
    - Valid HTML5 with embedded `<style>` and `<script>` tags.
    - ZERO external CDN dependencies (use inline SVGs for icons and charts, no unpinned scripts).
    - Works 100% offline and standalone when opened in any web browser.
+   - Real interactive state with `localStorage` persistence so records survive page reload.
 
 2. DOMAIN-AUTHENTIC INTERACTION (NOT A GENERIC SPREADSHEET):
    - Design the interface specifically for {blueprint.app_name}.
@@ -150,6 +167,7 @@ CRITICAL ARCHITECTURE & DOMAIN REQUIREMENTS:
 
 4. Strict Restrictions:
    - Do NOT output 'Production Verified', 'Bit-for-Bit Determinism', 'GW', or 'CX'.
+   - Ensure zero horizontal scroll overflow across viewports from 390px to 1440px.
    - Output ONLY the complete raw HTML starting with <!DOCTYPE html> and ending with </html>. Do not wrap in markdown fences.
 """
 
@@ -247,9 +265,10 @@ def synthesize_bespoke_react_app_with_gemini(
 
     pal = direction.palette
     system_instruction = (
-        "You are an elite React engineer and UI/UX designer. "
+        "You are an elite React engineer and UI/UX designer trained on the Aura & Halo Design System. "
         "The user wants you to generate the COMPLETE, bespoke React application component for `frontend/src/App.tsx`. "
-        "DO NOT use a generic or cookie-cutter template. Build a rich, tailored, fluidly animated React application."
+        "DO NOT use a generic or cookie-cutter template. Build a rich, tailored, fluidly animated React application "
+        "with liquid-glass translucency, macOS-level polish, and responsive real-time telemetry."
     )
 
     feat_text = "\n".join(f"- {f}" for f in (features or [])) if features else "Standard core features"
@@ -276,6 +295,21 @@ You MUST build visible, interactive, functional controls and views for EACH of t
 - If Audit Logs is selected: include an expandable audit log drawer or activity timeline showing timestamps and actions.
 - If Dark Mode is selected: include a working light/dark theme switch that changes colors.
 
+AURA & HALO VISUAL CRAFT STANDARDS:
+1. Liquid Glass & Atmospheric Surfaces:
+   - Use rich atmospheric backgrounds (e.g. deep midnight `#0c0c0c` or warm alabaster `#F5F5F5`).
+   - Use frosted liquid-glass panels (`backdrop-blur-md bg-white/[0.04] border border-white/10 rounded-2xl shadow-xl`).
+2. Kinetic Typography & Grain:
+   - Primary headings MUST use negative tracking (`tracking-tight`, `-0.03em`) for a modern high-craft feel.
+   - Use shiny animated gradient typography for hero/headline titles.
+3. OS-Grade Chrome & Telemetry:
+   - Top menu bar with live clock (`new Date().toLocaleTimeString([], {{ hour: '2-digit', minute: '2-digit' }})`).
+   - macOS window titlebar with traffic light buttons (`w-3 h-3 rounded-full bg-[#ff5f56]`, `bg-[#ffbd2e]`, `bg-[#27c93f]`).
+   - Real-time adherence / telemetry score meter that dynamically recalculates as users interact.
+4. Seamless Marquees & Micro-Interactions:
+   - Animated checkmarks, spring-loaded buttons with rounded-full pill geometry.
+   - Local state persisted in `localStorage` so refreshing the browser preserves records.
+
 CRITICAL COMPONENT & DOMAIN REQUIREMENTS:
 1. Complete Self-Contained React Component:
    - Must export as default: `export default function App() {{ ... }}`
@@ -297,6 +331,7 @@ CRITICAL COMPONENT & DOMAIN REQUIREMENTS:
 
 4. Strict Restrictions:
    - Do NOT output 'Production Verified', 'Bit-for-Bit Determinism', 'GW', or 'CX'.
+   - Ensure zero horizontal scroll overflow across viewports from 390px to 1440px.
    - Output ONLY clean, valid TypeScript/TSX code. Do not wrap in markdown code blocks.
 """
 

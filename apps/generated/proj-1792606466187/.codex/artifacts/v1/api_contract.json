@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "app_name": "HabitPulse",
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "summary": "System health status check",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": false,
+      "rate_limited": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "summary": "Register a new user account",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": false,
+      "rate_limited": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "summary": "Authenticate user with email and password",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": false,
+      "rate_limited": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/password-reset",
+      "summary": "Request self-serve password reset email",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": false,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/habits",
+      "summary": "List user habits with filters, search, and sort",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/habits",
+      "summary": "Create a new habit with validation and auto-clean",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "PUT",
+      "path": "/api/habits/{id}",
+      "summary": "Update an existing habit",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/habits/{id}",
+      "summary": "Remove a habit record",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/check-ins",
+      "summary": "Record daily Yes/No check-in with duplicate detection",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/check-ins/skip",
+      "summary": "Apply a skip token for a missed day",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/metrics",
+      "summary": "Fetch executive dashboard KPIs and counters",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/analytics/trends",
+      "summary": "Fetch trend charts data for weekly and monthly periods",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/analytics/monthly-summary",
+      "summary": "Fetch aggregated monthly summary breakdown",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/import/csv",
+      "summary": "Upload and process CSV habit data",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/export/csv",
+      "summary": "Export filtered check-in dataset as CSV",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications",
+      "summary": "Fetch user in-app notification feed",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/activity-logs",
+      "summary": "Fetch chronological activity feed",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/users",
+      "summary": "Admin panel user management list",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/audit-logs",
+      "summary": "Fetch immutable system audit log",
+      "request_schema": null,
+      "response_schema": null,
+      "auth_required": true,
+      "rate_limited": false
+    }
+  ],
+  "global_headers": {},
+  "frozen": false,
+  "frozen_at": null
+}

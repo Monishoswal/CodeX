@@ -15,12 +15,12 @@ STAGE_ENV_KEYS: Dict[str, str] = {
 }
 
 STAGE_DEFAULTS: Dict[str, Dict[str, str]] = {
-    "understand": {"provider": "gemini", "model": "gemini-2.5-flash"},
-    "plan": {"provider": "gemini", "model": "gemini-2.5-flash"},
-    "build": {"provider": "gemini", "model": "gemini-2.5-flash"},
-    "look": {"provider": "gemini", "model": "gemini-2.5-flash"},
-    "repair": {"provider": "gemini", "model": "gemini-2.5-flash"},
-    "report": {"provider": "gemini", "model": "gemini-2.5-flash"},
+    "understand": {"provider": "gemini", "model": "gemini-flash-lite-latest"},
+    "plan": {"provider": "gemini", "model": "gemini-flash-lite-latest"},
+    "build": {"provider": "gemini", "model": "gemini-flash-lite-latest"},
+    "look": {"provider": "gemini", "model": "gemini-flash-lite-latest"},
+    "repair": {"provider": "gemini", "model": "gemini-flash-lite-latest"},
+    "report": {"provider": "gemini", "model": "gemini-flash-lite-latest"},
 }
 
 
@@ -72,31 +72,31 @@ def get_provider_for_stage(
     if clean_stage == "look":
         # Always route to vision capable provider (Gemini)
         return GeminiProvider(
-            model_name=env_model or "gemini-2.5-flash",
+            model_name=env_model or "gemini-flash-lite-latest",
             api_key=api_key or "",
         )
 
     provider: ModelProvider
     if selected == "groq":
         provider = GroqProvider(
-            model_name=env_model or os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            model_name=env_model or os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
             api_key=api_key or "",
         )
     elif selected == "gemini":
         provider = GeminiProvider(
-            model_name=env_model or os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+            model_name=env_model or os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest"),
             api_key=api_key or "",
         )
     else:
         # Resolve by available keys
         if os.environ.get("GROQ_API_KEY") and not os.environ.get("GEMINI_API_KEY"):
             provider = GroqProvider(
-                model_name=env_model or os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+                model_name=env_model or os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
                 api_key=api_key or "",
             )
         else:
             provider = GeminiProvider(
-                model_name=env_model or os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+                model_name=env_model or os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest"),
                 api_key=api_key or "",
             )
 
@@ -118,14 +118,14 @@ def list_configured_providers() -> List[Dict[str, Any]]:
     if os.environ.get("GEMINI_API_KEY"):
         providers.append({
             "name": "gemini",
-            "model": os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+            "model": os.environ.get("GEMINI_MODEL", "gemini-flash-lite-latest"),
             "has_key": True,
             "supports_vision": True,
         })
     if os.environ.get("GROQ_API_KEY"):
         providers.append({
             "name": "groq",
-            "model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
             "has_key": True,
             "supports_vision": False,
         })

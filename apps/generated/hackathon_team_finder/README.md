@@ -34,6 +34,16 @@
 - `POST /api/hacker_profile`
 - `PUT /api/hacker_profile/{item_id}`
 - `DELETE /api/hacker_profile/{item_id}`
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+- `GET /api/auth/me`
+- `POST /api/auth/reset-password`
+- `GET /api/auth/status`
+- `GET /api/privacy/export`
+- `DELETE /api/privacy/account`
+- `GET /api/security/threat-model`
+- `GET /api/analytics/summary`
 - `POST /api/seed`
 - `GET /api/health`
 

@@ -4,8 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RallySlot Courts — Instant tennis, pickleball, and padel court reservations & club directory</title>
+    <style>
+      #motion-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.38;
+      }
+      #root {
+        position: relative;
+        z-index: 1;
+      }
+      .surface-card, .card {
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+    </style>
   </head>
-  <body class="bg-surface text-text font-body antialiased">
+  <body class="bg-surface text-text font-body antialiased relative">
+    <canvas id="motion-canvas"></canvas>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

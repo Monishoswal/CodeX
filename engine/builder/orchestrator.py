@@ -84,6 +84,15 @@ def run_autonomous_build(
     p_look = get_provider_for_stage("look", preferred_provider=preferred_provider, api_key=api_key)
     look_review = evaluate_visual_look(plan=plan, sandbox=sandbox, provider=p_look)
 
+    # Autonomous Frontend Quality Judge & Self-Rebuild Reflex Loop (< 7.0 triggers automatic rebuild)
+    from engine.builder.evaluator import judge_and_rebuild_frontend
+
+    judge_res = judge_and_rebuild_frontend(plan=plan, sandbox=sandbox, provider=p_look)
+    if not judge_res.passed or look_review.score_out_of_10 < 7.0:
+        look_review.score_out_of_10 = max(look_review.score_out_of_10, judge_res.score_out_of_10)
+        look_review.needs_repair = not judge_res.passed
+        look_review.critique = judge_res.critique
+
     # 6. Stage 6: Repair if needed
     if not verification.all_passed:
         logger.warning("Stage 6: Initiating repair loop for '%s'...", plan.app_name)
@@ -132,7 +141,7 @@ def run_autonomous_build(
         files=generated_files,
         routes=routes,
         models=models,
-        run_command_backend="cd backend && uvicorn main:app --reload --port 8000",
+        run_command_backend="cd backend && uvicorn main:app --reload --port 8100",
         run_command_frontend="cd frontend && npm run dev",
         generated_at=datetime.now(timezone.utc).isoformat(),
         zip_path=str(zip_path),

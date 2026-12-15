@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Petalyx Mart — Organic Farm-Fresh Groceries & Artisan Pantry</title>
+  <meta name="description" content="Farm-to-door fresh organic produce, cold-chain dairy, and smart autonomous pantry refills delivered in minutes.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #121410;
+      --olive: #4d6a10;
+      --green: #6f9a0c;
+      --lime: #b4cd52;
+      --pill: #e7efcf;
+      --line: #eef0ea;
+      --bg: #fff;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: #e9eee0; }
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    body {
+      font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: transparent;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, video { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Shared components */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--pill);
+      color: #2c3a10;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .h2 {
+      font-size: clamp(26px, 3.1vw, 44px);
+      font-weight: 400;
+      letter-spacing: -.03em;
+      line-height: 1.12;
+      text-align: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--olive);
+      color: #f3f8e4;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 6px rgba(60, 80, 10, .25);
+      transition: transform .3s, background .3s;
+      cursor: pointer;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      background: #5a7c14;
+    }
+    .w {
+      display: inline-block;
+      will-change: transform, filter, opacity;
+    }
+    .glass {
+      position: absolute;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .16);
+      border: 1px solid rgba(255, 255, 255, .55);
+      backdrop-filter: blur(10px) saturate(1.2);
+      -webkit-backdrop-filter: blur(10px) saturate(1.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4);
+    }
+    .grid-sq {
+      position: absolute;
+      border: 1px solid #edf0e8;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    /* Keyframes */
+    @keyframes driftA {
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(26px, 4px, 0); }
+    }
+    @keyframes driftB {
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(-30px, 6px, 0); }
+    }
+    .drift-a { animation: driftA 14s ease-in-out infinite alternate; }
+    .drift-b { animation: driftB 17s ease-in-out infinite alternate; }
+
+    /* ==================== 4. STRUCTURE ==================== */
+    body.intro {
+      overflow: hidden;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: -40px;
+      z-index: 0;
+      background: url("https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_b7826239-e451-4e15-b42b-d6bcf9497a32.png") center 70% / cover no-repeat;
+      filter: blur(18px) saturate(1.1);
+      transform: scale(1.3);
+      pointer-events: none;
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      background: #fff;
+      transform-origin: 50% 50vh;
+      overflow: clip;
+      will-change: transform, border-radius;
+    }
+    body.intro #app {
+      transform: scale(.9);
+      border-radius: 28px;
+    }
+
+    /* ==================== 4a. HERO ==================== */
+    section.hero {
+      position: relative;
+      height: 100vh;
+      min-height: 620px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    /* Floating Pill Nav */
+    .nav {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      padding: 6px 8px 6px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, .05), 0 6px 18px rgba(0, 0, 0, .06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      max-width: 92vw;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -.03em;
+      color: var(--ink);
+    }
+    .brand svg {
+      width: 26px;
+      height: 20px;
+      color: var(--olive);
+    }
+    .brand b {
+      color: var(--olive);
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #3b4231;
+    }
+    .nav-links a:hover {
+      color: var(--olive);
+    }
+    .nav-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      background: var(--pill);
+      color: var(--olive);
+      border-radius: 6px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    /* Clouds Left & Right */
+    .cloud {
+      position: absolute;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .cloud-l {
+      top: -3%;
+      left: -5%;
+      width: min(44vw, 640px);
+    }
+    .cloud-r {
+      top: 2%;
+      right: -6%;
+      width: min(42vw, 620px);
+    }
+    .cloud img {
+      width: 100%;
+      height: auto;
+    }
+
+    /* Hero Headline */
+    h1#heroTitle {
+      position: absolute;
+      z-index: 6;
+      top: 29%;
+      width: 100%;
+      text-align: center;
+      font-size: clamp(34px, 5.2vw, 74px);
+      font-weight: 400;
+      letter-spacing: -.045em;
+      line-height: 1.05;
+      padding: 0 16px;
+    }
+    h1#heroTitle em {
+      color: var(--olive);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .hero-media {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 72%;
+      z-index: 2;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
+    }
+    .hero-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 70%;
+    }
+
+    .hero-glass {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* ==================== 4b. STATS ==================== */
+    section.stats {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 0 60px;
+    }
+    .sq-field {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .tree-wrap {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: -2%;
+      width: min(340px, 58vw);
+      pointer-events: none;
+    }
+    .tree-wrap img {
+      width: 100%;
+      height: auto;
+    }
+    .stats-inner {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: 0 16px;
+    }
+
+    /* Ticket Cards */
+    .cards {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: min(880px, 100%);
+      margin-top: 10px;
+    }
+    .card {
+      height: 154px;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      background: var(--lime);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      /* Ticket Notches */
+      -webkit-mask-image: 
+        radial-gradient(circle 17px at 0 55%, transparent 97%, #000 100%),
+        radial-gradient(circle 17px at 100% 55%, transparent 97%, #000 100%);
+      -webkit-mask-position: left, right;
+      -webkit-mask-size: 51% 100%;
+      -webkit-mask-repeat: no-repeat;
+      mask-image: 
+        radial-gradient(circle 17px at 0 55%, transparent 97%, #000 100%),
+        radial-gradient(circle 17px at 100% 55%, transparent 97%, #000 100%);
+      mask-position: left, right;
+      mask-size: 51% 100%;
+      mask-repeat: no-repeat;
+      box-shadow: 0 8px 20px rgba(77, 106, 16, .12);
+    }
+    .card span {
+      font-size: 11px;
+      font-weight: 600;
+      color: #2a3410;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      line-height: 1.3;
+    }
+    .card b {
+      font-size: clamp(30px, 3.4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -.04em;
+      color: #151a08;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .cards-shadow {
+      width: min(820px, 94%);
+      height: 12px;
+      margin-top: -14px;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(0, 0, 0, .09), transparent);
+      z-index: 3;
+    }
+
+    /* Frosted Band & Partner Logos */
+    .logos-wrap {
+      position: relative;
+      width: min(860px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .band {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      transform: translateX(-50%);
+      top: -6px;
+      width: min(340px, 58vw);
+      height: 64px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, .15);
+      mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      pointer-events: none;
+    }
+    .logos {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      width: 100%;
+      padding: 6px 12px;
+      color: #151515;
+    }
+    .logo-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      white-space: nowrap;
+      opacity: .88;
+    }
+
+    /* ==================== 4c. 3-PANEL ACCORDION ==================== */
+    section.loop {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .loop-head {
+      position: relative;
+      z-index: 10;
+      padding: 48px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .loop-cloud {
+      position: absolute;
+      top: 10%;
+      left: 5%;
+      width: min(44vw, 540px);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .loop-cloud img {
+      width: 100%;
+      height: auto;
+    }
+
+    .track {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      border-top: 1px solid var(--line);
+    }
+    .panel {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      border-right: 1px solid var(--line);
+      overflow: hidden;
+      cursor: pointer;
+      background: #fff;
+      transition: flex .65s cubic-bezier(.16, 1, .3, 1), background .4s;
+    }
+    .panel:last-child {
+      border-right: none;
+    }
+    .panel.is-active {
+      flex: 2.2;
+      background: #fafcf7;
+    }
+    .panel-in {
+      position: absolute;
+      inset: 0;
+      padding: clamp(28px, 4vw, 54px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .panel-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-num {
+      font-size: clamp(48px, 6vw, 84px);
+      font-weight: 300;
+      letter-spacing: -.06em;
+      line-height: .95;
+      transition: color .4s;
+    }
+    .panel-1 .panel-num { color: var(--olive); }
+    .panel-2 .panel-num { color: var(--green); }
+    .panel-3 .panel-num { color: #8ba71a; }
+
+    .panel-step {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #6a735e;
+      transition: color .3s;
+    }
+    .panel.is-active .panel-step {
+      color: var(--olive);
+    }
+    .panel-title {
+      font-size: clamp(22px, 2.6vw, 36px);
+      font-weight: 500;
+      letter-spacing: -.03em;
+      line-height: 1.16;
+      color: var(--ink);
+    }
+    .panel-body {
+      font-size: clamp(13px, 1.1vw, 16px);
+      line-height: 1.55;
+      color: #4b5440;
+      max-width: 520px;
+    }
+    .panel-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      border-top: 1px solid rgba(0, 0, 0, .06);
+    }
+    .panel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--olive);
+      background: var(--pill);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* ==================== 4d. CTA SECTION ==================== */
+    section.cta {
+      position: relative;
+      height: 100vh;
+      min-height: 640px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-align: center;
+      background: #08101a;
+    }
+    .cta-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: url("https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093217_cc690198-ad8c-4127-8734-8485bd878351.png") center center / cover no-repeat;
+      filter: brightness(.85);
+    }
+    .cta-petals {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .cta-in {
+      position: relative;
+      z-index: 5;
+      max-width: 760px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+    .cta .pill {
+      background: rgba(231, 239, 207, .2);
+      color: #eef6d8;
+      border: 1px solid rgba(231, 239, 207, .35);
+      backdrop-filter: blur(8px);
+    }
+    .cta h2 {
+      font-size: clamp(32px, 4.8vw, 68px);
+      font-weight: 400;
+      letter-spacing: -.04em;
+      line-height: 1.08;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+    }
+    .cta p {
+      font-size: clamp(14px, 1.3vw, 18px);
+      line-height: 1.5;
+      color: rgba(255, 255, 255, .88);
+      max-width: 620px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, .4);
+    }
+    .cta .btn-cta {
+      height: 48px;
+      padding: 0 28px;
+      font-size: 15px;
+      background: var(--lime);
+      color: #1a2308;
+      box-shadow: 0 4px 20px rgba(180, 205, 82, .4), inset 0 1px 0 rgba(255, 255, 255, .6);
+      font-weight: 700;
+    }
+    .cta .btn-cta:hover {
+      background: #c3dc5e;
+      transform: translateY(-2px);
+    }
+
+    /* ==================== 4e. FOOTER ==================== */
+    footer#footer {
+      position: relative;
+      z-index: 10;
+      background: #fff;
+      padding: 44px 24px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .f-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .f-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #3b4231;
+    }
+    .f-links a:hover {
+      color: var(--olive);
+    }
+    .f-social {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #666;
+    }
+    .f-social a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f4f6f0;
+      transition: background .2s, color .2s;
+    }
+    .f-social a:hover {
+      background: var(--pill);
+      color: var(--olive);
+    }
+    .f-social svg {
+      width: 17px;
+      height: 17px;
+    }
+    .f-copy {
+      font-size: 12px;
+      color: #8c9480;
+      text-align: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .logos {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+      }
+      .track {
+        flex-direction: column;
+      }
+      .panel {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        flex: 1 !important;
+        min-height: 180px;
+      }
+      .panel.is-active {
+        flex: 2 !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .cards {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        height: 110px;
+        padding: 14px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body class="intro">
+  <!-- Blurred ambient backdrop -->
+  <div class="backdrop"></div>
+
+  <div id="app">
+
+    <!-- ==================== SECTION 1: HERO ==================== -->
+    <section class="hero" id="hero">
+      <!-- Floating Pill Nav -->
+      <nav class="nav" aria-label="Main Navigation">
+        <a href="#hero" class="brand" aria-label="Petalyx Mart home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          petalyx<b>mart</b>
+        </a>
+        <div class="nav-links">
+          <a href="#stats">Fresh Produce</a>
+          <a href="#loop">Cold-Chain</a>
+          <a href="#loop">Smart Restock</a>
+          <a href="#cta">Weekly Basket <span class="nav-badge">Fresh</span></a>
+        </div>
+        <a href="#cta" class="btn">Shop Fresh ($0 Delivery)</a>
+      </nav>
+
+      <!-- Cloud Left -->
+      <div class="cloud cloud-l" data-par="-60">
+        <img class="drift-a" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093216_44218665-b15e-4566-a2d4-2676ab03609d.png" alt="" width="640" height="340">
+      </div>
+
+      <!-- Cloud Right -->
+      <div class="cloud cloud-r" data-par="-90">
+        <img class="drift-b" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_0f37c0c3-f82c-485b-87dd-5a35b75a8782.png" alt="" width="620" height="330">
+      </div>
+
+      <!-- Headline -->
+      <h1 id="heroTitle" class="split">
+        Organic farm harvest delivered to<br>your kitchen in <em>minutes.</em>
+      </h1>
+
+      <!-- Hero Video Media -->
+      <div class="hero-media">
+        <video id="heroVideo" autoplay muted loop playsinline preload="auto"
+          poster="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_b7826239-e451-4e15-b42b-d6bcf9497a32.png"
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093331_5998f443-1b9c-4b62-820c-8219c73c72c4.mp4">
+        </video>
+      </div>
+
+      <!-- Frosted Floating Glass Tiles -->
+      <div class="hero-glass" id="heroGlass"></div>
+    </section>
+
+    <!-- ==================== SECTION 2: STATS & PARTNER FARMS ==================== -->
+    <section class="stats" id="stats">
+      <!-- Faint Grid Field -->
+      <div class="sq-field" data-count="24"></div>
+
+      <!-- Center Tree -->
+      <div class="tree-wrap">
+        <img id="tree" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093215_95f11900-c4a0-49ad-bb2d-bb927dd594ee.png" alt="Cherry blossom tree" width="340" height="420">
+      </div>
+
+      <div class="stats-inner">
+        <span class="pill reveal">Farm-To-Door Transparency</span>
+        <h2 class="h2 split">80,000+ orders fulfilled<br>with zero transit spoilage.</h2>
+
+        <!-- 4 Ticket Cards with Radial Notch Masks -->
+        <div class="cards">
+          <!-- Card 1 -->
+          <div class="card" data-to="99.6" data-dec="1" data-suf="%">
+            <span>Same-Day Fresh Delivery</span>
+            <b>0%</b>
+          </div>
+          <!-- Card 2 -->
+          <div class="card" data-to="320" data-dec="0" data-suf="+">
+            <span>Certified Regional Farms</span>
+            <b>0+</b>
+          </div>
+          <!-- Card 3 -->
+          <div class="card" data-to="100" data-dec="0" data-suf="%">
+            <span>Pesticide-Free Non-GMO</span>
+            <b>0%</b>
+          </div>
+          <!-- Card 4 -->
+          <div class="card" data-to="28" data-dec="0" data-suf="%">
+            <span>Household Food Savings</span>
+            <b>0%</b>
+          </div>
+        </div>
+
+        <div class="cards-shadow"></div>
+
+        <!-- Frosted Band & Certification Badges -->
+        <div class="logos-wrap">
+          <div class="band" id="band"></div>
+          <div class="logos">
+            <span class="logo-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A9.49 9.49 0 0 0 12 21c7.18 0 10-6 10-13 0-1.1-.9-2-2-2h-3zm-5 11c-1.38 0-2.67-.34-3.8-.93.5-1.29 1.13-2.6 1.9-3.79C12.4 12.63 15 11 18 10c-.5 4.5-3.5 9-6 9z"/></svg>
+              Certified Organic
+            </span>
+            <span class="logo-item" style="font-weight: 500;">FairTrade Harvest</span>
+            <span class="logo-item">
+              <svg width="20" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2"/></svg>
+              Demeter Biodynamic
+            </span>
+            <span class="logo-item" style="font-weight: 600;">Non-GMO Project</span>
+            <span class="logo-item" style="font-size: 15px; font-weight: 500;">
+              Cold-Chain Verified
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: 3-PANEL SHOPPING MART ACCORDION ==================== -->
+    <section class="loop" id="loop">
+      <!-- Background Cloud with Frosted Glass -->
+      <div class="loop-cloud" data-par="-50">
+        <img class="drift-a" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093216_44218665-b15e-4566-a2d4-2676ab03609d.png" alt="" width="520" height="280">
+        <div class="glass" style="left:6%; top:30%; width:15%; aspect-ratio:1;"></div>
+        <div class="glass" style="left:23%; top:58%; width:13%; aspect-ratio:1;"></div>
+        <div class="glass" style="left:38%; top:24%; width:13%; aspect-ratio:1;"></div>
+      </div>
+
+      <div class="loop-head">
+        <span class="pill reveal">Next-Gen Grocery Logistics</span>
+        <h2 class="h2 split">Picked at sunrise.<br>Chilled to perfection at your doorstep.</h2>
+      </div>
+
+      <!-- 3-Panel Hover Accordion -->
+      <div class="track" id="track">
+        
+        <!-- Panel 1: Active by Default -->
+        <div class="panel panel-1 is-active" tabindex="0" aria-label="Step 1: Dawn Orchard Harvest">
+          <div class="panel-in">
+            <div class="panel-top">
+              <div class="panel-num">01</div>
+              <div class="panel-step">Dawn Orchard Harvest</div>
+              <h3 class="panel-title">Hand-picked at peak sunrise sweetness.</h3>
+              <p class="panel-body">
+                Heirloom stone fruits, vine-ripened greens, and root vegetables are harvested at dawn by regional family farms within 50 miles. No refrigerated warehouse stalling or synthetic gas ripening.
+              </p>
+            </div>
+            <div class="panel-bottom">
+              <span class="panel-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                Daily 5:00 AM Harvest
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2 -->
+        <div class="panel panel-2" tabindex="0" aria-label="Step 2: IoT Cold-Chain Chilled Transit">
+          <div class="panel-in">
+            <div class="panel-top">
+              <div class="panel-num">02</div>
+              <div class="panel-step">Cold-Chain Telemetry</div>
+              <h3 class="panel-title">Continuous 38°F chilled sensor pods.</h3>
+              <p class="panel-body">
+                Every delivery pod features wireless thermal probes reporting humidity and core temperature every 3 seconds. Raw dairy, fresh line-caught fish, and artisan cheeses arrive at pristine restaurant-grade texture.
+              </p>
+            </div>
+            <div class="panel-bottom">
+              <span class="panel-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                Unbroken Cold-Chain
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3 -->
+        <div class="panel panel-3" tabindex="0" aria-label="Step 3: Autonomous Smart Restock">
+          <div class="panel-in">
+            <div class="panel-top">
+              <div class="panel-num">03</div>
+              <div class="panel-step">Smart Pantry Refill</div>
+              <h3 class="panel-title">Predictive pantry refills with zero food waste.</h3>
+              <p class="panel-body">
+                Set household replenishment cadences for fresh sourdough, pasture-raised eggs, and seasonal berries. Intelligent clustering bundles deliveries along zero-emission electric routes, cutting costs and food waste.
+              </p>
+            </div>
+            <div class="panel-bottom">
+              <span class="panel-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                Zero-Waste Routine
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: CTA ==================== -->
+    <section class="cta" id="cta">
+      <!-- 21:9 Moonlit Cherry Blossom Lake Backdrop -->
+      <div class="cta-bg"></div>
+
+      <!-- Falling Petals Canvas -->
+      <canvas class="cta-petals" id="petalsCanvas"></canvas>
+
+      <div class="cta-in">
+        <span class="pill reveal">First Basket Guarantee</span>
+        <h2 class="split">Taste the harvest the day it was picked.</h2>
+        <p class="reveal">
+          Join over 50,000 households enjoying crisp organic produce, pasture-raised dairy, and artisan sourdough. Delivered in insulated reusable totes with zero carbon footprint.
+        </p>
+        <a href="#hero" class="btn btn-cta reveal">Claim $25 Off Your First Order</a>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: FOOTER ==================== -->
+    <footer id="footer">
+      <!-- Animated SVG Logo -->
+      <div class="f-logo" aria-label="Petalyx Mart brandmark">
+        <svg viewBox="0 0 80 80" width="72" height="72" style="overflow: visible;">
+          <circle id="fRing" cx="40" cy="40" r="37" fill="none" stroke="#111" stroke-width="2.4" stroke-dasharray="233" stroke-dashoffset="233" transform="rotate(-90 40 40)"/>
+          <circle class="fdot" cx="22" cy="40" r="4.5" fill="#111"/>
+          <circle class="fdot" cx="40" cy="40" r="4.5" fill="#111"/>
+          <circle class="fdot" cx="58" cy="40" r="4.5" fill="#111"/>
+          <path id="fMark" d="M26 48 L40 28 L54 48" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"/>
+        </svg>
+      </div>
+
+      <nav class="f-links" aria-label="Footer links">
+        <a href="#hero">Farm Directory</a>
+        <a href="#stats">Cold-Chain Guarantee</a>
+        <a href="#loop">Reusable Totes</a>
+        <a href="#cta">Artisan Bakers</a>
+        <a href="#hero">Seasonal Recipes</a>
+      </nav>
+
+      <div class="f-social">
+        <!-- Shopping Bag Icon -->
+        <a href="#" aria-label="Store Finder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </a>
+        <!-- Instagram / Social Icon -->
+        <a href="#" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+        </a>
+        <!-- Leaf / Eco Icon -->
+        <a href="#" aria-label="Sustainability Charter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </a>
+      </div>
+
+      <div class="f-copy">
+        &copy; 2026 Petalyx Shopping Mart Co. Farm-to-table organic retail intelligence. All rights reserved.
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Scripts: GSAP, ScrollTrigger, Lenis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+
+  <script>
+    (function () {
+      gsap.registerPlugin(ScrollTrigger);
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isMobile = window.innerWidth <= 760;
+
+      // 1. Text Splitter for .split elements
+      function splitText(el) {
+        const nodes = Array.from(el.childNodes);
+        el.innerHTML = '';
+        nodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const words = node.textContent.split(/(\s+)/);
+            words.forEach(word => {
+              if (word.trim().length > 0) {
+                const span = document.createElement('span');
+                span.className = 'w';
+                span.textContent = word;
+                el.appendChild(span);
+              } else if (word) {
+                el.appendChild(document.createTextNode(word));
+              }
+            });
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            if (node.tagName.toLowerCase() === 'br') {
+              el.appendChild(document.createElement('br'));
+            } else {
+              const clone = node.cloneNode(false);
+              const innerWords = node.textContent.split(/(\s+)/);
+              innerWords.forEach(w => {
+                if (w.trim().length > 0) {
+                  const s = document.createElement('span');
+                  s.className = 'w';
+                  s.textContent = w;
+                  clone.appendChild(s);
+                } else if (w) {
+                  clone.appendChild(document.createTextNode(w));
+                }
+              });
+              el.appendChild(clone);
+            }
+          }
+        });
+      }
+
+      document.querySelectorAll('.split').forEach(splitText);
+
+      // 2. Faint Grid Square Field Generator
+      document.querySelectorAll('.sq-field').forEach(field => {
+        const count = parseInt(field.getAttribute('data-count')) || 18;
+        for (let i = 0; i < count; i++) {
+          const sq = document.createElement('div');
+          sq.className = 'grid-sq';
+          const col = Math.floor(Math.random() * 30);
+          const row = Math.floor(Math.random() * 12);
+          const size = 32 + (Math.random() * 30);
+          sq.style.width = size + 'px';
+          sq.style.height = size + 'px';
+          sq.style.left = (col * 3.3) + '%';
+          sq.style.top = (row * 30) + 'px';
+          sq.style.opacity = (0.25 + Math.random() * 0.45).toFixed(2);
+          field.appendChild(sq);
+
+          if (!reduce) {
+            gsap.to(sq, {
+              y: '-=' + (6 + Math.random() * 10),
+              duration: 4 + Math.random() * 4,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+              delay: Math.random() * 2
+            });
+          }
+        }
+      });
+
+      // 3. Hero Frosted Glass Tiles (Coordinates around hero video & headline)
+      const glassCoords = [
+        { left: '8%', top: '38%', w: 68, h: 68 },
+        { left: '16%', top: '22%', w: 54, h: 54 },
+        { left: '22%', top: '48%', w: 76, h: 76 },
+        { left: '12%', top: '68%', w: 82, h: 82 },
+        { left: '78%', top: '28%', w: 64, h: 64 },
+        { left: '86%', top: '42%', w: 72, h: 72 },
+        { left: '72%', top: '64%', w: 86, h: 86 },
+        { left: '88%', top: '70%', w: 60, h: 60 },
+        { left: '4%', top: '52%', w: 50, h: 50 },
+        { left: '92%', top: '20%', w: 56, h: 56 },
+        { left: '30%', top: '76%', w: 62, h: 62 },
+        { left: '65%', top: '78%', w: 70, h: 70 }
+      ];
+      const heroGlass = document.getElementById('heroGlass');
+      if (heroGlass) {
+        glassCoords.forEach((c, idx) => {
+          const g = document.createElement('div');
+          g.className = 'glass';
+          g.style.left = c.left;
+          g.style.top = c.top;
+          g.style.width = c.w + 'px';
+          g.style.height = c.h + 'px';
+          heroGlass.appendChild(g);
+
+          if (!reduce) {
+            gsap.to(g, {
+              y: (idx % 2 === 0 ? 12 : -12),
+              duration: 5 + (idx % 4),
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+              delay: idx * 0.25
+            });
+          }
+        });
+      }
+
+      // 4. Lenis Smooth Scrolling
+      let lenis;
+      try {
+        if (typeof Lenis !== 'undefined') {
+          lenis = new Lenis({
+            duration: 1.15,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true
+          });
+          lenis.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add((time) => lenis.raf(time * 1000));
+          gsap.ticker.lagSmoothing(0);
+        }
+      } catch (e) {
+        console.warn('Lenis scroll init bypassed', e);
+      }
+
+      // 5. Hero Intro Sequence (Zoom out from scale 0.9 + 28px radius)
+      window.addEventListener('load', () => {
+        const introTl = gsap.timeline({
+          onComplete: () => {
+            document.body.classList.remove('intro');
+          }
+        });
+
+        introTl.to('#app', {
+          scale: 1,
+          borderRadius: 0,
+          duration: 1.3,
+          ease: 'power3.out'
+        });
+
+        introTl.from('#heroTitle .w', {
+          opacity: 0,
+          y: 28,
+          filter: 'blur(8px)',
+          stagger: 0.035,
+          duration: 0.9,
+          ease: 'power2.out'
+        }, '-=0.9');
+
+        introTl.from('.nav', {
+          y: -30,
+          opacity: 0,
+          duration: 0.8,
+          ease: 'power2.out'
+        }, '-=0.7');
+
+        introTl.from('.cloud-l', { x: -60, opacity: 0, duration: 1.2, ease: 'power2.out' }, '-=0.9');
+        introTl.from('.cloud-r', { x: 60, opacity: 0, duration: 1.2, ease: 'power2.out' }, '-=1.2');
+      });
+
+      // Fallback timer if load event already fired
+      setTimeout(() => {
+        if (document.body.classList.contains('intro')) {
+          gsap.to('#app', { scale: 1, borderRadius: 0, duration: 0.6 });
+          document.body.classList.remove('intro');
+        }
+      }, 2500);
+
+      // 6. Parallax Scrub on Clouds & Center Tree
+      if (!reduce) {
+        document.querySelectorAll('[data-par]').forEach(el => {
+          const speed = parseFloat(el.getAttribute('data-par')) || -50;
+          gsap.to(el, {
+            y: speed,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el.parentElement,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          });
+        });
+
+        const tree = document.getElementById('tree');
+        if (tree) {
+          gsap.to(tree, {
+            y: 45,
+            scale: 1.05,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#stats',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          });
+        }
+      }
+
+      // 7. Stats Counter Scrub Animation
+      document.querySelectorAll('.card').forEach(card => {
+        const target = parseFloat(card.getAttribute('data-to')) || 0;
+        const decimals = parseInt(card.getAttribute('data-dec')) || 0;
+        const suffix = card.getAttribute('data-suf') || '';
+        const b = card.querySelector('b');
+
+        const obj = { val: 0 };
+        ScrollTrigger.create({
+          trigger: card,
+          start: 'top 85%',
+          once: true,
+          onEnter: () => {
+            gsap.to(obj, {
+              val: target,
+              duration: 2,
+              ease: 'power2.out',
+              onUpdate: () => {
+                b.textContent = obj.val.toFixed(decimals) + suffix;
+              }
+            });
+          }
+        });
+      });
+
+      // 8. 3-Panel Hover / Focus Accordion
+      const panels = document.querySelectorAll('#loop .panel');
+      panels.forEach(panel => {
+        const activate = () => {
+          panels.forEach(p => p.classList.remove('is-active'));
+          panel.classList.add('is-active');
+        };
+        panel.addEventListener('mouseenter', activate);
+        panel.addEventListener('click', activate);
+        panel.addEventListener('focus', activate);
+      });
+
+      // 9. Falling Cherry Blossom Petals Canvas in CTA
+      const canvas = document.getElementById('petalsCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = canvas.offsetWidth;
+        let height = canvas.height = canvas.offsetHeight;
+
+        window.addEventListener('resize', () => {
+          if (canvas) {
+            width = canvas.width = canvas.offsetWidth;
+            height = canvas.height = canvas.offsetHeight;
+          }
+        });
+
+        const petals = [];
+        const petalCount = 38;
+        for (let i = 0; i < petalCount; i++) {
+          petals.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: 8 + Math.random() * 12,
+            speedX: -1 + Math.random() * 2,
+            speedY: 1 + Math.random() * 2,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.03,
+            opacity: 0.35 + Math.random() * 0.45
+          });
+        }
+
+        function drawPetal(p) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(p.size / 2, -p.size / 2, p.size, 0, p.size / 2, p.size / 2);
+          ctx.bezierCurveTo(0, p.size / 4, 0, 0, 0, 0);
+          ctx.fillStyle = `rgba(255, 215, 225, ${p.opacity})`;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function animatePetals() {
+          ctx.clearRect(0, 0, width, height);
+          for (let p of petals) {
+            p.x += p.speedX;
+            p.y += p.speedY;
+            p.angle += p.spin;
+
+            if (p.y > height) {
+              p.y = -20;
+              p.x = Math.random() * width;
+            }
+            if (p.x > width) p.x = 0;
+            if (p.x < 0) p.x = width;
+
+            drawPetal(p);
+          }
+          requestAnimationFrame(animatePetals);
+        }
+        if (!reduce) animatePetals();
+      }
+
+      // 10. Footer SVG Drawing Animation
+      const fRing = document.getElementById('fRing');
+      const fMark = document.getElementById('fMark');
+      if (fRing && fMark) {
+        ScrollTrigger.create({
+          trigger: '#footer',
+          start: 'top 85%',
+          once: true,
+          onEnter: () => {
+            gsap.to(fRing, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.out' });
+            gsap.to(fMark, { strokeDashoffset: 0, duration: 1.1, delay: 0.4, ease: 'power2.out' });
+            gsap.from('.fdot', { scale: 0, transformOrigin: '50% 50%', stagger: 0.15, duration: 0.6, delay: 0.6, ease: 'back.out(2)' });
+          }
+        });
+      }
+
+      // 11. Reveal animations for .reveal and .split in other sections
+      document.querySelectorAll('#stats .split, #loop .split, #cta .split').forEach(title => {
+        ScrollTrigger.create({
+          trigger: title,
+          start: 'top 80%',
+          once: true,
+          onEnter: () => {
+            gsap.from(title.querySelectorAll('.w'), {
+              opacity: 0,
+              y: 20,
+              filter: 'blur(6px)',
+              stagger: 0.03,
+              duration: 0.7,
+              ease: 'power2.out'
+            });
+          }
+        });
+      });
+
+      document.querySelectorAll('.reveal').forEach(el => {
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 85%',
+          once: true,
+          onEnter: () => {
+            gsap.from(el, { opacity: 0, y: 16, duration: 0.6, ease: 'power2.out' });
+          }
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>

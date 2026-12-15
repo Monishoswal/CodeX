@@ -96,25 +96,52 @@ class FixtureProvider(ModelProvider):
                 "def list_sales(): return []\n"
             )
         if "frontend/src/App.tsx" in prompt or "React" in prompt:
-            return (
-                "import React from 'react';\n"
-                "export default function App() {\n"
-                "  return <div><h1>AuditFlow Sales Engine</h1></div>;\n"
-                "}\n"
+            name = getattr(self, "last_app_name", None)
+            if not name:
+                if "Application: " in prompt:
+                    name = prompt.split("Application: ", 1)[1].split(" - ", 1)[0].split("\n", 1)[0].strip()
+                elif "for: " in prompt:
+                    name = prompt.split("for: ", 1)[1].split("\n", 1)[0].strip()
+                else:
+                    name = "AuditFlow Sales Engine"
+
+            from generators.blueprint.archetypes import resolve_benchmark_bundle
+            from generators.frontend_composer import compose_frontend_files
+
+            bundle = resolve_benchmark_bundle(name)
+            active_bp = bundle.blueprint.model_copy(deep=True)
+            active_bp.app_name = name
+            files = compose_frontend_files(
+                project_id="fixture_app",
+                blueprint=active_bp,
+                direction=bundle.primary_direction,
+                sample_seed_data=bundle.sample_seed_data,
             )
+            for f in files:
+                if f.path.endswith("App.tsx"):
+                    return f.content
+            return f"import React from 'react'; export default function App() {{ return <div className='p-8'><h1>{name}</h1></div>; }}"
         if "single-file app" in prompt.lower() or "standalone_app.html" in prompt or "<html" in prompt.lower():
-            name = getattr(self, "last_app_name", None) or "AuditFlow Sales Engine"
-            return (
-                "<!DOCTYPE html>\n"
-                '<html lang="en">\n'
-                "<head>\n"
-                '    <meta charset="UTF-8">\n'
-                f"    <title>{name}</title>\n"
-                "</head>\n"
-                "<body>\n"
-                f"    <h1>{name}</h1>\n"
-                "</body>\n"
-                "</html>\n"
+            name = getattr(self, "last_app_name", None)
+            if not name:
+                if "for: " in prompt:
+                    name = prompt.split("for: ", 1)[1].split("\n", 1)[0].strip()
+                elif "Application: " in prompt:
+                    name = prompt.split("Application: ", 1)[1].split(" - ", 1)[0].split("\n", 1)[0].strip()
+                else:
+                    name = "AuditFlow Sales Engine"
+
+            from generators.blueprint.archetypes import resolve_benchmark_bundle
+            from generators.standalone_bundler import compose_standalone_html
+
+            bundle = resolve_benchmark_bundle(name)
+            active_bp = bundle.blueprint.model_copy(deep=True)
+            active_bp.app_name = name
+            return compose_standalone_html(
+                project_id="fixture_preview",
+                blueprint=active_bp,
+                direction=bundle.primary_direction,
+                sample_seed_data=bundle.sample_seed_data,
             )
         return "print('ok')"
 

@@ -6,8 +6,13 @@ PATCH /api/projects/{id}/features
 
 from typing import Any, List
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
+from apps.api.auth import get_current_user_optional
+from apps.api.database import get_db
+from apps.api.models import UserModel
+from apps.api.routes.projects import _get_accessible_project
 from engine.features.catalog import (
     FEATURE_CATALOG,
     get_catalog_map,
@@ -38,30 +43,43 @@ def get_project_enabled_features(project_id: str) -> set[str]:
     return _PROJECT_FEATURE_STORE[project_id]
 
 
-@router.get("/{project_id}/features")
-def get_features(project_id: str) -> List[dict[str, Any]]:
-    """
-    Returns full catalog merged with current project toggle states.
-    Ensures minimum of 60+ features are always available.
-    """
+def _render_features(project_id: str) -> List[dict[str, Any]]:
     enabled_set = get_project_enabled_features(project_id)
     response_items: List[dict[str, Any]] = []
-
     for item in FEATURE_CATALOG:
         data = item.model_dump(mode="json")
         data["enabled"] = item.id in enabled_set or item.default_state.value == "locked"
         data["locked"] = item.default_state.value == "locked"
         response_items.append(data)
-
     return response_items
 
 
+@router.get("/{project_id}/features")
+def get_features(
+    project_id: str,
+    db: Session = Depends(get_db),
+    current_user: UserModel | None = Depends(get_current_user_optional),
+) -> List[dict[str, Any]]:
+    """
+    Returns full catalog merged with current project toggle states.
+    Ensures minimum of 60+ features are always available.
+    """
+    _get_accessible_project(project_id, db, current_user)
+    return _render_features(project_id)
+
+
 @router.patch("/{project_id}/features", response_model=FeaturePatchResponse)
-def patch_features(project_id: str, req: FeaturePatchRequest) -> FeaturePatchResponse:
+def patch_features(
+    project_id: str,
+    req: FeaturePatchRequest,
+    db: Session = Depends(get_db),
+    current_user: UserModel | None = Depends(get_current_user_optional),
+) -> FeaturePatchResponse:
     """
     Applies requested feature changes while deterministically enforcing
     server-side dependency cascades and preventing modification of locked core features.
     """
+    _get_accessible_project(project_id, db, current_user)
     catalog_map = get_catalog_map()
     current_enabled = get_project_enabled_features(project_id)
 
@@ -106,7 +124,7 @@ def patch_features(project_id: str, req: FeaturePatchRequest) -> FeaturePatchRes
     summary_text = ". ".join(summary_parts) if summary_parts else "No changes applied."
 
     # Return refreshed features list
-    refreshed_list = get_features(project_id)
+    refreshed_list = _render_features(project_id)
 
     return FeaturePatchResponse(
         applied=applied,

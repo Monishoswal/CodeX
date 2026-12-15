@@ -16,10 +16,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
+import { useAuthStore } from '../../stores/useAuthStore';
 import { API_BASE } from '../../api/config';
 import { motion } from 'framer-motion';
 
 export const DescribeScreen: React.FC = () => {
+  const authToken = useAuthStore((state) => state.token);
   const {
     promptInput,
     setPromptInput,
@@ -105,7 +107,10 @@ export const DescribeScreen: React.FC = () => {
     try {
       const res = await fetch(`${API_BASE}/api/compiler/key`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify({
           api_key: customKey.trim(),
           provider: activeKeyTab,
@@ -167,6 +172,7 @@ export const DescribeScreen: React.FC = () => {
 
       const res = await fetch(`${API_BASE}/api/projects/${projId}/attachments`, {
         method: 'POST',
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
         body: formData,
       });
 

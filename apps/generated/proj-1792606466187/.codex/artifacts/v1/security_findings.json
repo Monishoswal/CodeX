@@ -1,0 +1,25 @@
+{
+  "findings": [
+    {
+      "id": "SEC-CORS-WILDCARD",
+      "severity": "high",
+      "category": "cors_misconfiguration",
+      "file_path": "backend/main.py",
+      "line_number": null,
+      "description": "CORSMiddleware configured with wildcard allow_origins and allow_credentials=True.",
+      "proposed_patch": "Specify explicit trusted frontend origin domains when credentials are allowed.",
+      "status": "open"
+    },
+    {
+      "id": "SEC-XSS-DANGEROUS-HTML-frontend_src_App_tsx",
+      "severity": "high",
+      "category": "xss",
+      "file_path": "frontend/src/App.tsx",
+      "line_number": null,
+      "description": "dangerouslySetInnerHTML detected in 'frontend/src/App.tsx'.",
+      "proposed_patch": "Use standard React JSX text nodes or DOMPurify.",
+      "status": "open"
+    }
+  ],
+  "clean_install_verified": true
+}

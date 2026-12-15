@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codex Workspace — Offline Showcase &amp; Web Applications Hub</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  
+  <style>
+    body { 
+      font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+      background-color: #06080D; 
+      color: #F1F5F9; 
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(244, 118, 104, 0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.85);
+    }
+
+    .featured-glow {
+      position: relative;
+    }
+    .featured-glow::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255, 138, 115, 0.6), rgba(240, 96, 90, 0.2), rgba(59, 130, 246, 0.4));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Live Preview Modal */
+    #previewModal {
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    #previewModal.hidden-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #previewModal:not(.hidden-modal) {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6 md:p-10 selection:bg-rose-500/30 selection:text-white">
+  <div class="max-w-7xl mx-auto space-y-12">
+    
+    <!-- Top Workspace Header -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between border-b border-white/10 pb-8 gap-6">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span>Codex Workspace Live Hub</span>
+          <span class="w-1 h-1 rounded-full bg-emerald-400"></span>
+          <span>Clean Workspace</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+          Showcase &amp; Offline Websites
+        </h1>
+        <p class="text-sm md:text-base text-slate-400 mt-2 max-w-3xl leading-relaxed">
+          Explore and launch hand-crafted showcase applications and benchmark web experiences built for the Codex platform. Every file runs standalone with zero local server dependencies.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <div class="text-xs font-mono bg-white/5 border border-white/10 px-4 py-2.5 rounded-xl text-slate-300">
+          Folder: <span class="text-emerald-400 font-semibold">/generated_websites/</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: Flagship Cinematic Landing Pages -->
+    <section class="space-y-4 pt-4">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>
+        <h2 class="text-lg font-bold text-white tracking-wide">Flagship Cinematic Landing Pages</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Aura Card -->
+        <div class="glass-card rounded-2xl p-6 group flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-500/15 border border-blue-500/30 text-blue-400 font-mono">Habit Architecture</span>
+              <span class="text-xs font-mono text-slate-400">339 KB</span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-blue-400 transition-colors">Aura Landing Page</h3>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              Dark obsidian canvas, liquid-glass cards, 8-second animated gradient headlines, macOS window telemetry, and responsive pricing grid.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+            <button onclick="openLiveViewer('01_aura_landing_page.html', 'Aura Landing Page')" class="text-blue-400 hover:text-blue-300 flex items-center gap-1.5">
+              <span>Preview in Viewer</span>
+            </button>
+            <a href="01_aura_landing_page.html" target="_blank" class="text-slate-400 hover:text-white font-mono">01_aura_landing_page.html ↗</a>
+          </div>
+        </div>
+
+        <!-- USD Halo Card -->
+        <div class="glass-card rounded-2xl p-6 group flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-400 font-mono">Fintech Stablecoin</span>
+              <span class="text-xs font-mono text-slate-400">180 KB</span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-amber-400 transition-colors">USD Halo Landing Page</h3>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              Warm alabaster canvas (#F5F5F5), midnight plum high-contrast cards (#2B2644), continuous 60fps partner marquees, and pill geometry.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+            <button onclick="openLiveViewer('02_usd_halo_landing_page.html', 'USD Halo Landing Page')" class="text-amber-400 hover:text-amber-300 flex items-center gap-1.5">
+              <span>Preview in Viewer</span>
+            </button>
+            <a href="02_usd_halo_landing_page.html" target="_blank" class="text-slate-400 hover:text-white font-mono">02_usd_halo_landing_page.html ↗</a>
+          </div>
+        </div>
+
+        <!-- Vexor Card -->
+        <div class="glass-card rounded-2xl p-6 group flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono">Fintech Infrastructure</span>
+              <span class="text-xs font-mono text-slate-400">31 KB</span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-rose-400 transition-colors">Vexor Global Payments</h3>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              Real-time rails for modern treasury. Swirling coral smoke loop video, interactive early access waitlist pill, glassmorphic layout, and dual-column footer.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+            <button onclick="openLiveViewer('vexor.html', 'Vexor Global Payments')" class="text-rose-400 hover:text-rose-300 flex items-center gap-1.5">
+              <span>Preview in Viewer</span>
+            </button>
+            <a href="vexor.html" target="_blank" class="text-slate-400 hover:text-white font-mono">vexor.html ↗</a>
+          </div>
+        </div>
+
+        <!-- Shopping Mart Card -->
+        <div class="glass-card rounded-2xl p-6 group flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-lime-500/15 border border-lime-500/30 text-lime-400 font-mono">E-Commerce &amp; Grocery</span>
+              <span class="text-xs font-mono text-slate-400">44 KB</span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-lime-400 transition-colors">Shopping Mart (Petalyx Mart)</h3>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              Farm-to-door fresh organic produce and artisan pantry. Cherry blossom anime-watercolor theme, Seedance 2.5 seamless video loop, interactive metrics, and accordion showcase.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+            <button onclick="openLiveViewer('shopping_mart.html', 'Shopping Mart (Petalyx Mart)')" class="text-lime-400 hover:text-lime-300 flex items-center gap-1.5">
+              <span>Preview in Viewer</span>
+            </button>
+            <a href="shopping_mart.html" target="_blank" class="text-slate-400 hover:text-white font-mono">shopping_mart.html ↗</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3: 10 Benchmark Domain Applications -->
+    <section class="space-y-4 pt-4">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <h2 class="text-lg font-bold text-white tracking-wide">Interactive Domain Benchmark Applications</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <!-- App 3 -->
+        <div class="glass-card rounded-xl p-5 group flex flex-col justify-between">
+          <div>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono">Productivity</span>
+            <h4 class="text-base font-bold text-white mt-2 group-hover:text-emerald-400 transition-colors">Daily Habit Tracker</h4>
+            <p class="text-xs text-slate-400 mt-1 line-clamp-2">Streak momentum engine, completion percentages, daily check-ins, and ritual loops.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+            <button onclick="openLiveViewer('03_daily_habit_tracker_app.html', 'Daily Habit Tracker App')" class="text-emerald-400 font-medium hover:underline">Preview</button>
+            <a href="03_daily_habit_tracker_app.html" target="_blank" class="text-slate-500 font-mono text-[10px]">03_...app.html ↗</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Interactive Live Viewport Modal -->
+  <div id="previewModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md hidden-modal">
+    <div class="bg-[#0C0F17] border border-white/15 rounded-2xl w-full max-w-6xl h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      
+      <!-- Top Modal Toolbar -->
+      <div class="px-4 py-3 border-b border-white/10 bg-white/5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+          <span id="modalTitle" class="font-bold text-sm text-white">Live Viewer</span>
+          <span id="modalFilename" class="text-xs font-mono text-slate-400 hidden sm:inline"></span>
+        </div>
+
+        <!-- Viewport Switcher -->
+        <div class="flex items-center gap-1.5 bg-black/40 border border-white/10 p-1 rounded-xl">
+          <button onclick="setViewport('100%')" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors" title="Desktop Viewport">Desktop</button>
+          <button onclick="setViewport('768px')" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors" title="Tablet Viewport">Tablet (768px)</button>
+          <button onclick="setViewport('390px')" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors" title="Mobile Viewport">Mobile (390px)</button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2">
+          <a id="modalExternalLink" href="#" target="_blank" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center gap-1.5">
+            <span>Open in Tab</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+          <button onclick="closeLiveViewer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors" aria-label="Close modal">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe Container -->
+      <div class="flex-1 bg-black flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+        <div id="iframeWrapper" class="w-full h-full transition-all duration-300 rounded-xl overflow-hidden border border-white/10 shadow-2xl">
+          <iframe id="previewIframe" src="" class="w-full h-full border-0 bg-black"></iframe>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('previewModal');
+    const iframe = document.getElementById('previewIframe');
+    const iframeWrapper = document.getElementById('iframeWrapper');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalFilename = document.getElementById('modalFilename');
+    const modalExternalLink = document.getElementById('modalExternalLink');
+
+    function openLiveViewer(filename, title) {
+      modalTitle.textContent = title;
+      modalFilename.textContent = `(${filename})`;
+      modalExternalLink.href = filename;
+      iframe.src = filename;
+      setViewport('100%');
+      modal.classList.remove('hidden-modal');
+    }
+
+    function closeLiveViewer() {
+      modal.classList.add('hidden-modal');
+      iframe.src = 'about:blank';
+    }
+
+    function setViewport(width) {
+      iframeWrapper.style.maxWidth = width;
+    }
+
+    // Close on Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden-modal')) {
+        closeLiveViewer();
+      }
+    });
+
+    // Close on backdrop click
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeLiveViewer();
+      }
+    });
+  </script>
+</body>
+</html>

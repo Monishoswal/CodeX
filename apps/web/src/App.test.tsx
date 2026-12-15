@@ -131,4 +131,33 @@ describe('CodeX Authentication Flow & App Shell', () => {
       expect(screen.getByPlaceholderText(/Describe the software, workflow, data pipeline/i)).toBeDefined();
     });
   });
+
+  it('opens delete confirmation modal when delete button is clicked on a workspace project', async () => {
+    useAuthStore.getState().setUser({
+      id: 'test-user-1',
+      email: 'alex@example.com',
+      name: 'Alex Developer',
+      created_at: new Date().toISOString(),
+    });
+
+    useProjectStore.getState().setActiveStep('projects');
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Workspace Projects')).toBeDefined();
+    });
+
+    const deleteButtons = screen.queryAllByTitle('Delete project');
+    if (deleteButtons.length > 0) {
+      act(() => {
+        deleteButtons[0].click();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText('Delete Project')).toBeDefined();
+        expect(screen.getByText(/Are you sure you want to permanently delete/i)).toBeDefined();
+      });
+    }
+  });
 });

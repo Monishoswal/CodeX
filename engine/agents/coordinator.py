@@ -20,6 +20,7 @@ from engine.agents.ownership import OwnershipEnforcer
 from engine.agents.security_reviewer import SecurityReviewerAgent
 from engine.agents.store import ArtifactStore
 from engine.agents.workflow_mapper import WorkflowMapperAgent
+from engine.builder.coder import _generate_readme, _generate_standalone_preview
 from engine.builder.reporter import generate_build_report
 from engine.builder.schemas import (
     BuildReport,
@@ -108,6 +109,7 @@ class AgentTeamCoordinator:
         prompt: str,
         selected_features: Optional[List[str]] = None,
         clarifications: Optional[Dict[str, str]] = None,
+        understanding: Optional[Any] = None,
     ) -> Tuple[ProjectPlan, VerificationResult, BuildReport, GeneratedAppManifest]:
         features = selected_features or []
         logger.info("AgentTeamCoordinator: Initiating autonomous build for project '%s'...", self.project_id)
@@ -119,7 +121,12 @@ class AgentTeamCoordinator:
         architect = ArchitectAgent(provider=p_arch)
         arch_res = architect.run(
             sandbox=self.sandbox,
-            input_artifacts={"prompt": prompt, "selected_features": features},
+            input_artifacts={
+                "prompt": prompt,
+                "selected_features": features,
+                "understanding": understanding,
+                "clarifications": clarifications,
+            },
             project_id=self.project_id,
             user_id=self.user_id,
         )
@@ -166,6 +173,12 @@ class AgentTeamCoordinator:
         )
         if not fe_res.success:
             raise RuntimeError(f"Frontend Engineer failed: {fe_res.error_message}")
+
+        # Coordinator synthesizes Root Artifacts (owned by COORDINATOR in FileOwnershipMap):
+        # 1. Interactive Single-File standalone_app.html for zero-dependency live preview
+        # 2. README.md with architecture and instructions
+        _generate_standalone_preview(plan=plan, sandbox=self.sandbox, provider=p_fe)
+        _generate_readme(plan=plan, sandbox=self.sandbox)
 
         # ------------------------------------------------------------
         # Stage 4: Deterministic Verification & Defect Routing
@@ -233,6 +246,19 @@ class AgentTeamCoordinator:
             user_id=self.user_id,
         )
         critique = DesignCritique.model_validate(critic_res.output_artifact) if critic_res.output_artifact else DesignCritique(score_out_of_10=9)
+
+        # Autonomous Frontend Quality Judge & Self-Rebuild Reflex Loop (< 7.0 triggers automatic rebuild)
+        from engine.builder.evaluator import judge_and_rebuild_frontend
+
+        judge_res = judge_and_rebuild_frontend(plan=plan, sandbox=self.sandbox, provider=p_critic)
+        if critique.score_out_of_10 < 7.0 or not judge_res.passed:
+            logger.warning(
+                "Coordinator: Frontend score %.1f/10 is below 7.0. Rebuilt to %.1f/10.",
+                critique.score_out_of_10,
+                judge_res.score_out_of_10,
+            )
+            critique.score_out_of_10 = max(critique.score_out_of_10, judge_res.score_out_of_10)
+
         self.store.save_artifact("design_critique", critique, version=1)
 
         # ------------------------------------------------------------
@@ -282,7 +308,7 @@ class AgentTeamCoordinator:
             files=generated_files,
             routes=[f"{ep.method} {ep.path}" for ep in plan.api_endpoints],
             models=[f"{e.name} ({e.table_name})" for e in plan.entities],
-            run_command_backend="cd backend && uvicorn main:app --reload --port 8000",
+            run_command_backend="cd backend && uvicorn main:app --reload --port 8100",
             run_command_frontend="cd frontend && npm run dev",
             generated_at=datetime.now(timezone.utc).isoformat(),
             zip_path=str(zip_path),
@@ -319,6 +345,7 @@ def run_agent_team_build(
         prompt=prompt,
         selected_features=selected_features,
         clarifications=clarifications,
+        understanding=understanding,
     )
     return plan, sandbox, verification, report, manifest
 

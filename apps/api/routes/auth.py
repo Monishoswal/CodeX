@@ -17,6 +17,7 @@ from apps.api.auth import (
     hash_password,
     verify_password,
 )
+from apps.api.config import settings
 from apps.api.database import get_db
 from apps.api.models import UserModel
 
@@ -74,7 +75,7 @@ def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
         value=refresh_token,
         httponly=True,
         samesite="lax",
-        secure=False,  # Set to True in production HTTPS
+        secure=settings.ENVIRONMENT.lower() in {"production", "prod", "staging"},
         max_age=7 * 24 * 3600,
     )
 
@@ -193,5 +194,4 @@ def get_me(current_user: UserModel = Depends(get_current_user)) -> UserResponse:
 @router.post("/logout")
 def logout(response: Response) -> dict[str, str]:
     response.delete_cookie(key="codex_refresh")
-    response.delete_cookie(key="ghostwriter_refresh")
     return {"message": "Logged out successfully"}

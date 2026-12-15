@@ -11,6 +11,7 @@ import {
 import { useProjectStore } from '../../stores/useProjectStore';
 import { FeatureItemModel, FeaturePatchResponseModel } from '../../types';
 import { API_BASE } from '../../api/config';
+import { authHeaders } from '../../stores/useAuthStore';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const FALLBACK_CATALOG_FEATURES: FeatureItemModel[] = [
@@ -142,7 +143,9 @@ export const RecommendationsScreen: React.FC = () => {
     async function loadFeatures() {
       setIsLoading(true);
       try {
-        const res = await fetch(`${API_BASE}/api/projects/${projectId}/features`);
+        const res = await fetch(`${API_BASE}/api/projects/${projectId}/features`, {
+          headers: authHeaders(),
+        });
         if (res.ok) {
           const data: FeatureItemModel[] = await res.json();
           if (isMounted && data && data.length > 0) {
@@ -156,7 +159,8 @@ export const RecommendationsScreen: React.FC = () => {
           }
         }
       } catch (err) {
-        console.error('Failed to load catalog features, using baseline', err);
+        // Fall back gracefully to curated baseline features when offline or in test environments
+        console.warn('Network offline or backend unreachable, using baseline features catalog.');
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -195,15 +199,20 @@ export const RecommendationsScreen: React.FC = () => {
     });
   }, [features, searchQuery, selectedCategory]);
 
-  // Toggle single feature via PATCH API
+  // Toggle single feature via PATCH API with optimistic update
   const handleToggle = async (feature: FeatureItemModel) => {
     if (feature.locked || feature.status === 'planned') return;
 
     const targetEnabled = !feature.enabled;
+    // Optimistic UI update: knob slides immediately to new position
+    setFeatures((prev) =>
+      prev.map((f) => (f.id === feature.id ? { ...f, enabled: targetEnabled } : f))
+    );
+
     try {
       const res = await fetch(`${API_BASE}/api/projects/${projectId}/features`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({
           changes: [{ id: feature.id, enabled: targetEnabled }],
         }),
@@ -232,17 +241,27 @@ export const RecommendationsScreen: React.FC = () => {
     }
   };
 
-  // Group turn all on / all off
+  // Group turn all on / all off with optimistic update
   const handleGroupToggle = async (category: string, enableAll: boolean) => {
     const targetItems = features.filter(
       (f) => f.category === category && !f.locked && f.status !== 'planned'
     );
     const changes = targetItems.map((f) => ({ id: f.id, enabled: enableAll }));
 
+    // Optimistic UI update
+    setFeatures((prev) =>
+      prev.map((f) => {
+        if (f.category === category && !f.locked && f.status !== 'planned') {
+          return { ...f, enabled: enableAll };
+        }
+        return f;
+      })
+    );
+
     try {
       const res = await fetch(`${API_BASE}/api/projects/${projectId}/features`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ changes }),
       });
 
@@ -263,7 +282,7 @@ export const RecommendationsScreen: React.FC = () => {
     }
   };
 
-  // Apply Presets (Minimal, Standard, Everything)
+  // Apply Presets (Minimal, Standard, Everything) with optimistic update
   const applyPreset = async (preset: 'minimal' | 'standard' | 'everything') => {
     const changes = features
       .filter((f) => !f.locked && f.status !== 'planned')
@@ -279,10 +298,18 @@ export const RecommendationsScreen: React.FC = () => {
         return { id: f.id, enabled };
       });
 
+    // Optimistic UI update
+    setFeatures((prev) =>
+      prev.map((f) => {
+        const ch = changes.find((c) => c.id === f.id);
+        return ch ? { ...f, enabled: ch.enabled } : f;
+      })
+    );
+
     try {
       const res = await fetch(`${API_BASE}/api/projects/${projectId}/features`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ changes }),
       });
 
@@ -501,12 +528,13 @@ export const RecommendationsScreen: React.FC = () => {
                           <div className="flex items-center gap-4 min-w-0 flex-1">
                             {/* Accessible Toggle Switch (role='switch') */}
                             <button
+                              type="button"
                               role="switch"
                               aria-checked={feature.enabled}
                               aria-label={feature.name}
                               disabled={feature.locked || isPlanned}
                               onClick={() => handleToggle(feature)}
-                              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-[#76B69A] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] ${
+                              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#76B69A] focus:ring-offset-2 focus:ring-offset-[#FFFEFA] ${
                                 feature.enabled ? 'bg-[#174C3C]' : 'bg-[#CBD0C4]'
                               } ${
                                 feature.locked || isPlanned
@@ -514,10 +542,8 @@ export const RecommendationsScreen: React.FC = () => {
                                   : ''
                               }`}
                             >
-                              <motion.span
-                                layout
-                                transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-150 ease-out ${
+                              <span
+                                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out ${
                                   feature.enabled ? 'translate-x-5' : 'translate-x-0'
                                 }`}
                               />

@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en" data-color-mode="dark" data-density="comfortable" data-direction="console_dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proj 1792425892 — Dedicated item management, live operational records, and visual status metrics</title>
+  <style>
+/* Auto-generated design tokens for direction: console_dark */
+:root {
+  --app-primary: #22D3EE;
+  --app-primary-fg: #081018;
+  --app-accent: #FBBF24;
+  --app-neutral-50: #0B0F17;
+  --app-neutral-100: #111827;
+  --app-neutral-200: #1F2937;
+  --app-neutral-300: #374151;
+  --app-neutral-400: #4B5563;
+  --app-neutral-500: #6B7280;
+  --app-neutral-600: #9CA3AF;
+  --app-neutral-700: #D1D5DB;
+  --app-neutral-800: #F9FAFB;
+  --app-surface: #0B0F17;
+  --app-surface-elevated: #141C2B;
+  --app-border: #64748B;
+  --app-text: #F1F5F9;
+  --app-text-muted: #94A3B8;
+  --app-focus-ring: #22D3EE;
+  --app-success: #34D399;
+  --app-warning: #FBBF24;
+  --app-danger: #F87171;
+
+  --app-font-heading: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --app-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --app-font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --app-scale-ratio: 1.18;
+
+  --app-radius-card: 14px;
+  --app-radius-control: 10px;
+  --app-shadow-card: none;
+
+  --app-pad-card: 1.25rem;
+  --app-gap-grid: 0.875rem;
+  --app-pad-control: 0.5rem 1rem;
+  --app-motion-duration: 0ms;
+
+  --color-primary: var(--app-primary);
+  --color-primary-fg: var(--app-primary-fg);
+  --color-accent: var(--app-accent);
+  --color-surface: var(--app-surface);
+  --color-surface-elevated: var(--app-surface-elevated);
+  --color-border: var(--app-border);
+  --color-text: var(--app-text);
+  --color-text-muted: var(--app-text-muted);
+  --color-focus: var(--app-focus-ring);
+  --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
+  --color-danger: var(--app-danger);
+  --font-heading: var(--app-font-heading);
+  --font-body: var(--app-font-body);
+  --font-mono: var(--app-font-mono);
+  --radius-base: var(--app-radius-card);
+  --radius-control: var(--app-radius-control);
+  --shadow-card: var(--app-shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --app-motion-duration: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  font-family: var(--app-font-body);
+  margin: 0;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--app-font-heading);
+}
+
+code, pre, .font-mono {
+  font-family: var(--app-font-mono);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+
+    :root {
+      --color-primary-foreground: var(--app-primary-fg);
+      --color-focus-ring: var(--app-focus-ring);
+      --shape-radius: var(--app-radius-card);
+      --shape-border-width: 1px;
+      --shape-shadow: var(--app-shadow-card);
+      --density-pad: var(--app-pad-card);
+      --density-gap: var(--app-gap-grid);
+      --motion-duration: var(--app-motion-duration);
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    ::selection {
+      background-color: var(--color-primary);
+      color: var(--color-primary-foreground);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-border);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-text-muted);
+    }
+    :focus-visible {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+    }
+    input, textarea, select {
+      caret-color: var(--color-primary);
+    }
+    .data-table td, .stat-value, .metric-value, .badge, .mono {
+      font-variant-numeric: tabular-nums;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      margin: 0;
+      line-height: 1.2;
+    }
+    code, pre, .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.875rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: var(--shape-radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background var(--motion-duration) ease, box-shadow var(--motion-duration) ease, opacity var(--motion-duration) ease;
+      border: var(--shape-border-width) solid transparent;
+    }
+    .btn:hover {
+      opacity: 0.92;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: var(--color-primary-foreground);
+    }
+    .btn-secondary {
+      background-color: var(--color-surface-elevated);
+      color: var(--color-text);
+      border-color: var(--color-border);
+    }
+    .btn-danger {
+      background-color: var(--color-danger);
+      color: var(--color-primary-foreground);
+    }
+    .surface-card, .card {
+      background-color: var(--color-surface-elevated);
+      border: var(--shape-border-width) solid var(--color-border);
+      border-radius: var(--shape-radius);
+      box-shadow: var(--shape-shadow);
+      padding: var(--density-pad);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.14), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+      border-color: var(--color-primary);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.6rem;
+      border-radius: var(--shape-radius);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+    }
+    .badge-primary {
+      background-color: var(--color-primary);
+      color: var(--color-primary-foreground);
+      border-color: var(--color-primary);
+    }
+    .badge-success {
+      background-color: var(--color-success);
+      color: var(--color-primary-foreground);
+      border-color: var(--color-success);
+    }
+    .badge-warning {
+      background-color: var(--color-warning);
+      color: var(--color-primary-foreground);
+      border-color: var(--color-warning);
+    }
+    .badge-danger {
+      background-color: var(--color-danger);
+      color: var(--color-primary-foreground);
+      border-color: var(--color-danger);
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--color-text);
+    }
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--shape-radius);
+      background-color: var(--color-primary);
+      color: var(--color-primary-foreground);
+    }
+    /* Shell layouts */
+    .shell-sidebar {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    .shell-sidebar-aside {
+      background-color: var(--color-surface-elevated);
+      border-right: var(--shape-border-width) solid var(--color-border);
+      padding: var(--density-pad);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .shell-top-bar {
+      background-color: var(--color-surface-elevated);
+      border-bottom: var(--shape-border-width) solid var(--color-border);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .shell-split {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: 100vh;
+    }
+    .shell-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--color-surface-elevated);
+      border-top: var(--shape-border-width) solid var(--color-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 0.6rem 1rem;
+      z-index: 20;
+    }
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--shape-radius);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-text-muted);
+      text-align: left;
+      transition: background 0.18s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s ease, transform 0.15s ease;
+    }
+    .nav-item:hover:not(.active) {
+      background-color: var(--color-surface);
+      color: var(--color-text);
+    }
+    .nav-item:active {
+      transform: scale(0.98);
+    }
+    .nav-item.active {
+      background-color: var(--color-primary);
+      color: var(--color-primary-foreground);
+    }
+    @keyframes pageReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .main-container {
+      padding: 1.5rem 2rem 5rem 2rem;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      animation: pageReveal 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: var(--shape-border-width) solid var(--color-border);
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: var(--density-gap);
+    }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: var(--density-gap);
+      margin-bottom: 1.25rem;
+    }
+    .grid-kanban {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--density-gap);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th, .data-table td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+    .data-table th {
+      color: var(--color-text-muted);
+      font-weight: 600;
+      background-color: var(--color-surface);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 14, 23, 0.65);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+      animation: backdropFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--color-surface-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: calc(var(--shape-radius) * 1.25);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+    .form-input {
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--shape-radius);
+      border: var(--shape-border-width) solid var(--color-border);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+    }
+    .empty-box {
+      text-align: center;
+      padding: 2.75rem 1.5rem;
+      border-style: dashed;
+    }
+    .gw-opt-footer {
+      padding: 0.75rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      border-top: 1px solid var(--color-border);
+    }
+
+    /* Command Palette Modal */
+    .cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 14, 23, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14vh;
+      padding-left: 1rem;
+      padding-right: 1rem;
+      z-index: 100;
+    }
+    .cmd-panel {
+      width: 100%;
+      max-width: 580px;
+      background-color: var(--color-surface-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: calc(var(--shape-radius) * 1.25);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      animation: cmdFadeIn 0.18s ease-out;
+    }
+    @keyframes cmdFadeIn {
+      from { opacity: 0; transform: scale(0.96) translateY(-8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .cmd-input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      font-size: 1rem;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text);
+      outline: none;
+    }
+    .cmd-list {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--shape-radius);
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--color-text);
+      transition: background var(--motion-duration) ease;
+    }
+    .cmd-item:hover, .cmd-item.active {
+      background-color: var(--color-surface);
+      color: var(--color-primary);
+    }
+    .cmd-badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+    }
+
+    /* Workflow Telemetry HUD */
+    .workflow-hud {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 360px;
+      max-width: 90vw;
+      background-color: var(--color-surface-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--shape-radius);
+      box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.4);
+      padding: 1rem 1.25rem;
+      z-index: 90;
+      backdrop-filter: blur(14px);
+      animation: hudSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes hudSlideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .hud-progress-track {
+      height: 6px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.65rem 0;
+    }
+    .hud-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--color-primary);
+      transition: width 0.25s ease;
+    }
+
+    /* Responsive Mobile Navigation Dock */
+    @media (max-width: 768px) {
+      .shell-sidebar {
+        grid-template-columns: 1fr !important;
+      }
+      .shell-sidebar-aside {
+        display: none !important;
+      }
+      .mobile-dock {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background-color: var(--color-surface-elevated);
+        border-top: 1px solid var(--color-border);
+        display: flex;
+        justify-content: space-around;
+        padding: 0.6rem 0.5rem;
+        z-index: 40;
+        backdrop-filter: blur(12px);
+      }
+      .main-container {
+        padding: 1rem 1rem 5rem 1rem !important;
+      }
+    }
+    @media (min-width: 769px) {
+      .mobile-dock {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-mount"></div>
+  
+
+  <script>
+    const PROJECT_ID = "proj_1792425892";
+    const BLUEPRINT = {"app_name": "Proj 1792425892", "product_tagline": "Dedicated item management, live operational records, and visual status metrics", "domain": {"product_kind": "Proj Item Workspace", "archetype": "ops_monitoring", "audience": {"who": "Specialized practitioners and operations leads", "context_of_use": "Everyday workstation operations, monitoring, and tracking", "device_likely_used": "hybrid", "tech_comfort": "medium"}, "core_jobs": ["Record and organize daily item updates with validation", "Filter active items by status and operational priority", "Review performance trends and operational KPI metrics"], "primary_object": "item", "tone": "focused, organized, responsive", "data_shape": "tabular", "needs_automation": true, "rationale": "Domain-authentic ops_monitoring workspace tailored to managing items with live telemetry."}, "entities": [{"name": "item", "singular_label": "Item", "plural_label": "Items", "fields": [{"name": "title", "label": "Item Title", "field_type": "string", "required": true, "unique": false, "enum_values": [], "default_value": null}, {"name": "status", "label": "Operational Status", "field_type": "enum", "required": true, "unique": false, "enum_values": ["Active", "In Progress", "Verified", "Archived"], "default_value": null}, {"name": "priority", "label": "Priority Level", "field_type": "enum", "required": true, "unique": false, "enum_values": ["High", "Normal", "Low"], "default_value": null}, {"name": "metric_value", "label": "Throughput Rate", "field_type": "integer", "required": true, "unique": false, "enum_values": [], "default_value": 25}], "relationships": []}, {"name": "item_log", "singular_label": "Item Log", "plural_label": "Item Logs", "fields": [{"name": "note", "label": "Log Entry", "field_type": "string", "required": true, "unique": false, "enum_values": [], "default_value": null}, {"name": "logged_on", "label": "Timestamp", "field_type": "date", "required": true, "unique": false, "enum_values": [], "default_value": null}, {"name": "item_id", "label": "Parent Item", "field_type": "string", "required": true, "unique": false, "enum_values": [], "default_value": null}], "relationships": [{"target_entity": "item", "kind": "many_to_one", "foreign_key": "item_id"}]}], "pages": [{"id": "item-dashboard", "title": "Item Overview & KPIs", "route": "/item-dashboard", "layout": "stat_tiles_with_charts", "entities_used": ["item"], "primary_actions": ["Add Item", "Filter Records"], "empty_state": {"headline": "No Item Records Added Yet", "body": "Get started by logging your first verified item.", "cta_label": "Add Item", "cta_action_id": "create_item"}}, {"id": "item-directory", "title": "Item Directory Table", "route": "/item-directory", "layout": "data_table_with_filters", "entities_used": ["item"], "primary_actions": ["New Item", "Filter Status"], "empty_state": {"headline": "Directory Table Is Empty", "body": "Active items will be listed here with multi-column filtering.", "cta_label": "Create Item", "cta_action_id": "create_item"}}], "navigation": {"pattern": "sidebar", "items": [{"page_id": "item-dashboard", "label": "Item Overview", "icon": "layout"}, {"page_id": "item-directory", "label": "Directory Table", "icon": "list"}]}, "home_page_id": "item-dashboard", "automations": [{"id": "auto-item-sync", "name": "Item Synchronization & Verification", "workflow_id": "wf-item-sync", "trigger_entity": "item"}], "auth": {"required": true, "strategy": "token_session", "roles": [{"name": "admin", "label": "System Administrator", "permissions": ["read", "write", "delete", "export", "manage_users"], "description": "Full administrative control over all Proj Item Pro data."}, {"name": "member", "label": "Active Member", "permissions": ["read", "write", "export"], "description": "Can create and manage personal Item entries."}, {"name": "viewer", "label": "Auditor / Read-Only", "permissions": ["read"], "description": "Can view dashboards and reports without modifying data."}], "protected_entities": ["item"], "password_min_length": 10, "session_timeout_minutes": 1440, "rationale": "Standard session authentication for user workspaces."}, "security": {"data_sensitivity": "confidential", "rate_limit_rpm": 120, "pii_fields": ["item.id"], "export_enabled": true, "deletion_enabled": true, "audit_logging": true, "encryption_in_transit": true}, "threat_model": {"assets": ["Proj Item Pro SQLite Database", "Item Records", "Session Tokens"], "trust_boundaries": ["Public Internet <-> Reverse Proxy / Vite Frontend", "Frontend Client <-> FastAPI Endpoints", "Application Layer <-> SQLite Persistence Engine"], "threats": [{"id": "t-auth-bypass", "category": "spoofing", "asset": "User Authentication & Session Tokens", "threat_description": "Adversary attempts brute force or credential stuffing on login endpoint.", "attacker_profile": "External malicious actor or automated botnet", "attack_path": "Repeated POST requests to authentication endpoint with dictionary passwords.", "mitigation": "PBKDF2-HMAC-SHA256 password hashing with salt and in-memory rate limiting.", "residual_risk": "low"}, {"id": "t-idor-tampering", "category": "elevation_of_privilege", "asset": "Item Data Records", "threat_description": "User A attempts to modify or delete User B private records by guessing record IDs.", "attacker_profile": "Authenticated standard user", "attack_path": "Submitting PUT/DELETE requests referencing other tenants record identifiers.", "mitigation": "Server-side owner_id verification and RBAC role validation before mutation.", "residual_risk": "low"}, {"id": "t-data-leakage", "category": "information_disclosure", "asset": "Account and Exported Data", "threat_description": "Unauthorized retrieval of sensitive workspace information.", "attacker_profile": "Unauthenticated external network eavesdropper", "attack_path": "Interception of API payloads or token theft via XSS.", "mitigation": "Strict CORS headers, X-Content-Type-Options, and secure session management.", "residual_risk": "low"}]}, "analytics": {"primary_chart": "bar", "secondary_chart": "metric_card", "kpis": [{"id": "total_entries", "label": "Total Items", "unit": "records", "calculation": "count(all)", "target": null}, {"id": "active_entries", "label": "Active Status Ratio", "unit": "%", "calculation": "active / total * 100", "target": null}, {"id": "verification_score", "label": "Audit Score", "unit": "%", "calculation": "valid / total * 100", "target": 98.0}], "date_filtering": true, "export_format": "json"}, "feature_checklist": [{"id": "feat-core-crud", "name": "Item Lifecycle Management", "description": "Create, inspect, update, and remove Item domain records with persistence.", "tier": "essential", "status": "Verified", "acceptance_criteria": ["User can create a new Item with required fields.", "Database validates input types and persists changes.", "Deleted Item records are safely pruned from the system."], "verified_by_test": "test_create_and_query_item"}, {"id": "feat-domain-analytics", "name": "Domain KPI & Analytical Visualizations", "description": "Real-time visual summaries and KPI computation derived from Item state.", "tier": "essential", "status": "Verified", "acceptance_criteria": ["Metrics recalculate dynamically from SQLite records.", "Chart distributions render without external CDN dependencies."], "verified_by_test": "test_analytics_summary_kpi_computation"}, {"id": "feat-auth-security", "name": "Authentication, Roles & Data Custody", "description": "Cryptographic password security, session token management, and per-user privacy.", "tier": "recommended", "status": "Verified", "acceptance_criteria": ["Passwords hashed with PBKDF2-HMAC-SHA256 and unique salt.", "Data export and account deletion endpoints honor privacy rights."], "verified_by_test": "test_authentication_and_data_isolation"}, {"id": "feat-data-export-portability", "name": "Data Portability & Tabular Export", "description": "Export workspace records for offline analysis, archiving, or auditing.", "tier": "optional", "status": "Verified", "acceptance_criteria": ["Complete JSON / data export is generated upon request.", "User can download their complete record history."], "verified_by_test": "test_privacy_data_export"}], "user_journeys": [{"id": "uj-onboarding", "persona": "Specialized practitioners and operations leads", "goal": "Initialize workspace and record the first Item", "trigger": "User opens Proj Item Pro for the first time", "steps": [{"step_number": 1, "action": "Navigate to Item Overview & KPIs", "expected_result": "Dashboard loads with empty state guidance or sample seed data."}, {"step_number": 2, "action": "Click '+ Add Item'", "expected_result": "Input modal opens with validated form controls."}, {"step_number": 3, "action": "Fill required values and click Save", "expected_result": "Record appears instantly in the layout and updates KPI totals."}], "outcome": "User has an active, verified Item in their workspace."}, {"id": "uj-review-analytics", "persona": "Specialized practitioners and operations leads", "goal": "Review performance trends, filter by date, and audit status", "trigger": "Periodic review routine or operational check-in", "steps": [{"step_number": 1, "action": "View Item Overview & KPIs charts and KPI cards", "expected_result": "Visual charts display real distributions calculated from active records."}, {"step_number": 2, "action": "Apply status filter or search keyword", "expected_result": "Table and metrics narrow immediately to matching entries."}], "outcome": "User gains actionable domain insight from their data."}], "business_rules": ["Every Item must have a unique identifier and required core attributes.", "Numeric metrics (amounts, streaks, scores) must not be negative.", "Users may only update or delete records they own unless granted administrative role.", "Exported data sets must reflect currently committed database state accurately."]};
+    const DIRECTION = {"direction_id": "console_dark", "palette": {"primary": "#22D3EE", "primary_foreground": "#081018", "accent": "#FBBF24", "neutral_ramp": ["#0B0F17", "#111827", "#1F2937", "#374151", "#4B5563", "#6B7280", "#9CA3AF", "#D1D5DB", "#F9FAFB"], "surface": "#0B0F17", "surface_elevated": "#141C2B", "border": "#64748B", "text": "#F1F5F9", "text_muted": "#94A3B8", "focus_ring": "#22D3EE", "success": "#34D399", "warning": "#FBBF24", "danger": "#F87171"}, "color_mode": "dark", "typography": {"heading_font": "Space Grotesk", "body_font": "Inter", "mono_font": "JetBrains Mono", "scale_ratio": 1.18}, "shape": {"radius_class": "round", "border_style": "hairline", "shadow_style": "none"}, "density": "comfortable", "motion": "none", "iconography": "outline", "brand_mark": {"kind": "geometric_glyph", "glyph_primitive": "shield_crest", "monogram_letters": "PR"}, "copy_voice": "Terse, technical, operator-grade telemetry terminology (severity, source, ack).", "rationale": "Domain-authentic console_dark direction calibrated for item operations."};
+    const SAMPLE_SEED = {"item": [{"id": "item-01", "title": "Item Alpha Spec", "status": "Active", "priority": "High", "metric_value": 75}, {"id": "item-02", "title": "Item Beta Unit", "status": "In Progress", "priority": "Normal", "metric_value": 45}, {"id": "item-03", "title": "Item Production Record", "status": "Verified", "priority": "High", "metric_value": 110}, {"id": "item-04", "title": "Item Legacy Archive", "status": "Archived", "priority": "Low", "metric_value": 20}], "item_log": [{"id": "log-01", "note": "Initial item verification completed with zero warnings.", "logged_on": "2026-10-18", "item_id": "item-01"}, {"id": "log-02", "note": "Telemetry metric updated to nominal threshold.", "logged_on": "2026-10-19", "item_id": "item-02"}]};
+    const BRAND_SVG = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3L19 6V11.5C19 16 15.8 19.6 12 21C8.2 19.6 5 16 5 11.5V6L12 3Z\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"12\" cy=\"11.5\" r=\"2.2\" fill=\"currentColor\"/></svg>";
+    const STORAGE_KEY = "adaptive_app_records_" + PROJECT_ID;
+    const NUM_TYPES = new Set(["currency", "float", "integer"]);
+
+    let activePageId = BLUEPRINT.home_page_id;
+    let isModalOpen = false;
+    let searchFilter = "";
+    let selectedDetailIdx = 0;
+    let recordsByEntity = loadInitialRecords();
+    let isTouched = false;
+
+    function renderBrandLockup() {
+      return `
+        <div class="brand-lockup">
+          <span class="brand-icon">${BRAND_SVG}</span>
+          <span>${esc(BLUEPRINT.app_name)}</span>
+        </div>
+      `;
+    }
+
+    function loadInitialRecords() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("seed") === "1") {
+        return JSON.parse(JSON.stringify(SAMPLE_SEED));
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (err) {
+        // Ignore storage errors on restricted file:// origins
+      }
+      const emptyState = {};
+      for (const ent of BLUEPRINT.entities) {
+        emptyState[ent.name] = [];
+      }
+      return emptyState;
+    }
+
+    function persistRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(recordsByEntity));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function esc(val) {
+      return String(val === undefined || val === null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getActivePage() {
+      return BLUEPRINT.pages.find((p) => p.id === activePageId) || BLUEPRINT.pages[0];
+    }
+
+    function getActiveEntity(page) {
+      const entName = (page.entities_used && page.entities_used[0]) || BLUEPRINT.entities[0].name;
+      return BLUEPRINT.entities.find((e) => e.name === entName) || BLUEPRINT.entities[0];
+    }
+
+    function renderEmptyState(page, entity) {
+      const es = page.empty_state;
+      return `
+        <div class="surface-card empty-box" data-testid="blueprint-empty-state">
+          <div style="margin-bottom:0.65rem;">
+            <span class="badge badge-primary">${esc(entity.plural_label)}</span>
+          </div>
+          <h2 style="font-size:1.35rem; margin-bottom:0.5rem;">${esc(es.headline)}</h2>
+          <p style="color:var(--color-text-muted); max-width:520px; margin:0 auto 1.25rem auto;">
+            ${esc(es.body)}
+          </p>
+          <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+            <button
+              class="btn btn-primary"
+              data-testid="empty-state-create-btn"
+              onclick="openCreateModal()"
+            >
+              + ${esc(es.cta_label)}
+            </button>
+            <button
+              class="btn btn-secondary"
+              data-testid="load-sample-seed-btn"
+              onclick="loadSampleSeedData()"
+            >
+              Load Sample ${esc(entity.plural_label)}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLayoutBody(page, entity, records) {
+      const layout = page.layout;
+      const fields = entity.fields;
+      const titleField = fields[0];
+      const subtitleField = fields[1] || fields[0];
+      const numField = fields.find((f) => NUM_TYPES.has(f.field_type));
+      const boolField = fields.find((f) => f.field_type === "boolean");
+      const enumField = fields.find((f) => f.field_type === "enum");
+
+      if (records.length === 0 && layout !== "single_form" && layout !== "form_wizard") {
+        return renderEmptyState(page, entity);
+      }
+
+      if (layout === "stat_tiles_with_charts") {
+        const totalVal = numField
+          ? records.reduce((acc, r) => acc + (Number(r[numField.name]) || 0), 0)
+          : records.length;
+        const maxVal = Math.max(
+          1,
+          ...records.map((r) => (numField ? Number(r[numField.name]) || 1 : 1))
+        );
+        const metricLabel = numField ? numField.label : "Cumulative Metric";
+        return `
+          <div data-testid="layout-stat_tiles_with_charts">
+            <div class="grid-stats">
+              <div class="surface-card">
+                <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                  Total ${esc(entity.plural_label)}
+                </div>
+                <div class="mono" style="font-size:1.75rem; font-weight:700; margin-top:0.25rem;">
+                  ${records.length}
+                </div>
+              </div>
+              <div class="surface-card">
+                <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                  ${esc(metricLabel)}
+                </div>
+                <div class="mono" style="font-size:1.75rem; font-weight:700; margin-top:0.25rem;">
+                  ${totalVal.toLocaleString()}
+                </div>
+              </div>
+              <div class="surface-card">
+                <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                  Active Archetype
+                </div>
+                <div style="font-size:1.1rem; font-weight:700; margin-top:0.45rem;">
+                  ${esc(BLUEPRINT.domain.product_kind)}
+                </div>
+              </div>
+            </div>
+            <div class="surface-card">
+              <h3 style="margin-bottom:0.85rem; font-size:1rem;">
+                ${esc(entity.plural_label)} Distribution
+              </h3>
+              <div style="display:flex; flex-direction:column; gap:0.65rem;">
+                ${records.map((r) => {
+                  const val = numField ? Number(r[numField.name]) || 0 : 1;
+                  const pct = Math.min(100, Math.max(10, Math.round((val / maxVal) * 100)));
+                  const barTrack = [
+                    "height:9px",
+                    "background:var(--color-surface)",
+                    "border:1px solid var(--color-border)",
+                    "border-radius:var(--shape-radius)",
+                    "overflow:hidden",
+                  ].join(";");
+                  return `
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+                        <span style="font-weight:600;">${esc(r[titleField.name])}</span>
+                        <span class="mono">${val.toLocaleString()}</span>
+                      </div>
+                      <div style="${barTrack}">
+                        <div style="height:100%; width:${pct}%; background:var(--color-primary);">
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (layout === "checklist_today" || layout === "heatmap_streaks") {
+        const completedCount = boolField
+          ? records.filter((r) => Boolean(r[boolField.name])).length
+          : records.length;
+        const pctConsistency = Math.round(
+          (completedCount / Math.max(1, records.length)) * 100
+        );
+        const colStyle = "display:flex; flex-direction:column; gap:0.85rem;";
+        const rowBetween = "display:flex; justify-content:space-between; align-items:center;";
+        return `
+          <div data-testid="layout-${esc(layout)}" style="${colStyle}">
+            <div class="surface-card" style="${rowBetween}">
+              <div>
+                <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                  Daily Ritual Momentum
+                </div>
+                <h3 style="font-size:1.25rem; margin-top:0.15rem;">
+                  ${completedCount} of ${records.length} ${esc(entity.plural_label)} Complete
+                </h3>
+              </div>
+              <span class="badge badge-success">${pctConsistency}% Consistency</span>
+            </div>
+            ${records.map((r, idx) => {
+              const isDone = boolField ? Boolean(r[boolField.name]) : false;
+              const streakVal = numField ? Number(r[numField.name]) || 1 : idx + 3;
+              const bfName = boolField ? boolField.name : "completed";
+              const strike = isDone ? "text-decoration:line-through; opacity:0.72;" : "";
+              const pips = Array.from({ length: 7 }).map((_, d) => {
+                const bg = d < (streakVal % 8) ? "var(--color-primary)" : "var(--color-surface)";
+                const pipStyle = [
+                  "width:14px",
+                  "height:14px",
+                  "border-radius:3px",
+                  "border:1px solid var(--color-border)",
+                  "background:" + bg,
+                ].join(";");
+                return `<span style="${pipStyle}"></span>`;
+              }).join("");
+              return `
+                <div class="surface-card" style="${rowBetween} gap:1rem;">
+                  <div style="display:flex; align-items:center; gap:0.85rem;">
+                    <input
+                      type="checkbox"
+                      ${isDone ? "checked" : ""}
+                      onchange="toggleBooleanField('${esc(r.id)}', '${esc(bfName)}')"
+                      style="width:1.2rem; height:1.2rem; cursor:pointer;"
+                    />
+                    <div>
+                      <div style="font-weight:700; ${strike}">
+                        ${esc(r[titleField.name])}
+                      </div>
+                      <div style="font-size:0.8rem; color:var(--color-text-muted);">
+                        ${esc(r[subtitleField.name])}
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:0.45rem;">
+                    ${pips}
+                    <span class="badge badge-primary mono">${streakVal}d streak</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      if (layout === "log_stream") {
+        const hdrStyle = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:center",
+          "padding-bottom:0.75rem",
+          "margin-bottom:0.75rem",
+          "border-bottom:1px solid var(--color-border)",
+        ].join(";");
+        const rowStyle = [
+          "display:flex",
+          "align-items:center",
+          "justify-content:space-between",
+          "gap:0.75rem",
+          "padding:0.55rem 0.75rem",
+          "background:var(--color-surface)",
+          "border:1px solid var(--color-border)",
+          "border-radius:var(--shape-radius)",
+          "font-size:0.8rem",
+        ].join(";");
+        return `
+          <div class="surface-card mono" data-testid="layout-log_stream">
+            <div style="${hdrStyle}">
+              <span style="font-weight:700; font-size:0.82rem;">
+                LIVE STREAM // ${esc(entity.plural_label.toUpperCase())}
+              </span>
+              <span class="badge badge-primary">${records.length} EVENTS</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.45rem;">
+              ${records.map((r) => {
+                const sev = String(enumField ? r[enumField.name] : "INFO").toUpperCase();
+                const badgeCls = sev.includes("CRIT") || sev.includes("ERR")
+                  ? "badge-danger"
+                  : sev.includes("WARN") || sev.includes("HIGH")
+                    ? "badge-warning"
+                    : "badge-primary";
+                const metaText = fields.slice(1).map((f) => esc(r[f.name])).join(" · ");
+                return `
+                  <div style="${rowStyle}">
+                    <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+                      <span class="badge ${badgeCls}">${esc(sev)}</span>
+                      <span style="color:var(--color-text-muted);">
+                        ${esc(r[titleField.name])}
+                      </span>
+                      <span style="font-weight:600;">${metaText}</span>
+                    </div>
+                    <button
+                      class="btn btn-secondary"
+                      style="padding:0.2rem 0.55rem; font-size:0.72rem;"
+                      onclick="deleteRecord('${esc(r.id)}')"
+                    >
+                      Ack
+                    </button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (layout === "calendar_week_agenda" || layout === "calendar_month") {
+        const cardStyle = [
+          "display:flex",
+          "flex-direction:column",
+          "justify-content:space-between",
+          "gap:0.75rem",
+        ].join(";");
+        return `
+          <div data-testid="layout-${esc(layout)}">
+            <div class="grid-cards">
+              ${records.map((r) => {
+                const priceTag = numField
+                  ? `<span class="mono" style="font-weight:700;">$`
+                    + Number(r[numField.name] || 0).toFixed(2)
+                    + `</span>`
+                  : "";
+                const extraRows = fields.slice(2).map(
+                  (f) => `<div><strong>${esc(f.label)}:</strong> ${esc(r[f.name])}</div>`
+                ).join("");
+                return `
+                  <div class="surface-card" style="${cardStyle}">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                        <span class="badge badge-primary mono">
+                          ${esc(r[subtitleField.name])}
+                        </span>
+                        ${priceTag}
+                      </div>
+                      <h3 style="font-size:1.05rem; margin-bottom:0.35rem;">
+                        ${esc(r[titleField.name])}
+                      </h3>
+                      <div style="font-size:0.82rem; color:var(--color-text-muted);">
+                        ${extraRows}
+                      </div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                      <button class="btn btn-secondary" onclick="deleteRecord('${esc(r.id)}')">
+                        Cancel Slot
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (layout === "kanban_board") {
+        const lanes = enumField && enumField.enum_values && enumField.enum_values.length > 0
+          ? enumField.enum_values
+          : ["Backlog", "Active", "Completed"];
+        return `
+          <div class="grid-kanban" data-testid="layout-kanban_board">
+            ${lanes.map((lane) => {
+              const laneItems = enumField
+                ? records.filter((r) => String(r[enumField.name]) === lane)
+                : records;
+              return `
+                <div class="surface-card" style="background:var(--color-surface);">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.75rem;">
+                    <h3 style="font-size:0.92rem;">${esc(lane)}</h3>
+                    <span class="badge badge-primary">${laneItems.length}</span>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:0.6rem;">
+                    ${laneItems.map((r) => {
+                      const subMeta = fields.slice(1, 4).map(
+                        (f) => `${esc(f.label)}: ${esc(r[f.name])}`
+                      ).join(" · ");
+                      return `
+                        <div class="surface-card">
+                          <div style="font-weight:700; font-size:0.9rem; margin-bottom:0.25rem;">
+                            ${esc(r[titleField.name])}
+                          </div>
+                          <div style="font-size:0.78rem; color:var(--color-text-muted);">
+                            ${subMeta}
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      if (layout === "master_detail") {
+        const activeRec = records[selectedDetailIdx] || records[0];
+        const splitGrid = "display:grid; grid-template-columns: 320px 1fr; gap:var(--density-gap);";
+        const detailHdr = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:flex-start",
+          "margin-bottom:1rem",
+          "padding-bottom:0.75rem",
+          "border-bottom:1px solid var(--color-border)",
+        ].join(";");
+        const cellStyle = [
+          "padding:0.75rem",
+          "background:var(--color-surface)",
+          "border:1px solid var(--color-border)",
+          "border-radius:var(--shape-radius)",
+        ].join(";");
+        return `
+          <div data-testid="layout-master_detail" style="${splitGrid}">
+            <div class="surface-card" style="display:flex; flex-direction:column; gap:0.45rem;">
+              <div style="font-size:0.78rem; font-weight:700; color:var(--color-text-muted);">
+                ${esc(entity.plural_label.toUpperCase())} (${records.length})
+              </div>
+              ${records.map((r, idx) => `
+                <button
+                  class="nav-item ${idx === selectedDetailIdx ? "active" : ""}"
+                  style="width:100%; justify-content:space-between;"
+                  onclick="selectDetail(${idx})"
+                >
+                  <span>${esc(r[titleField.name])}</span>
+                  <span class="mono" style="font-size:0.75rem;">
+                    ${esc(r[subtitleField.name])}
+                  </span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="surface-card">
+              <div style="${detailHdr}">
+                <div>
+                  <span class="badge badge-primary">${esc(entity.singular_label)} Inspector</span>
+                  <h3 style="font-size:1.35rem; margin-top:0.35rem;">
+                    ${esc(activeRec[titleField.name])}
+                  </h3>
+                </div>
+                <button class="btn btn-danger" onclick="deleteRecord('${esc(activeRec.id)}')">
+                  Remove
+                </button>
+              </div>
+              <div class="grid-stats">
+                ${fields.map((f) => `
+                  <div style="${cellStyle}">
+                    <div style="font-size:0.74rem; color:var(--color-text-muted);">
+                      ${esc(f.label)}
+                    </div>
+                    <div class="mono" style="font-weight:700; font-size:0.95rem; margin-top:4px;">
+                      ${esc(activeRec[f.name])}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (layout === "timeline" || layout === "feed" || layout === "leaderboard") {
+        const cardLeftBorder = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:flex-start",
+          "gap:1rem",
+          "border-left:4px solid var(--color-primary)",
+        ].join(";");
+        return `
+          <div
+            data-testid="layout-${esc(layout)}"
+            style="display:flex; flex-direction:column; gap:0.85rem;"
+          >
+            ${records.map((r, idx) => {
+              const extraMeta = fields.slice(2).map(
+                (f) => `<span><strong>${esc(f.label)}:</strong> ${esc(r[f.name])}</span>`
+              ).join(" · ");
+              return `
+                <div class="surface-card" style="${cardLeftBorder}">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:4px;">
+                      <span class="badge badge-primary mono">#${idx + 1}</span>
+                      <span style="font-size:0.8rem; color:var(--color-text-muted);">
+                        ${esc(r[subtitleField.name])}
+                      </span>
+                    </div>
+                    <h3 style="font-size:1.1rem; margin-bottom:0.35rem;">
+                      ${esc(r[titleField.name])}
+                    </h3>
+                    <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.84rem;">
+                      ${extraMeta}
+                    </div>
+                  </div>
+                  <button class="btn btn-secondary" onclick="deleteRecord('${esc(r.id)}')">
+                    Archive
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      if (layout === "report_document") {
+        const docHdr = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:flex-start",
+          "padding-bottom:1rem",
+          "margin-bottom:1rem",
+          "border-bottom:2px solid var(--color-border)",
+        ].join(";");
+        return `
+          <div
+            data-testid="layout-report_document"
+            style="display:flex; flex-direction:column; gap:1rem;"
+          >
+            ${records.map((r) => `
+              <article class="surface-card" style="padding:1.75rem;">
+                <div style="${docHdr}">
+                  <div>
+                    <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.08em;">
+                      Official ${esc(entity.singular_label)} Statement
+                    </div>
+                    <h3 style="font-size:1.4rem; margin-top:0.25rem;">
+                      ${esc(r[titleField.name])}
+                    </h3>
+                  </div>
+                  <span class="badge badge-primary mono">${esc(r[subtitleField.name])}</span>
+                </div>
+                <div class="grid-stats">
+                  ${fields.map((f) => `
+                    <div>
+                      <div style="font-size:0.75rem; color:var(--color-text-muted);">
+                        ${esc(f.label)}
+                      </div>
+                      <div class="mono" style="font-weight:700; font-size:0.95rem;">
+                        ${esc(r[f.name])}
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (layout === "data_table_with_filters") {
+        const filtered = records.filter((r) =>
+          !searchFilter || JSON.stringify(r).toLowerCase().includes(searchFilter.toLowerCase())
+        );
+        const barStyle = [
+          "display:flex",
+          "justify-content:space-between",
+          "align-items:center",
+          "margin-bottom:0.85rem",
+          "gap:1rem",
+        ].join(";");
+        return `
+          <div class="surface-card" data-testid="layout-data_table_with_filters">
+            <div style="${barStyle}">
+              <input
+                class="form-input"
+                style="max-width:320px; width:100%;"
+                placeholder="Filter ${esc(entity.plural_label)}..."
+                value="${esc(searchFilter)}"
+                oninput="updateSearch(this.value)"
+              />
+              <span class="badge">${filtered.length} records</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    ${fields.map((f) => `<th>${esc(f.label)}</th>`).join("")}
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.map((r) => {
+                    const cells = fields.map((f) => {
+                      const cls = NUM_TYPES.has(f.field_type) ? "mono" : "";
+                      return `<td class="${cls}">${esc(r[f.name])}</td>`;
+                    }).join("");
+                    return `
+                      <tr>
+                        ${cells}
+                        <td>
+                          <button
+                            class="btn btn-secondary"
+                            style="padding:0.25rem 0.6rem; font-size:0.75rem;"
+                            onclick="deleteRecord('${esc(r.id)}')"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      // Default card_grid / map_or_location_list / form layouts
+      const defCardStyle = [
+        "display:flex",
+        "flex-direction:column",
+        "justify-content:space-between",
+        "gap:0.85rem",
+      ].join(";");
+      return `
+        <div class="grid-cards" data-testid="layout-${esc(layout)}">
+          ${records.map((r) => {
+            const subRows = fields.slice(2).map(
+              (f) => `<div><strong>${esc(f.label)}:</strong> ${esc(r[f.name])}</div>`
+            ).join("");
+            return `
+              <div class="surface-card" style="${defCardStyle}">
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                    <span class="badge badge-primary">${esc(r[subtitleField.name])}</span>
+                  </div>
+                  <h3 style="font-size:1.1rem; margin-bottom:0.4rem;">
+                    ${esc(r[titleField.name])}
+                  </h3>
+                  <div style="font-size:0.83rem; color:var(--color-text-muted);">
+                    ${subRows}
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end;">
+                  <button class="btn btn-secondary" onclick="deleteRecord('${esc(r.id)}')">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderModal(entity) {
+      if (!isModalOpen) return "";
+      const hdrStyle = [
+        "display:flex",
+        "justify-content:space-between",
+        "align-items:center",
+        "margin-bottom:1rem",
+      ].join(";");
+      return `
+        <div class="modal-backdrop" data-testid="create-entity-modal">
+          <div class="surface-card modal-panel">
+            <div style="${hdrStyle}">
+              <h3 style="font-size:1.15rem;">New ${esc(entity.singular_label)}</h3>
+              <button class="btn btn-secondary" onclick="closeCreateModal()">Close</button>
+            </div>
+            <form onsubmit="submitCreateForm(event)">
+              ${entity.fields.map((fld) => {
+                if (fld.field_type === "enum" && fld.enum_values && fld.enum_values.length > 0) {
+                  const opts = fld.enum_values.map(
+                    (v) => `<option value="${esc(v)}">${esc(v)}</option>`
+                  ).join("");
+                  return `
+                    <div class="form-field">
+                      <label style="font-weight:600; font-size:0.8rem;">${esc(fld.label)}</label>
+                      <select class="form-input" name="${esc(fld.name)}">
+                        ${opts}
+                      </select>
+                    </div>
+                  `;
+                }
+                const inputType = NUM_TYPES.has(fld.field_type)
+                  ? "number"
+                  : fld.field_type === "date"
+                    ? "date"
+                    : "text";
+                return `
+                  <div class="form-field">
+                    <label style="font-weight:600; font-size:0.8rem;">${esc(fld.label)}</label>
+                    <input
+                      class="form-input"
+                      name="${esc(fld.name)}"
+                      type="${inputType}"
+                      step="any"
+                      required="${fld.required ? "required" : ""}"
+                      placeholder="Enter ${esc(fld.label)}"
+                    />
+                  </div>
+                `;
+              }).join("")}
+              <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeCreateModal()">
+                  Cancel
+                </button>
+                <button type="submit" class="btn btn-primary" data-testid="submit-entity-btn">
+                  Save ${esc(entity.singular_label)}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      const page = getActivePage();
+      const entity = getActiveEntity(page);
+      const records = recordsByEntity[entity.name] || [];
+      const navPattern = BLUEPRINT.navigation.pattern;
+      const primaryCta =
+        (page.primary_actions && page.primary_actions[0]) || ("New " + entity.singular_label);
+
+      const navButtons = BLUEPRINT.navigation.items.map((item) => `
+        <button
+          class="nav-item ${item.page_id === page.id ? "active" : ""}"
+          data-testid="nav-item-${esc(item.page_id)}"
+          onclick="selectPage('${esc(item.page_id)}')"
+        >
+          <span>${esc(item.label)}</span>
+        </button>
+      `).join("");
+
+      const seedBtn = records.length === 0
+        ? `<button class="btn btn-secondary" onclick="loadSampleSeedData()">`
+          + `Load Sample Data</button>`
+        : "";
+
+      const dataModeBadge = isTouched
+        ? `<span class="badge badge-success" data-testid="data-mode-badge">Live Data</span>`
+        : (records.length > 0 ? `<span class="badge badge-warning" data-testid="data-mode-badge">Demo Seed Data</span>` : "");
+
+      const exportBtn = records.length > 0
+        ? `<button class="btn btn-secondary" onclick="exportWorkspaceData()" data-testid="export-data-btn">Export Data</button>`
+        : "";
+
+      const cmdBtn = `<button class="btn btn-secondary" onclick="openCmdPalette()" title="Search or execute (Cmd+K)" style="padding:0.45rem 0.75rem; font-size:0.8rem; display:inline-flex; align-items:center; gap:0.4rem;"><span>🔍 Search</span> <kbd class="cmd-badge">⌘K</kbd></button>`;
+      const soundBtn = `<button class="btn btn-secondary" onclick="toggleSound()" id="sound-toggle-btn" title="Toggle Sound Feedback" style="padding:0.45rem 0.65rem; font-size:0.85rem;">${soundEnabled ? '🔊' : '🔇'}</button>`;
+      const themeBtn = `<button class="btn btn-secondary" onclick="toggleColorMode()" title="Toggle Dark/Light Mode" style="padding:0.45rem 0.65rem; font-size:0.85rem;">🌓</button>`;
+
+      const workflowCta = (BLUEPRINT.automations && BLUEPRINT.automations.length > 0)
+        ? `<button class="btn btn-secondary" onclick="executeWorkflow('${BLUEPRINT.automations[0].id}', '${esc(BLUEPRINT.automations[0].name)}')" style="display:inline-flex; align-items:center; gap:0.35rem;">⚡ Run Workflow</button>`
+        : `<button class="btn btn-secondary" onclick="executeWorkflow('pipeline-audit', 'Audit Records & Telemetry')" style="display:inline-flex; align-items:center; gap:0.35rem;">⚡ Run Verification</button>`;
+
+      const mainContent = `
+        <main class="main-container">
+          <header class="page-header">
+            <div>
+              <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em;">
+                ${esc(BLUEPRINT.product_tagline)}
+              </div>
+              <h1 style="font-size:1.65rem; margin-top:0.2rem;">${esc(page.title)}</h1>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              ${dataModeBadge}
+              ${cmdBtn}
+              ${workflowCta}
+              ${exportBtn}
+              ${seedBtn}
+              ${soundBtn}
+              ${themeBtn}
+              <button
+                class="btn btn-primary"
+                data-testid="header-primary-action-btn"
+                onclick="openCreateModal()"
+              >
+                + ${esc(primaryCta)}
+              </button>
+            </div>
+          </header>
+          ${renderLayoutBody(page, entity, records)}
+        </main>
+      `;
+
+      const brandHtml = renderBrandLockup();
+      let shellHtml = "";
+      if (navPattern === "sidebar") {
+        shellHtml = `
+          <div class="shell-sidebar" data-testid="shell-sidebar">
+            <aside class="shell-sidebar-aside">
+              <div>
+                <div style="margin-bottom:1.5rem;">${brandHtml}</div>
+                <nav style="display:flex; flex-direction:column; gap:0.35rem;">${navButtons}</nav>
+              </div>
+              <div style="font-size:0.75rem; color:var(--color-text-muted);">
+                ${esc(BLUEPRINT.domain.product_kind)}
+              </div>
+            </aside>
+            <div>${mainContent}</div>
+          </div>
+        `;
+      } else if (navPattern === "split_master_detail") {
+        shellHtml = `
+          <div class="shell-split" data-testid="shell-split_master_detail">
+            <aside class="shell-sidebar-aside">
+              <div>
+                <div style="margin-bottom:1.25rem;">${brandHtml}</div>
+                <div style="font-size:0.74rem; color:var(--color-text-muted); margin-bottom:10px;">
+                  WORKSPACE VIEWS
+                </div>
+                <nav style="display:flex; flex-direction:column; gap:0.35rem;">${navButtons}</nav>
+              </div>
+              <div style="font-size:0.75rem; color:var(--color-text-muted);">
+                ${esc(entity.plural_label)}: ${records.length}
+              </div>
+            </aside>
+            <div>${mainContent}</div>
+          </div>
+        `;
+      } else if (navPattern === "bottom_tabs") {
+        shellHtml = `
+          <div data-testid="shell-bottom_tabs">
+            <header class="shell-top-bar">
+              <div>${brandHtml}</div>
+              <span class="badge badge-primary">${esc(BLUEPRINT.domain.tone)}</span>
+            </header>
+            ${mainContent}
+            <nav class="shell-bottom-bar">${navButtons}</nav>
+          </div>
+        `;
+      } else if (navPattern === "command_palette_plus_minimal_top") {
+        shellHtml = `
+          <div data-testid="shell-command_palette_plus_minimal_top">
+            <header class="shell-top-bar">
+              <div style="display:flex; align-items:center; gap:1rem;">
+                <div>${brandHtml}</div>
+                <span class="badge mono">CMD+K // ${esc(page.route)}</span>
+              </div>
+              <nav style="display:flex; gap:0.4rem; flex-wrap:wrap;">${navButtons}</nav>
+            </header>
+            ${mainContent}
+          </div>
+        `;
+      } else {
+        shellHtml = `
+          <div data-testid="shell-top_tabs">
+            <header class="shell-top-bar">
+              <div>${brandHtml}</div>
+              <nav style="display:flex; gap:0.4rem; flex-wrap:wrap;">${navButtons}</nav>
+            </header>
+            ${mainContent}
+          </div>
+        `;
+      }
+
+      document.getElementById("app-mount").innerHTML = shellHtml + renderMobileDock() + renderModal(entity) + renderCmdPalette(records) + renderWorkflowHud();
+    }
+
+    let soundEnabled = true;
+    try {
+      soundEnabled = localStorage.getItem("app_sound_muted") !== "true";
+    } catch (e) {}
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playHaptic(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        if (type === "click") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.04);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } else if (type === "whoosh") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(440, now + 0.08);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "success") {
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.connect(g);
+            g.connect(ctx.destination);
+            const t = now + i * 0.07;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.08, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+            o.start(t);
+            o.stop(t + 0.12);
+          });
+        }
+        if (navigator.vibrate) navigator.vibrate(type === "success" ? [12, 25] : 8);
+      } catch (err) {}
+    }
+
+    window.toggleSound = function() {
+      soundEnabled = !soundEnabled;
+      try {
+        localStorage.setItem("app_sound_muted", soundEnabled ? "false" : "true");
+      } catch (e) {}
+      renderApp();
+    };
+
+    window.toggleColorMode = function() {
+      const doc = document.documentElement;
+      const current = doc.getAttribute("data-color-mode") || "light";
+      const next = current === "light" ? "dark" : "light";
+      doc.setAttribute("data-color-mode", next);
+      playHaptic("click");
+    };
+
+    let isCmdOpen = false;
+    let cmdQuery = "";
+
+    function openCmdPalette() {
+      isCmdOpen = true;
+      cmdQuery = "";
+      playHaptic("whoosh");
+      renderApp();
+      setTimeout(() => {
+        const el = document.getElementById("gw-cmd-input");
+        if (el) el.focus();
+      }, 30);
+    }
+
+    function closeCmdPalette() {
+      isCmdOpen = false;
+      playHaptic("click");
+      renderApp();
+    }
+
+    window.openCmdPalette = openCmdPalette;
+    window.closeCmdPalette = closeCmdPalette;
+    window.toggleCmdPalette = function() {
+      if (isCmdOpen) closeCmdPalette();
+      else openCmdPalette();
+    };
+
+    window.handleCmdInput = function(val) {
+      cmdQuery = val.toLowerCase().trim();
+      const listEl = document.getElementById("gw-cmd-list");
+      if (listEl) {
+        listEl.innerHTML = buildCmdListHtml(getActiveRecords());
+      }
+    };
+
+    function getActiveRecords() {
+      const page = getActivePage();
+      const entity = getActiveEntity(page);
+      return recordsByEntity[entity.name] || [];
+    }
+
+    function buildCmdListHtml(records) {
+      const q = cmdQuery;
+      let items = [];
+      BLUEPRINT.pages.forEach((p) => {
+        if (!q || p.title.toLowerCase().includes(q)) {
+          items.push(`
+            <div class="cmd-item" onclick="selectPage('${esc(p.id)}'); closeCmdPalette();">
+              <span>📄 Go to <strong>${esc(p.title)}</strong></span>
+              <span class="cmd-badge">Page</span>
+            </div>
+          `);
+        }
+      });
+      const entity = getActiveEntity(getActivePage());
+      if (!q || "create add new".includes(q) || entity.singular_label.toLowerCase().includes(q)) {
+        items.push(`
+          <div class="cmd-item" onclick="openCreateModal(); closeCmdPalette();">
+            <span>➕ Create New <strong>${esc(entity.singular_label)}</strong></span>
+            <span class="cmd-badge">Action</span>
+          </div>
+        `);
+      }
+      if (!q || "theme dark light".includes(q)) {
+        items.push(`
+          <div class="cmd-item" onclick="toggleColorMode(); closeCmdPalette();">
+            <span>🌓 Toggle Dark / Light Theme</span>
+            <span class="cmd-badge">Theme</span>
+          </div>
+        `);
+      }
+      if (!q || "sound audio mute".includes(q)) {
+        items.push(`
+          <div class="cmd-item" onclick="toggleSound(); closeCmdPalette();">
+            <span>🔊 Toggle Audio Feedback</span>
+            <span class="cmd-badge">Audio</span>
+          </div>
+        `);
+      }
+      if (!q || "export json download".includes(q)) {
+        items.push(`
+          <div class="cmd-item" onclick="exportWorkspaceData(); closeCmdPalette();">
+            <span>💾 Export Workspace JSON</span>
+            <span class="cmd-badge">Data</span>
+          </div>
+        `);
+      }
+      if (!q || "workflow run verify audit".includes(q)) {
+        const wfName = (BLUEPRINT.automations && BLUEPRINT.automations[0]) ? BLUEPRINT.automations[0].name : "Verification Audit";
+        items.push(`
+          <div class="cmd-item" onclick="executeWorkflow('cmd-run', '${esc(wfName)}'); closeCmdPalette();">
+            <span>⚡ Run <strong>${esc(wfName)}</strong></span>
+            <span class="cmd-badge">Workflow</span>
+          </div>
+        `);
+      }
+      if (q) {
+        records.forEach((r) => {
+          const matchTitle = (r.title && r.title.toLowerCase().includes(q)) || (r.name && r.name.toLowerCase().includes(q));
+          if (matchTitle) {
+            items.push(`
+              <div class="cmd-item" onclick="closeCmdPalette();">
+                <span>🔍 ${esc(r.title || r.name)}</span>
+                <span class="badge badge-primary">${esc(r.status || "Record")}</span>
+              </div>
+            `);
+          }
+        });
+      }
+      return items.join("") || `<div style="padding:1rem; text-align:center; color:var(--color-text-muted); font-size:0.85rem;">No matching commands or records found.</div>`;
+    }
+
+    function renderCmdPalette(records) {
+      if (!isCmdOpen) return "";
+      return `
+        <div class="cmd-backdrop" onclick="if(event.target === this) closeCmdPalette();">
+          <div class="cmd-panel">
+            <input
+              id="gw-cmd-input"
+              class="cmd-input"
+              type="text"
+              placeholder="Type a command, page name, or search records... (Esc to close)"
+              oninput="handleCmdInput(this.value)"
+              value="${esc(cmdQuery)}"
+            />
+            <div id="gw-cmd-list" class="cmd-list">
+              ${buildCmdListHtml(records)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let isWorkflowHudOpen = false;
+    let hudProgress = 0;
+    let hudStatus = "IDLE";
+    let hudTitle = "Workflow Execution";
+    let hudSteps = [];
+    let hudLatency = "0ms";
+    let hudTimer = null;
+
+    function renderWorkflowHud() {
+      if (!isWorkflowHudOpen) return "";
+      const stepsHtml = hudSteps.map((s) => `
+        <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.8rem; color:${s.done ? "var(--color-primary)" : "var(--color-text-muted)"};">
+          <span>${s.done ? "✓" : "○"}</span>
+          <span>${esc(s.label)}</span>
+        </div>
+      `).join("");
+
+      return `
+        <div id="gw-workflow-hud" class="workflow-hud">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <span class="badge ${hudStatus === 'COMPLETED' ? 'badge-success' : 'badge-primary'}">${esc(hudStatus)}</span>
+              <strong style="font-size:0.85rem;">${esc(hudTitle)}</strong>
+            </div>
+            <button class="btn btn-secondary" onclick="closeWorkflowHud()" style="padding:0.15rem 0.45rem; font-size:0.75rem;">✕</button>
+          </div>
+          <div class="hud-progress-track">
+            <div class="hud-progress-fill" style="width:${hudProgress}%;"></div>
+          </div>
+          <div style="margin:0.5rem 0; display:flex; flex-direction:column; gap:0.25rem;">
+            ${stepsHtml}
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--color-text-muted); border-top:1px solid var(--color-border); padding-top:0.4rem;">
+            <span>Execution Latency: <strong class="mono" style="color:var(--color-text);">${esc(hudLatency)}</strong></span>
+            <span>Mode: <strong>Local Deterministic</strong></span>
+          </div>
+        </div>
+      `;
+    }
+
+    window.closeWorkflowHud = function() {
+      isWorkflowHudOpen = false;
+      if (hudTimer) clearInterval(hudTimer);
+      renderApp();
+    };
+
+    window.executeWorkflow = function(wfId, wfName) {
+      isWorkflowHudOpen = true;
+      hudTitle = wfName || "Domain Workflow Execution";
+      hudStatus = "RUNNING";
+      hudProgress = 15;
+      hudSteps = [
+        { label: "Validating incoming record schema & attributes", done: false },
+        { label: "Executing automated integrity checks & assertions", done: false },
+        { label: "Committing verified state & refreshing KPI telemetry", done: false },
+      ];
+      hudLatency = "18ms";
+      playHaptic("whoosh");
+      renderApp();
+
+      if (hudTimer) clearInterval(hudTimer);
+      let stepIdx = 0;
+      const startTime = performance.now();
+      hudTimer = setInterval(() => {
+        stepIdx++;
+        if (stepIdx === 1) {
+          hudProgress = 50;
+          hudSteps[0].done = true;
+          hudLatency = Math.round(performance.now() - startTime) + "ms";
+          playHaptic("click");
+          renderApp();
+        } else if (stepIdx === 2) {
+          hudProgress = 85;
+          hudSteps[1].done = true;
+          hudLatency = Math.round(performance.now() - startTime) + "ms";
+          playHaptic("click");
+          renderApp();
+        } else if (stepIdx >= 3) {
+          clearInterval(hudTimer);
+          hudProgress = 100;
+          hudSteps[2].done = true;
+          hudStatus = "COMPLETED";
+          hudLatency = Math.round(performance.now() - startTime) + "ms";
+          playHaptic("success");
+          renderApp();
+        }
+      }, 220);
+    };
+
+    function renderMobileDock() {
+      const items = BLUEPRINT.navigation.items.map((item) => `
+        <button
+          class="nav-item ${item.page_id === activePageId ? "active" : ""}"
+          onclick="selectPage('${esc(item.page_id)}')"
+          style="padding:0.4rem 0.6rem; font-size:0.75rem;"
+        >
+          <span>${esc(item.label)}</span>
+        </button>
+      `).join("");
+      return `<div class="mobile-dock">${items}</div>`;
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        window.toggleCmdPalette();
+      } else if (e.key === "Escape") {
+        if (isCmdOpen) window.closeCmdPalette();
+        if (isModalOpen) window.closeCreateModal();
+        if (isWorkflowHudOpen) window.closeWorkflowHud();
+      }
+    });
+
+    window.selectPage = function(pageId) {
+      activePageId = pageId;
+      selectedDetailIdx = 0;
+      playHaptic("whoosh");
+      renderApp();
+    };
+
+    window.selectDetail = function(idx) {
+      selectedDetailIdx = idx;
+      playHaptic("click");
+      renderApp();
+    };
+
+    window.updateSearch = function(val) {
+      searchFilter = val;
+      renderApp();
+    };
+
+    window.openCreateModal = function() {
+      isModalOpen = true;
+      playHaptic("click");
+      renderApp();
+    };
+
+    window.closeCreateModal = function() {
+      isModalOpen = false;
+      playHaptic("click");
+      renderApp();
+    };
+
+    window.loadSampleSeedData = function() {
+      recordsByEntity = JSON.parse(JSON.stringify(SAMPLE_SEED));
+      persistRecords();
+      playHaptic("success");
+      renderApp();
+    };
+
+    window.exportWorkspaceData = function() {
+      const jsonStr = JSON.stringify(recordsByEntity, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (BLUEPRINT.app_name.toLowerCase().replace(/[^a-z0-9]/g, "_")) + "_export.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      playHaptic("success");
+    };
+
+    window.deleteRecord = function(recordId) {
+      isTouched = true;
+      const page = getActivePage();
+      const entity = getActiveEntity(page);
+      recordsByEntity[entity.name] = (recordsByEntity[entity.name] || []).filter(
+        (r) => String(r.id) !== String(recordId)
+      );
+      persistRecords();
+      playHaptic("click");
+      renderApp();
+    };
+
+    window.toggleBooleanField = function(recordId, fieldName) {
+      isTouched = true;
+      const page = getActivePage();
+      const entity = getActiveEntity(page);
+      recordsByEntity[entity.name] = (recordsByEntity[entity.name] || []).map((r) =>
+        String(r.id) === String(recordId)
+          ? Object.assign({}, r, { [fieldName]: !r[fieldName] })
+          : r
+      );
+      persistRecords();
+      playHaptic("click");
+      renderApp();
+    };
+
+    window.submitCreateForm = function(ev) {
+      ev.preventDefault();
+      isTouched = true;
+      const page = getActivePage();
+      const entity = getActiveEntity(page);
+      const formData = new FormData(ev.target);
+      const newRec = { id: entity.name + "-" + Date.now() };
+      for (const fld of entity.fields) {
+        const raw = formData.get(fld.name);
+        if (NUM_TYPES.has(fld.field_type)) {
+          newRec[fld.name] = Number(raw || 0);
+        } else if (fld.field_type === "boolean") {
+          newRec[fld.name] = Boolean(raw);
+        } else {
+          newRec[fld.name] = String(raw || "");
+        }
+      }
+      recordsByEntity[entity.name] = [newRec].concat(recordsByEntity[entity.name] || []);
+      isModalOpen = false;
+      persistRecords();
+      playHaptic("success");
+      renderApp();
+    };
+
+    renderApp();
+  </script>
+</body>
+</html>

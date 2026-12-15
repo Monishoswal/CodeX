@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -24,10 +24,15 @@ import {
   ChevronDown,
   ChevronUp,
   Bot,
+  Monitor,
+  Tablet,
+  Smartphone,
+  Maximize2,
 } from 'lucide-react';
 
 import { useProjectStore } from '../../stores/useProjectStore';
 import { API_BASE } from '../../api/config';
+import { authHeaders } from '../../stores/useAuthStore';
 
 interface AgentRunItem {
   id: string;
@@ -193,12 +198,14 @@ const RESTYLE_SUGGESTIONS = [
 ];
 
 export const BuildScreen: React.FC = () => {
+  const isGeneratingRef = useRef<boolean>(false);
   const {
     currentProject,
     compiledWorkflow,
     compileWorkflow,
     generatedManifest,
     setGeneratedManifest,
+    setIsBuildingApp,
     promptInput,
     productUnderstanding,
     clarificationAnswers,
@@ -217,12 +224,18 @@ export const BuildScreen: React.FC = () => {
   const [restyleInstruction, setRestyleInstruction] = useState('');
   const [selectedFilePath, setSelectedFilePath] = useState<string>('backend/main.py');
   const [copied, setCopied] = useState(false);
+  const [fetchedPreviewHtml, setFetchedPreviewHtml] = useState<string | null>(null);
+  const [isLoadingPreview, setIsLoadingPreview] = useState(false);
+  const [previewFetchFailed, setPreviewFetchFailed] = useState(false);
+  const [previewViewport, setPreviewViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
 
   const fetchAgentRuns = async (projId?: string) => {
     const id = projId || currentProject?.id || manifest?.project_id;
     if (!id) return;
     try {
-      const res = await fetch(`${API_BASE}/api/projects/${id}/agent-runs`);
+      const res = await fetch(`${API_BASE}/api/projects/${id}/agent-runs`, {
+        headers: authHeaders(),
+      });
       if (res.ok) {
         const data: AgentRunItem[] = await res.json();
         setAgentRuns(data);
@@ -237,6 +250,45 @@ export const BuildScreen: React.FC = () => {
       fetchAgentRuns(currentProject.id);
     }
   }, [currentProject?.id]);
+
+  useEffect(() => {
+    setFetchedPreviewHtml(null);
+    setPreviewFetchFailed(false);
+  }, [currentProject?.id, manifest?.project_id]);
+
+  useEffect(() => {
+    const hasStandalone = manifest?.files?.some(
+      (f) =>
+        (f.path === 'standalone_app.html' || f.path.endsWith('/standalone_app.html') || f.path.endsWith('.html')) &&
+        f.content &&
+        f.content.trim().length > 1000 &&
+        !f.content.includes('<h1>AuditFlow')
+    );
+    const targetProjId = manifest?.project_id || currentProject?.id;
+    if (!hasStandalone && targetProjId && !fetchedPreviewHtml && !isLoadingPreview && !previewFetchFailed) {
+      setIsLoadingPreview(true);
+      fetch(`${API_BASE}/api/generate/preview/${targetProjId}`, {
+        headers: authHeaders(),
+      })
+        .then(async (res) => {
+          if (res.ok) {
+            const html = await res.text();
+            if (html && html.toLowerCase().includes('<html') && html.length > 1000 && !html.includes('<h1>AuditFlow')) {
+              setFetchedPreviewHtml(html);
+              setPreviewFetchFailed(false);
+              return;
+            }
+          }
+          setPreviewFetchFailed(true);
+        })
+        .catch(() => {
+          setPreviewFetchFailed(true);
+        })
+        .finally(() => {
+          setIsLoadingPreview(false);
+        });
+    }
+  }, [manifest?.project_id, manifest?.files, currentProject?.id, fetchedPreviewHtml, isLoadingPreview, previewFetchFailed]);
 
 
   const buildPayloadWorkflow = async () => {
@@ -302,14 +354,21 @@ export const BuildScreen: React.FC = () => {
   };
 
   const generateSoftware = async () => {
-      setIsGenerating(true);
-      setGenerationError(null);
-      try {
+    if (isGeneratingRef.current) return;
+    isGeneratingRef.current = true;
+    setIsGenerating(true);
+    setIsBuildingApp(true);
+    setGenerationError(null);
+    setFetchedPreviewHtml(null);
+    setPreviewFetchFailed(false);
+    try {
         const payloadWorkflow = await buildPayloadWorkflow();
         let activeFeatures: string[] = currentProject?.features || [];
         if (currentProject?.id) {
           try {
-            const featRes = await fetch(`${API_BASE}/api/projects/${currentProject.id}/features`);
+            const featRes = await fetch(`${API_BASE}/api/projects/${currentProject.id}/features`, {
+              headers: authHeaders(),
+            });
             if (featRes.ok) {
               const dbFeats = await featRes.json();
               if (Array.isArray(dbFeats)) {
@@ -327,7 +386,7 @@ export const BuildScreen: React.FC = () => {
 
         const res = await fetch(`${API_BASE}/api/generate`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...authHeaders() },
           body: JSON.stringify({
             workflow: payloadWorkflow,
             project_id: currentProject?.id,
@@ -357,7 +416,9 @@ export const BuildScreen: React.FC = () => {
       } catch (err: any) {
         setGenerationError(err?.message || 'Network error while generating application. Please retry.');
       } finally {
+        isGeneratingRef.current = false;
         setIsGenerating(false);
+        setIsBuildingApp(false);
       }
     };
 
@@ -376,7 +437,7 @@ export const BuildScreen: React.FC = () => {
     try {
       const res = await fetch(`${API_BASE}/api/generate/restyle`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({
           project_id: manifest.project_id,
           direction_id: directionId,
@@ -401,7 +462,7 @@ export const BuildScreen: React.FC = () => {
     try {
       const res = await fetch(`${API_BASE}/api/generate/restyle`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({
           project_id: manifest.project_id,
           instruction,
@@ -428,7 +489,7 @@ export const BuildScreen: React.FC = () => {
     try {
       const res = await fetch(`${API_BASE}/api/generate/regenerate-look`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ project_id: manifest.project_id }),
       });
       if (res.ok) {
@@ -448,7 +509,7 @@ export const BuildScreen: React.FC = () => {
     try {
       const res = await fetch(`${API_BASE}/api/generate/revert-look`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ project_id: manifest.project_id }),
       });
       if (res.ok) {
@@ -467,6 +528,9 @@ export const BuildScreen: React.FC = () => {
   const standaloneFile = manifest?.files.find(
     (f) => f.path === 'standalone_app.html' || f.path.endsWith('/standalone_app.html') || f.path.endsWith('.html')
   );
+  const previewHtmlContent = (standaloneFile?.content && standaloneFile.content.trim().length > 1000 && !standaloneFile.content.includes('<h1>AuditFlow'))
+    ? standaloneFile.content
+    : fetchedPreviewHtml;
   const bp = manifest?.blueprint;
   const dir = manifest?.design_direction;
   const prevDir = manifest?.previous_design_direction;
@@ -480,9 +544,39 @@ export const BuildScreen: React.FC = () => {
     }
   };
 
+  const downloadProtectedFile = async (url: string, filename: string) => {
+    try {
+      const response = await fetch(url, { headers: authHeaders() });
+      if (!response.ok) throw new Error(`Download failed (${response.status}).`);
+      const objectUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+    } catch (error) {
+      setGenerationError(error instanceof Error ? error.message : 'Download failed.');
+    }
+  };
+
+  const openProtectedPreview = async (projectId: string) => {
+    try {
+      const response = await fetch(`${API_BASE}/api/generate/preview/${projectId}`, {
+        headers: authHeaders(),
+      });
+      if (!response.ok) throw new Error(`Preview failed (${response.status}).`);
+      const objectUrl = URL.createObjectURL(await response.blob());
+      window.open(objectUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+    } catch (error) {
+      setGenerationError(error instanceof Error ? error.message : 'Preview failed.');
+    }
+  };
+
   const handleExportZip = () => {
-    if (manifest) {
-      window.open(`${API_BASE}/api/generate/export/${manifest.project_id}`, '_blank');
+    const targetId = manifest?.project_id || currentProject?.id;
+    if (targetId) {
+      void downloadProtectedFile(`${API_BASE}/api/generate/export/${targetId}`, `${targetId}.zip`);
     }
   };
 
@@ -529,12 +623,13 @@ export const BuildScreen: React.FC = () => {
 
           <button
             onClick={() => {
-              if (manifest) {
-                window.open(`${API_BASE}/api/generate/preview/${manifest.project_id}`, '_blank');
+              const targetId = manifest?.project_id || currentProject?.id;
+              if (targetId) {
+                void openProtectedPreview(targetId);
               }
             }}
-            disabled={!manifest}
-            className="flex items-center gap-1.5 bg-forest hover:bg-forest-hover disabled:opacity-50 text-ivory px-4 py-2.5 rounded-xl text-xs font-medium transition-all shadow-sm active:scale-[0.98]"
+            disabled={!manifest && !currentProject?.id}
+            className="flex items-center gap-1.5 bg-forest hover:bg-forest-hover disabled:opacity-50 text-ivory px-4 py-2.5 rounded-xl text-xs font-medium transition-all shadow-sm active:scale-[0.98] cursor-pointer"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Open Live Web App</span>
@@ -542,8 +637,8 @@ export const BuildScreen: React.FC = () => {
 
           <button
             onClick={handleExportZip}
-            disabled={!manifest}
-            className="flex items-center gap-1.5 bg-[#0C2B21] hover:bg-[#103A2D] disabled:opacity-50 text-ivory px-4 py-2.5 rounded-xl text-xs font-medium transition-all shadow-sm active:scale-[0.98]"
+            disabled={!manifest && !currentProject?.id}
+            className="flex items-center gap-1.5 bg-[#0C2B21] hover:bg-[#103A2D] disabled:opacity-50 text-ivory px-4 py-2.5 rounded-xl text-xs font-medium transition-all shadow-sm active:scale-[0.98] cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download ZIP</span>
@@ -690,7 +785,7 @@ export const BuildScreen: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <button
                   onClick={() => {
-                    window.open(`${API_BASE}/api/generate/preview/${manifest.project_id}`, '_blank');
+                    void openProtectedPreview(manifest.project_id);
                   }}
                   className="flex items-center gap-2 bg-card hover:bg-ivory border border-forest/30 text-forest px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-[0.98]"
                 >
@@ -1062,37 +1157,103 @@ export const BuildScreen: React.FC = () => {
                     </span>
                   )}
                 </div>
-                {manifest?.validation_report?.valid && (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest">
-                    <ShieldCheck className="w-4 h-4 text-forest" />
-                    <span>WCAG AA Verified</span>
-                  </span>
-                )}
+
+                <div className="flex items-center gap-3">
+                  {/* Viewport Breakpoint Switcher */}
+                  <div className="flex items-center bg-card border border-border rounded-lg p-0.5 text-xs text-charcoal-muted shadow-2xs">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewViewport('desktop')}
+                      className={`p-1.5 rounded transition-all ${previewViewport === 'desktop' ? 'bg-sage-soft text-forest font-semibold shadow-2xs' : 'hover:text-charcoal'}`}
+                      title="Desktop View (100%)"
+                    >
+                      <Monitor className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewViewport('tablet')}
+                      className={`p-1.5 rounded transition-all ${previewViewport === 'tablet' ? 'bg-sage-soft text-forest font-semibold shadow-2xs' : 'hover:text-charcoal'}`}
+                      title="Tablet View (768px)"
+                    >
+                      <Tablet className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewViewport('mobile')}
+                      className={`p-1.5 rounded transition-all ${previewViewport === 'mobile' ? 'bg-sage-soft text-forest font-semibold shadow-2xs' : 'hover:text-charcoal'}`}
+                      title="Mobile View (375px)"
+                    >
+                      <Smartphone className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {manifest?.validation_report?.valid && (
+                    <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-forest">
+                      <ShieldCheck className="w-4 h-4 text-forest" />
+                      <span>WCAG AA Verified</span>
+                    </span>
+                  )}
+
+                  {manifest?.project_id && (
+                    <button
+                      type="button"
+                      onClick={() => void openProtectedPreview(manifest.project_id)}
+                      className="p-1.5 rounded-lg border border-border bg-card hover:bg-surface-2 text-charcoal-muted hover:text-charcoal transition-all shadow-2xs"
+                      title="Open in Full Window"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {standaloneFile ? (
-                <iframe
-                  title="Interactive Live Application Preview"
-                  srcDoc={standaloneFile.content}
-                  data-testid="standalone-preview-iframe"
-                  className="w-full flex-1 border-0"
-                />
-              ) : (
-                <div className="flex-1 flex flex-col items-center justify-center text-xs text-charcoal-muted p-8 space-y-3">
-                  <Loader2 className="w-6 h-6 animate-spin text-forest" />
-                  <span className="font-medium text-charcoal">Synthesizing live application preview...</span>
-                  <p className="text-[11px] text-charcoal-muted text-center max-w-sm">
-                    Compiling domain schema, WCAG color tokens, and interactive components.
-                  </p>
-                  <button
-                    onClick={generateSoftware}
-                    disabled={isGenerating}
-                    className="mt-2 px-3.5 py-1.5 rounded-xl bg-forest hover:bg-forest-hover text-ivory text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
-                  >
-                    Force Render Preview
-                  </button>
-                </div>
-              )}
+              <div className="flex-1 w-full bg-ivory/60 flex items-center justify-center overflow-auto p-2">
+                {previewHtmlContent ? (
+                  <iframe
+                    title="Interactive Live Application Preview"
+                    srcDoc={previewHtmlContent}
+                    data-testid="standalone-preview-iframe"
+                    className={`transition-all duration-300 border-0 ${
+                      previewViewport === 'mobile'
+                        ? 'w-[375px] h-[640px] border-4 border-charcoal rounded-3xl shadow-2xl bg-white overflow-hidden'
+                        : previewViewport === 'tablet'
+                        ? 'w-[768px] h-[640px] border-2 border-border rounded-2xl shadow-xl bg-white overflow-hidden'
+                        : 'w-full h-full'
+                    }`}
+                  />
+                ) : (isLoadingPreview || isGenerating) ? (
+                  <div className="flex-1 flex flex-col items-center justify-center text-xs text-charcoal-muted p-8 space-y-3">
+                    <Loader2 className="w-6 h-6 animate-spin text-forest" />
+                    <span className="font-medium text-charcoal">Synthesizing live application preview...</span>
+                    <p className="text-[11px] text-charcoal-muted text-center max-w-sm">
+                      Compiling domain schema, WCAG color tokens, and interactive components.
+                    </p>
+                  </div>
+                ) : (manifest?.project_id || currentProject?.id) && !previewFetchFailed ? (
+                  <div className="text-xs text-charcoal-muted">Loading authenticated preview...</div>
+                ) : (
+                  <div className="flex-1 flex flex-col items-center justify-center text-xs text-charcoal-muted p-8 space-y-3 text-center">
+                    <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-600 mb-1">
+                      <Layers className="w-5 h-5" />
+                    </div>
+                    <span className="font-semibold text-charcoal text-sm">Standalone Preview Not Found</span>
+                    <p className="text-[11px] text-charcoal-muted max-w-sm">
+                      The standalone preview file was not found for this build. Click below to generate or rebuild the live browser preview.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setPreviewFetchFailed(false);
+                        setFetchedPreviewHtml(null);
+                        generateSoftware();
+                      }}
+                      disabled={isGenerating}
+                      className="mt-2 px-4 py-2 rounded-xl bg-forest hover:bg-forest-hover text-ivory text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
+                    >
+                      Build Live Preview
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -1444,4 +1605,3 @@ export const BuildScreen: React.FC = () => {
     </div>
   );
 };
-

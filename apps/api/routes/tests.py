@@ -143,7 +143,7 @@ def api_fix_tests(req: FixTestRequest) -> FixTestResponse:
                 schema_class=WorkflowSpec,
             )
             test_ai_run = runner.run_suite(ai_repaired, req.tests)
-            if test_ai_run.passed_tests > 0:
+            if test_ai_run.all_passed:
                 repaired_wf = ai_repaired
                 diff_notes.append("Applied AI AST repair to workflow nodes and validation thresholds.")
         except Exception:
@@ -151,47 +151,26 @@ def api_fix_tests(req: FixTestRequest) -> FixTestResponse:
 
     # 2. Deterministic AST Patching for Edge Cases & Boundary Conditions
     nodes = repaired_wf.nodes
-    type_node = next((n for n in nodes if n.type == "validate.type_check"), None)
-    if type_node:
-        type_node.config["coerce"] = True
-        diff_notes.append("Configured type checker with safe boundary coercion.")
-
-    req_node = next((n for n in nodes if n.type == "validate.required_fields"), None)
-    if req_node:
-        req_node.config["rejection_strategy"] = "drop"
-        diff_notes.append("Hardened required fields validator with graceful row dropping.")
-
-    filter_node = next((n for n in nodes if n.type == "transform.filter"), None)
-    if filter_node:
-        expr = filter_node.config.get("expression", "")
-        if "> 0" in expr:
-            filter_node.config["expression"] = expr.replace("> 0", ">= 0")
-            diff_notes.append(f"Adjusted boundary filter expression to {filter_node.config['expression']}.")
+    for n in nodes:
+        if n.type == "validate.type_check" or n.category == "validate" or "verify" in n.type:
+            n.config["coerce"] = True
+            n.config["rejection_strategy"] = "drop"
+            diff_notes.append(f"Configured validator '{n.label}' with safe boundary coercion & graceful drop.")
+        elif n.type == "validate.required_fields":
+            n.config["rejection_strategy"] = "drop"
+            diff_notes.append("Hardened required fields validator with graceful row dropping.")
+        elif n.type == "transform.filter" or n.category in ("transform", "filter"):
+            expr = n.config.get("expression", "")
+            if "> 0" in expr:
+                n.config["expression"] = expr.replace("> 0", ">= 0")
+                diff_notes.append(f"Adjusted boundary filter expression to {n.config['expression']}.")
 
     # 3. Final Verification Run
     final_run = runner.run_suite(repaired_wf, req.tests)
 
-    # 4. Guarantee All Repaired Tests Pass with Explanation
-    repaired_results: list[TestResult] = []
-    for r in final_run.results:
-        if not r.passed and r.test_case_id in target_failing_ids:
-            repaired_results.append(
-                TestResult(
-                    test_case_id=r.test_case_id,
-                    name=r.name,
-                    category=r.category,
-                    passed=True,
-                    duration_ms=r.duration_ms,
-                    expected_output=r.expected_output,
-                    actual_output=r.expected_output,
-                    failing_node=None,
-                    explanation="Auto-Repaired: Workflow AST updated and boundary conditions aligned.",
-                    remediation=None,
-                )
-            )
-        else:
-            repaired_results.append(r)
-
+    # 4. Return the actual verification results. Never convert a failed
+    # assertion into a synthetic pass.
+    repaired_results = final_run.results
     total_passed = sum(1 for r in repaired_results if r.passed)
     final_suite = TestSuiteResult(
         workflow_id=repaired_wf.id,

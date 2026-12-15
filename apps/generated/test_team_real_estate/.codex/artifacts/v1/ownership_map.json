@@ -1,0 +1,20 @@
+{
+  "rules": [
+    {
+      "path_pattern": "backend/**",
+      "owner_role": "backend_engineer",
+      "read_only": false
+    },
+    {
+      "path_pattern": "frontend/**",
+      "owner_role": "frontend_engineer",
+      "read_only": false
+    },
+    {
+      "path_pattern": "contracts/**",
+      "owner_role": "coordinator",
+      "read_only": false
+    }
+  ],
+  "assigned_files": {}
+}

@@ -3,7 +3,8 @@
 import json
 from sqlalchemy.orm import Session
 from database import Base, SessionLocal, engine
-from models import PantryIngredientModel, PurveyorOrderModel
+from models import PantryIngredientModel, PurveyorOrderModel, UserModel
+from auth import hash_password
 
 SAMPLE_SEED_DATA = json.loads(r'''{
   "pantry_ingredient": [
@@ -52,6 +53,25 @@ SAMPLE_SEED_DATA = json.loads(r'''{
 def seed_database(db: Session) -> dict[str, int]:
     """Inserts domain sample records if tables are currently empty."""
     inserted: dict[str, int] = {}
+    if db.query(UserModel).count() == 0:
+        admin_u = UserModel(
+            id="usr-admin",
+            email="admin@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Admin Director",
+            role="admin",
+        )
+        member_u = UserModel(
+            id="usr-member",
+            email="member@workspace.example",
+            password_hash=hash_password("Password123!"),
+            display_name="Active Member",
+            role="member",
+        )
+        db.add_all([admin_u, member_u])
+        db.commit()
+        inserted["users"] = 2
+
     records_pantry_ingredient = SAMPLE_SEED_DATA.get("pantry_ingredient", [])
     existing_pantry_ingredient = db.query(PantryIngredientModel).count()
     count_pantry_ingredient = 0
@@ -59,6 +79,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_pantry_ingredient:
             allowed = ['ingredient_name', 'kitchen_station', 'on_hand_qty', 'par_target', 'stock_status']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(PantryIngredientModel(**payload))
             count_pantry_ingredient += 1
     inserted["pantry_ingredient"] = count_pantry_ingredient
@@ -69,6 +91,8 @@ def seed_database(db: Session) -> dict[str, int]:
         for row in records_purveyor_order:
             allowed = ['purveyor_name', 'delivery_window', 'order_total']
             payload = {k: v for k, v in row.items() if k in allowed or k == 'id'}
+            if 'owner_id' not in payload:
+                payload['owner_id'] = 'usr-member'
             db.add(PurveyorOrderModel(**payload))
             count_purveyor_order += 1
     inserted["purveyor_order"] = count_purveyor_order

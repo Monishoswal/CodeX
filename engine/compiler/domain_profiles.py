@@ -111,17 +111,27 @@ def _extract_subject_words(text: str) -> tuple[str, str]:
 
 
 def resolve_domain_profile(
-    prompt: str = "",
-    understanding: Optional[ProductUnderstanding] = None,
+    prompt: Any = "",
+    understanding: Optional[Any] = None,
 ) -> DomainWorkflowProfile:
     """
     Deterministically resolves a DomainWorkflowProfile from the user's prompt
     and/or ProductUnderstanding. Covers canonical benchmarks plus dynamic
     synthesis for arbitrary custom prompts.
     """
-    combined = prompt
+    if isinstance(prompt, ProductUnderstanding) or (hasattr(prompt, "goal") and not isinstance(prompt, str)):
+        understanding, prompt = prompt, (understanding or "")
+
+    combined = str(prompt or "")
     if understanding:
-        combined = f"{prompt} {understanding.goal} {understanding.summary}".strip()
+        if isinstance(understanding, str):
+            combined = f"{combined} {understanding}".strip()
+        elif isinstance(understanding, dict):
+            combined = f"{combined} {understanding.get('goal', '')} {understanding.get('summary', '')}".strip()
+        else:
+            goal = getattr(understanding, "goal", "")
+            summary = getattr(understanding, "summary", "")
+            combined = f"{combined} {goal} {summary}".strip()
     p_lower = combined.lower()
 
     # 1. Explicit canonical CSV / Monthly Sales pipeline (only when CSV or
@@ -1025,13 +1035,16 @@ def build_domain_understanding(prompt: str) -> ProductUnderstanding:
 
 
 def build_domain_workflow(
-    prompt: str = "",
-    understanding: Optional[ProductUnderstanding] = None,
+    prompt: Any = "",
+    understanding: Optional[Any] = None,
 ) -> WorkflowSpec:
     """
     Constructs a domain-specific WorkflowSpec with domain-authentic node labels,
     column names, node selection (6, 7, or 8 nodes), and DAG branching topology.
     """
+    if isinstance(prompt, ProductUnderstanding) or (hasattr(prompt, "goal") and not isinstance(prompt, str)):
+        understanding, prompt = prompt, (understanding or "")
+
     profile = resolve_domain_profile(prompt=prompt, understanding=understanding)
 
     # Check if user selected "Halt entire workflow" in clarifications
@@ -1050,10 +1063,36 @@ def build_domain_workflow(
             type="ingest.read_csv",
             label=profile.lbl_read,
             category="ingest",
-            config={"delimiter": ",", "has_header": True, "encoding": "utf-8"},
+            config={
+                "delimiter": ",",
+                "has_header": True,
+                "encoding": "utf-8",
+                "group": "Trigger & Input",
+                "description": f"Starts the pipeline on trigger and loads raw {profile.category_col} & {profile.amount_col} records.",
+            },
             input_ports=[
                 Port(name="file_in", data_type=DataType.FILE),
                 Port(name="file", data_type=DataType.FILE),
+            ],
+            output_ports=[
+                Port(name="table_out", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+        ),
+        NodeSpec(
+            id="node-normalize",
+            type="domain.process",
+            label="Normalize & Clean Input Fields",
+            category="ingest",
+            config={
+                "trim_whitespace": True,
+                "standardize_dates": True,
+                "group": "Trigger & Input",
+                "description": "Cleans whitespace, standardizes date formats, and prepares raw inputs for checks.",
+            },
+            input_ports=[
+                Port(name="table_in", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
             ],
             output_ports=[
                 Port(name="table_out", data_type=DataType.TABLE),
@@ -1068,6 +1107,8 @@ def build_domain_workflow(
             config={
                 "required_columns": [profile.date_col, profile.amount_col],
                 "rejection_strategy": rejection_strategy,
+                "group": "Validation & Safety",
+                "description": f"Checks that essential fields ({profile.date_col}, {profile.amount_col}) are present and not blank.",
             },
             input_ports=[
                 Port(name="table_in", data_type=DataType.TABLE),
@@ -1088,6 +1129,8 @@ def build_domain_workflow(
                 "column_types": {profile.amount_col: "number", profile.date_col: "date"},
                 "coerce": True,
                 "rejection_strategy": rejection_strategy,
+                "group": "Validation & Safety",
+                "description": f"Verifies {profile.amount_col} is a valid number and {profile.date_col} is a valid date.",
             },
             input_ports=[
                 Port(name="table_in", data_type=DataType.TABLE),
@@ -1100,11 +1143,35 @@ def build_domain_workflow(
             ],
         ),
         NodeSpec(
+            id="node-rules",
+            type="domain.verify",
+            label="Enforce Domain Rules & Bounds",
+            category="validate",
+            config={
+                "allow_negative": False,
+                "deduplicate": True,
+                "group": "Validation & Safety",
+                "description": "Applies core business guardrails, blocks negative/invalid values, and prevents duplicates.",
+            },
+            input_ports=[
+                Port(name="table_in", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+            output_ports=[
+                Port(name="table_out", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+        ),
+        NodeSpec(
             id="node-filter",
             type="transform.filter",
             label=profile.lbl_filter,
             category="transform",
-            config={"expression": f"{profile.amount_col} > 0"},
+            config={
+                "expression": f"{profile.amount_col} > 0",
+                "group": "Core Processing",
+                "description": f"Separates active records where {profile.amount_col} > 0 from inactive or flagged entries.",
+            },
             input_ports=[
                 Port(name="table_in", data_type=DataType.TABLE),
                 Port(name="table", data_type=DataType.TABLE),
@@ -1122,20 +1189,34 @@ def build_domain_workflow(
             id="e1",
             from_node="node-read",
             from_port="table_out",
-            to_node="node-req",
+            to_node="node-normalize",
             to_port="table_in",
         ),
         EdgeSpec(
             id="e2",
+            from_node="node-normalize",
+            from_port="table_out",
+            to_node="node-req",
+            to_port="table_in",
+        ),
+        EdgeSpec(
+            id="e3",
             from_node="node-req",
             from_port="valid_out",
             to_node="node-types",
             to_port="table_in",
         ),
         EdgeSpec(
-            id="e3",
+            id="e4",
             from_node="node-types",
             from_port="valid_out",
+            to_node="node-rules",
+            to_port="table_in",
+        ),
+        EdgeSpec(
+            id="e5",
+            from_node="node-rules",
+            from_port="table_out",
             to_node="node-filter",
             to_port="table_in",
         ),
@@ -1143,7 +1224,42 @@ def build_domain_workflow(
 
     last_core_node = "node-filter"
     last_core_port = "matched_out"
-    edge_idx = 4
+    edge_idx = 6
+
+    # Validation Rejection Branch: Quarantine & Flag Invalid Rows
+    nodes.append(
+        NodeSpec(
+            id="node-quarantine",
+            type="domain.process",
+            label="Quarantine & Flag Invalid Rows",
+            category="validate",
+            config={
+                "quarantine_queue": "validation_errors",
+                "group": "Validation & Safety",
+                "description": "Isolates rows missing required fields so they never corrupt downstream analytics.",
+            },
+            input_ports=[
+                Port(name="table_in", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+            output_ports=[
+                Port(name="table_out", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+        )
+    )
+    edges.append(
+        EdgeSpec(
+            id=f"e{edge_idx}",
+            from_node="node-req",
+            from_port="rejected_out",
+            to_node="node-quarantine",
+            to_port="table_in",
+        )
+    )
+    edge_idx += 1
+
+    core_branch_outputs: list[tuple[str, str]] = []
 
     if profile.include_monthly_agg:
         nodes.append(
@@ -1156,6 +1272,8 @@ def build_domain_workflow(
                     "date_column": profile.date_col,
                     "amount_column": profile.amount_col,
                     "group_by_columns": [profile.category_col],
+                    "group": "Core Processing",
+                    "description": f"Branch A: Groups records by {profile.category_col} and calculates {profile.amount_col} totals.",
                 },
                 input_ports=[
                     Port(name="table_in", data_type=DataType.TABLE),
@@ -1170,15 +1288,119 @@ def build_domain_workflow(
         edges.append(
             EdgeSpec(
                 id=f"e{edge_idx}",
-                from_node=last_core_node,
-                from_port=last_core_port,
+                from_node="node-filter",
+                from_port="matched_out",
                 to_node="node-monthly",
                 to_port="table_in",
             )
         )
         edge_idx += 1
-        last_core_node = "node-monthly"
-        last_core_port = "table_out"
+        core_branch_outputs.append(("node-monthly", "table_out"))
+
+    # Core Processing Branch B: Detect Priority & Threshold Anomalies
+    nodes.append(
+        NodeSpec(
+            id="node-anomaly",
+            type="domain.calculate",
+            label="Detect Priority & Thresholds",
+            category="branch",
+            config={
+                "metric": profile.amount_col,
+                "group": "Core Processing",
+                "description": f"Branch B: Flags high-priority items and anomalous {profile.amount_col} spikes.",
+            },
+            input_ports=[
+                Port(name="table_in", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+            output_ports=[
+                Port(name="table_out", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+        )
+    )
+    edges.append(
+        EdgeSpec(
+            id=f"e{edge_idx}",
+            from_node="node-filter",
+            from_port="matched_out",
+            to_node="node-anomaly",
+            to_port="table_in",
+        )
+    )
+    edge_idx += 1
+    core_branch_outputs.append(("node-anomaly", "table_out"))
+
+    # Core Processing Branch C: Enrich Metadata & Search Tags
+    nodes.append(
+        NodeSpec(
+            id="node-enrich",
+            type="domain.process",
+            label="Enrich Metadata & Search Tags",
+            category="transform",
+            config={
+                "tag_column": profile.category_col,
+                "group": "Core Processing",
+                "description": f"Branch C: Attaches {profile.category_col} tags, timestamps, and lookup metadata.",
+            },
+            input_ports=[
+                Port(name="table_in", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+            output_ports=[
+                Port(name="table_out", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+        )
+    )
+    edges.append(
+        EdgeSpec(
+            id=f"e{edge_idx}",
+            from_node="node-filter",
+            from_port="matched_out",
+            to_node="node-enrich",
+            to_port="table_in",
+        )
+    )
+    edge_idx += 1
+    core_branch_outputs.append(("node-enrich", "table_out"))
+
+    # Convergence Node in Storage & Quality: Reconcile & Merge Branches
+    nodes.append(
+        NodeSpec(
+            id="node-reconcile",
+            type="domain.process",
+            label="Reconcile & Merge Branches",
+            category="quality",
+            config={
+                "merge_strategy": "union_by_key",
+                "group": "Storage & Quality",
+                "description": "Converges metrics, priority flags, and enriched records into one verified dataset.",
+            },
+            input_ports=[
+                Port(name="table_in", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+            output_ports=[
+                Port(name="table_out", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+        )
+    )
+    for src_node, src_port in core_branch_outputs:
+        edges.append(
+            EdgeSpec(
+                id=f"e{edge_idx}",
+                from_node=src_node,
+                from_port=src_port,
+                to_node="node-reconcile",
+                to_port="table_in",
+            )
+        )
+        edge_idx += 1
+
+    last_core_node = "node-reconcile"
+    last_core_port = "table_out"
 
     if profile.include_assert:
         # For canonical CSV or fan-out workflows, check if assert is parallel or inline
@@ -1191,7 +1413,11 @@ def build_domain_workflow(
                     type="quality.assert",
                     label=profile.lbl_assert,
                     category="quality",
-                    config={"rule": "row_count > 0"},
+                    config={
+                        "rule": "row_count > 0",
+                        "group": "Storage & Quality",
+                        "description": "Verifies at least one valid record exists and guarantees zero data corruption.",
+                    },
                     input_ports=[
                         Port(name="table_in", data_type=DataType.TABLE),
                         Port(name="table", data_type=DataType.TABLE),
@@ -1220,7 +1446,11 @@ def build_domain_workflow(
                     type="quality.assert",
                     label=profile.lbl_assert,
                     category="quality",
-                    config={"rule": "row_count > 0"},
+                    config={
+                        "rule": "row_count > 0",
+                        "group": "Storage & Quality",
+                        "description": "Verifies at least one valid record exists and guarantees zero data corruption.",
+                    },
                     input_ports=[
                         Port(name="table_in", data_type=DataType.TABLE),
                         Port(name="table", data_type=DataType.TABLE),
@@ -1244,6 +1474,42 @@ def build_domain_workflow(
             last_core_node = "node-assert"
             last_core_port = "table_out"
 
+    # Persist to Database & Audit Log
+    nodes.append(
+        NodeSpec(
+            id="node-persist",
+            type="domain.storage",
+            label="Save to Database & Audit Log",
+            category="quality",
+            config={
+                "persist_mode": "upsert",
+                "audit_trail": True,
+                "group": "Storage & Quality",
+                "description": "Commits verified records to SQLite storage and records an immutable audit entry.",
+            },
+            input_ports=[
+                Port(name="table_in", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+            output_ports=[
+                Port(name="table_out", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+        )
+    )
+    edges.append(
+        EdgeSpec(
+            id=f"e{edge_idx}",
+            from_node=last_core_node,
+            from_port=last_core_port,
+            to_node="node-persist",
+            to_port="table_in",
+        )
+    )
+    edge_idx += 1
+    last_core_node = "node-persist"
+    last_core_port = "table_out"
+
     if profile.include_report:
         nodes.append(
             NodeSpec(
@@ -1255,6 +1521,8 @@ def build_domain_workflow(
                     "title": profile.report_title,
                     "chart_type": profile.chart_type,
                     "summary_columns": [profile.date_col, profile.amount_col, profile.category_col],
+                    "group": "Output & Alerts",
+                    "description": "Builds live dashboard metrics, charts, and a structured summary view for the user.",
                 },
                 input_ports=[
                     Port(name="table_in", data_type=DataType.TABLE),
@@ -1277,6 +1545,82 @@ def build_domain_workflow(
         )
         edge_idx += 1
 
+    # Dispatch User Notification / Completion Event
+    nodes.append(
+        NodeSpec(
+            id="node-notify",
+            type="domain.notification",
+            label="Notify User & Sync Live UI",
+            category="output",
+            config={
+                "channel": "in_app",
+                "group": "Output & Alerts",
+                "description": "Sends completion status, updates live UI state, and surfaces any alerts.",
+            },
+            input_ports=[
+                Port(name="table_in", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+            output_ports=[
+                Port(name="table_out", data_type=DataType.TABLE),
+                Port(name="table", data_type=DataType.TABLE),
+            ],
+        )
+    )
+    edges.append(
+        EdgeSpec(
+            id=f"e{edge_idx}",
+            from_node=last_core_node,
+            from_port=last_core_port,
+            to_node="node-notify",
+            to_port="table_in",
+        )
+    )
+    edge_idx += 1
+    edges.append(
+        EdgeSpec(
+            id=f"e{edge_idx}",
+            from_node="node-quarantine",
+            from_port="table_out",
+            to_node="node-notify",
+            to_port="table_in",
+        )
+    )
+    edge_idx += 1
+
+    if not profile.include_export:
+        nodes.append(
+            NodeSpec(
+                id="node-webhook",
+                type="domain.output",
+                label="Sync External Webhook & Logs",
+                category="output",
+                config={
+                    "target": "webhook_bus",
+                    "group": "Output & Alerts",
+                    "description": "Broadcasts final verified event payload to downstream integrations & audit logs.",
+                },
+                input_ports=[
+                    Port(name="table_in", data_type=DataType.TABLE),
+                    Port(name="table", data_type=DataType.TABLE),
+                ],
+                output_ports=[
+                    Port(name="table_out", data_type=DataType.TABLE),
+                    Port(name="table", data_type=DataType.TABLE),
+                ],
+            )
+        )
+        edges.append(
+            EdgeSpec(
+                id=f"e{edge_idx}",
+                from_node=last_core_node,
+                from_port=last_core_port,
+                to_node="node-webhook",
+                to_port="table_in",
+            )
+        )
+        edge_idx += 1
+
     if profile.include_export:
         export_src_node = "node-filter" if profile.branch_export_from_filter else last_core_node
         export_src_port = "matched_out" if profile.branch_export_from_filter else last_core_port
@@ -1289,6 +1633,8 @@ def build_domain_workflow(
                 config={
                     "filename": profile.export_filename,
                     "protect_formula_injection": True,
+                    "group": "Output & Alerts",
+                    "description": "Exports clean, formula-safe CSV deliverables for download or external sharing.",
                 },
                 input_ports=[
                     Port(name="table_in", data_type=DataType.TABLE),

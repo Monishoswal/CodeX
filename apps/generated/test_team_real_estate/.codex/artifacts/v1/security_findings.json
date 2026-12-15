@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "id": "SEC-XSS-DANGEROUS-HTML-frontend_src_App_tsx",
+      "severity": "high",
+      "category": "xss",
+      "file_path": "frontend/src/App.tsx",
+      "line_number": null,
+      "description": "dangerouslySetInnerHTML detected in 'frontend/src/App.tsx'.",
+      "proposed_patch": "Use standard React JSX text nodes or DOMPurify.",
+      "status": "open"
+    }
+  ],
+  "clean_install_verified": true
+}

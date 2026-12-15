@@ -31,7 +31,7 @@ class GroqProvider(ModelProvider):
         api_key: str = "",
         base_url: str = "",
     ) -> None:
-        model = model_name or os.environ.get("GROQ_MODEL") or "llama-3.3-70b-versatile"
+        model = model_name or os.environ.get("GROQ_MODEL") or "openai/gpt-oss-120b"
         key = api_key or os.environ.get("GROQ_API_KEY", "")
         super().__init__(model_name=model, api_key=key)
         self.base_url = (base_url or os.environ.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1")).rstrip("/")
@@ -56,6 +56,7 @@ class GroqProvider(ModelProvider):
             ],
             "response_format": {"type": "json_object"},
             "temperature": 0.2,
+            "max_tokens": 4096,
         }
 
         headers = {
@@ -116,6 +117,7 @@ class GroqProvider(ModelProvider):
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.3,
+            "max_tokens": 4096,
         }
 
         headers = {

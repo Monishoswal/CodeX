@@ -14,46 +14,37 @@ import {
 } from './ui_kit';
 
 const BLUEPRINT = {
-  "app_name": "Habit Tracker & Streak Consistency Engine",
-  "product_tagline": "Deterministic CSV batch ingestion, validation, and monthly revenue aggregation",
+  "app_name": "HabitForge",
+  "product_tagline": "Establish daily routines, maintain consistency, and visualize long-term progress.",
   "domain": {
-    "product_kind": "Tabular File Ingestion & Monthly Revenue Reconciliation",
-    "archetype": "analytics_dashboard",
+    "product_kind": "Personal Daily Habit & Ritual Consistency Tracker",
+    "archetype": "habit_or_goal_tracker",
     "audience": {
-      "who": "Finance analysts and revenue operations controllers",
-      "context_of_use": "Desktop reconciliation workstation during monthly close",
-      "device_likely_used": "desktop",
-      "tech_comfort": "high"
+      "who": "Mindful individuals building sustainable morning and evening routines",
+      "context_of_use": "Calm morning check-in on laptop or phone with coffee",
+      "device_likely_used": "hybrid",
+      "tech_comfort": "medium"
     },
     "core_jobs": [
-      "Review monthly aggregated revenue totals and batch KPIs",
-      "Import tabular transaction batches and inspect validation rules",
-      "Audit rejected transaction rows for missing dates or negative amounts"
+      "Check off today's rituals in one click from the daily checklist",
+      "Review multi-week streak momentum and consistency heatmaps",
+      "Reflect on ritual cues, target cadence, and personal notes"
     ],
-    "primary_object": "transaction_batch",
-    "tone": "analytical",
-    "data_shape": "tabular",
-    "needs_automation": true,
-    "rationale": "This product is explicitly an automated tabular CSV ingestion and monthly aggregation pipeline for finance analysts who need high-density KPI charts and deterministic batch validation."
+    "primary_object": "habit_ritual",
+    "tone": "calm",
+    "data_shape": "time-series",
+    "needs_automation": false,
+    "rationale": "A personal habit tracker revolves around a frictionless daily ritual checklist and visual streak momentum rather than file uploads or enterprise tables."
   },
   "entities": [
     {
-      "name": "transaction_batch",
-      "singular_label": "Transaction Batch",
-      "plural_label": "Transaction Batches",
+      "name": "habit_ritual",
+      "singular_label": "Habit Ritual",
+      "plural_label": "Habit Rituals",
       "fields": [
         {
-          "name": "batch_code",
-          "label": "Batch Code",
-          "field_type": "string",
-          "required": true,
-          "unique": true,
-          "enum_values": [],
-          "default_value": null
-        },
-        {
-          "name": "reporting_month",
-          "label": "Reporting Month",
+          "name": "ritual_name",
+          "label": "Ritual Title",
           "field_type": "string",
           "required": true,
           "unique": false,
@@ -61,201 +52,217 @@ const BLUEPRINT = {
           "default_value": null
         },
         {
-          "name": "source_csv_file",
-          "label": "Source CSV File",
-          "field_type": "file_ingest",
-          "required": true,
-          "unique": false,
-          "enum_values": [],
-          "default_value": null
-        },
-        {
-          "name": "total_amount",
-          "label": "Total Verified Revenue",
-          "field_type": "currency",
-          "required": true,
-          "unique": false,
-          "enum_values": [],
-          "default_value": null
-        },
-        {
-          "name": "valid_rows",
-          "label": "Valid Rows",
-          "field_type": "integer",
-          "required": true,
-          "unique": false,
-          "enum_values": [],
-          "default_value": null
-        },
-        {
-          "name": "status",
-          "label": "Reconciliation Status",
+          "name": "time_of_day",
+          "label": "Time of Day",
           "field_type": "enum",
           "required": true,
           "unique": false,
           "enum_values": [
-            "Verified",
-            "Pending Review",
-            "Quarantined"
+            "Morning",
+            "Midday",
+            "Evening",
+            "Anytime"
           ],
+          "default_value": null
+        },
+        {
+          "name": "current_streak",
+          "label": "Current Streak (Days)",
+          "field_type": "integer",
+          "required": true,
+          "unique": false,
+          "enum_values": [],
+          "default_value": 1
+        },
+        {
+          "name": "completed_today",
+          "label": "Completed Today",
+          "field_type": "boolean",
+          "required": true,
+          "unique": false,
+          "enum_values": [],
+          "default_value": false
+        },
+        {
+          "name": "cue_prompt",
+          "label": "Trigger Cue",
+          "field_type": "string",
+          "required": false,
+          "unique": false,
+          "enum_values": [],
           "default_value": null
         }
       ],
       "relationships": []
     },
     {
-      "name": "rejected_record",
-      "singular_label": "Rejected Record",
-      "plural_label": "Rejected Records",
+      "name": "reflection_note",
+      "singular_label": "Reflection Note",
+      "plural_label": "Reflection Notes",
       "fields": [
         {
-          "name": "row_number",
-          "label": "CSV Row Number",
-          "field_type": "integer",
+          "name": "entry_date",
+          "label": "Reflection Date",
+          "field_type": "date",
           "required": true,
           "unique": false,
           "enum_values": [],
           "default_value": null
         },
         {
-          "name": "rejection_reason",
-          "label": "Validation Rule Failure",
-          "field_type": "string",
+          "name": "energy_level",
+          "label": "Focus & Energy Level",
+          "field_type": "enum",
           "required": true,
           "unique": false,
-          "enum_values": [],
+          "enum_values": [
+            "Rested",
+            "Steady",
+            "Stretched",
+            "Recharging"
+          ],
           "default_value": null
         },
         {
-          "name": "raw_payload",
-          "label": "Raw Row Values",
+          "name": "gratitude_takeaway",
+          "label": "Daily Takeaway",
           "field_type": "text",
           "required": true,
           "unique": false,
           "enum_values": [],
           "default_value": null
-        },
-        {
-          "name": "batch_id",
-          "label": "Parent Batch",
-          "field_type": "string",
-          "required": true,
-          "unique": false,
-          "enum_values": [],
-          "default_value": null
         }
       ],
-      "relationships": [
-        {
-          "target_entity": "transaction_batch",
-          "kind": "many_to_one",
-          "foreign_key": "batch_id"
-        }
-      ]
+      "relationships": []
     }
   ],
   "pages": [
     {
-      "id": "monthly-kpis",
-      "title": "Monthly Revenue KPIs",
-      "route": "/monthly-kpis",
-      "layout": "stat_tiles_with_charts",
+      "id": "today-rituals",
+      "title": "Today's Ritual Checklist",
+      "route": "/today-rituals",
+      "layout": "checklist_today",
       "entities_used": [
-        "transaction_batch"
+        "habit_ritual"
       ],
       "primary_actions": [
-        "Import CSV Batch",
-        "Export Reconciled Summary"
+        "Complete Ritual",
+        "Add New Ritual"
       ],
       "empty_state": {
-        "headline": "No Monthly Transaction Batches Reconciled Yet",
-        "body": "Import your first CSV transaction batch to compute verified monthly revenue totals and inspect row-level validation metrics.",
-        "cta_label": "Import First CSV Batch",
-        "cta_action_id": "create_transaction_batch"
+        "headline": "Your Daily Ritual Canvas Is Quiet",
+        "body": "Start small with one anchor habit for your morning or evening routine and check it off with a single tap each day.",
+        "cta_label": "Create First Habit Ritual",
+        "cta_action_id": "create_habit_ritual"
       }
     },
     {
-      "id": "batch-ledger",
-      "title": "Batch Ledger Table",
-      "route": "/batch-ledger",
-      "layout": "data_table_with_filters",
+      "id": "streak-heatmap",
+      "title": "Consistency Heatmap & Streaks",
+      "route": "/streak-heatmap",
+      "layout": "heatmap_streaks",
       "entities_used": [
-        "transaction_batch"
+        "habit_ritual"
       ],
       "primary_actions": [
-        "Filter by Reporting Month",
-        "Import CSV Batch"
+        "Log Ritual Check-In",
+        "Adjust Cadence"
       ],
       "empty_state": {
-        "headline": "Ledger Table Is Empty",
-        "body": "Add a transaction batch record to inspect monthly reconciliation rows.",
-        "cta_label": "Add Batch Record",
-        "cta_action_id": "create_transaction_batch"
+        "headline": "No Streak Cells Logged Yet",
+        "body": "Complete your first daily ritual to light up your consistency grid.",
+        "cta_label": "Add Habit to Track",
+        "cta_action_id": "create_habit_ritual"
       }
     },
     {
-      "id": "rejected-quarantine",
-      "title": "Rejected Row Quarantine",
-      "route": "/rejected-quarantine",
-      "layout": "data_table_with_filters",
+      "id": "mindful-journal",
+      "title": "Mindful Reflections",
+      "route": "/mindful-journal",
+      "layout": "feed",
       "entities_used": [
-        "rejected_record"
+        "reflection_note"
       ],
       "primary_actions": [
-        "Log Quarantined Row",
-        "Clear Resolved Exceptions"
+        "Write Evening Reflection"
       ],
       "empty_state": {
-        "headline": "Zero Quarantined Rows",
-        "body": "All imported CSV rows passed required-field and numeric type validation.",
-        "cta_label": "Log Exception Sample",
-        "cta_action_id": "create_rejected_record"
+        "headline": "No Reflection Notes Written Yet",
+        "body": "Capture a two-sentence note on what helped you stay consistent today.",
+        "cta_label": "Write First Reflection",
+        "cta_action_id": "create_reflection_note"
       }
     }
   ],
   "navigation": {
-    "pattern": "top_tabs",
+    "pattern": "sidebar",
     "items": [
       {
-        "page_id": "monthly-kpis",
-        "label": "Monthly Revenue KPIs",
-        "icon": "bar-chart-2"
+        "page_id": "today-rituals",
+        "label": "Today's Rituals",
+        "icon": "check-square"
       },
       {
-        "page_id": "batch-ledger",
-        "label": "Batch Ledger Table",
-        "icon": "upload"
+        "page_id": "streak-heatmap",
+        "label": "Streak Heatmap",
+        "icon": "flame"
       },
       {
-        "page_id": "rejected-quarantine",
-        "label": "Rejected Quarantine",
-        "icon": "alert-triangle"
+        "page_id": "mindful-journal",
+        "label": "Reflections",
+        "icon": "book-open"
       }
     ]
   },
-  "home_page_id": "monthly-kpis",
-  "automations": [
-    {
-      "id": "auto-monthly-csv",
-      "name": "CSV Validation & Monthly Aggregation Pipeline",
-      "workflow_id": "wf-canonical-csv",
-      "trigger_entity": "transaction_batch"
-    }
-  ],
+  "home_page_id": "today-rituals",
+  "automations": [],
   "auth": {
-    "required": false,
-    "strategy": "local_offline",
-    "roles": [],
-    "protected_entities": [],
-    "password_min_length": 8,
+    "required": true,
+    "strategy": "token_session",
+    "roles": [
+      {
+        "name": "admin",
+        "label": "System Administrator",
+        "permissions": [
+          "read",
+          "write",
+          "delete",
+          "export",
+          "manage_users"
+        ],
+        "description": "Full administrative control over all SteadyCadence Rituals data."
+      },
+      {
+        "name": "member",
+        "label": "Active Member",
+        "permissions": [
+          "read",
+          "write",
+          "export"
+        ],
+        "description": "Can create and manage personal Habit Ritual entries."
+      },
+      {
+        "name": "viewer",
+        "label": "Auditor / Read-Only",
+        "permissions": [
+          "read"
+        ],
+        "description": "Can view dashboards and reports without modifying data."
+      }
+    ],
+    "protected_entities": [
+      "habit_ritual"
+    ],
+    "password_min_length": 10,
     "session_timeout_minutes": 1440,
-    "rationale": "Local tabular processing utility with client-side data custody."
+    "rationale": "Standard session authentication for user workspaces."
   },
   "security": {
-    "data_sensitivity": "internal",
+    "data_sensitivity": "confidential",
     "rate_limit_rpm": 120,
     "pii_fields": [
-      "transaction_batch.id"
+      "habit_ritual.ritual_name"
     ],
     "export_enabled": true,
     "deletion_enabled": true,
@@ -264,8 +271,8 @@ const BLUEPRINT = {
   },
   "threat_model": {
     "assets": [
-      "LedgerFlow Monthly Totals SQLite Database",
-      "Transaction Batch Records",
+      "SteadyCadence Rituals SQLite Database",
+      "Habit Ritual Records",
       "Session Tokens"
     ],
     "trust_boundaries": [
@@ -287,7 +294,7 @@ const BLUEPRINT = {
       {
         "id": "t-idor-tampering",
         "category": "elevation_of_privilege",
-        "asset": "Transaction Batch Data Records",
+        "asset": "Habit Ritual Data Records",
         "threat_description": "User A attempts to modify or delete User B private records by guessing record IDs.",
         "attacker_profile": "Authenticated standard user",
         "attack_path": "Submitting PUT/DELETE requests referencing other tenants record identifiers.",
@@ -307,29 +314,29 @@ const BLUEPRINT = {
     ]
   },
   "analytics": {
-    "primary_chart": "bar",
-    "secondary_chart": "metric_card",
+    "primary_chart": "heatmap",
+    "secondary_chart": "progress_ring",
     "kpis": [
       {
-        "id": "total_entries",
-        "label": "Total Transaction Batches",
-        "unit": "records",
-        "calculation": "count(all)",
+        "id": "active_streak",
+        "label": "Longest Active Streak",
+        "unit": "days",
+        "calculation": "max(streak_days)",
         "target": null
       },
       {
-        "id": "active_entries",
-        "label": "Active Status Ratio",
+        "id": "completion_ratio",
+        "label": "Today Completion",
         "unit": "%",
-        "calculation": "active / total * 100",
-        "target": null
+        "calculation": "done / total * 100",
+        "target": 100.0
       },
       {
-        "id": "verification_score",
-        "label": "Audit Score",
-        "unit": "%",
-        "calculation": "valid / total * 100",
-        "target": 98.0
+        "id": "tracked_rituals",
+        "label": "Tracked Rituals",
+        "unit": "rituals",
+        "calculation": "count(rituals)",
+        "target": null
       }
     ],
     "date_filtering": true,
@@ -338,21 +345,21 @@ const BLUEPRINT = {
   "feature_checklist": [
     {
       "id": "feat-core-crud",
-      "name": "Transaction Batch Lifecycle Management",
-      "description": "Create, inspect, update, and remove Transaction Batch domain records with persistence.",
+      "name": "Habit Ritual Lifecycle Management",
+      "description": "Create, inspect, update, and remove Habit Ritual domain records with persistence.",
       "tier": "essential",
       "status": "Verified",
       "acceptance_criteria": [
-        "User can create a new Transaction Batch with required fields.",
+        "User can create a new Habit Ritual with required fields.",
         "Database validates input types and persists changes.",
-        "Deleted Transaction Batch records are safely pruned from the system."
+        "Deleted Habit Ritual records are safely pruned from the system."
       ],
-      "verified_by_test": "test_create_and_query_transaction_batch"
+      "verified_by_test": "test_create_and_query_habit_ritual"
     },
     {
       "id": "feat-domain-analytics",
       "name": "Domain KPI & Analytical Visualizations",
-      "description": "Real-time visual summaries and KPI computation derived from Transaction Batch state.",
+      "description": "Real-time visual summaries and KPI computation derived from Habit Ritual state.",
       "tier": "essential",
       "status": "Verified",
       "acceptance_criteria": [
@@ -389,18 +396,18 @@ const BLUEPRINT = {
   "user_journeys": [
     {
       "id": "uj-onboarding",
-      "persona": "Finance analysts and revenue operations controllers",
-      "goal": "Initialize workspace and record the first Transaction Batch",
-      "trigger": "User opens LedgerFlow Monthly Totals for the first time",
+      "persona": "Mindful individuals building sustainable morning and evening routines",
+      "goal": "Initialize workspace and record the first Habit Ritual",
+      "trigger": "User opens SteadyCadence Rituals for the first time",
       "steps": [
         {
           "step_number": 1,
-          "action": "Navigate to Monthly Revenue KPIs",
+          "action": "Navigate to Today's Ritual Checklist",
           "expected_result": "Dashboard loads with empty state guidance or sample seed data."
         },
         {
           "step_number": 2,
-          "action": "Click '+ Import CSV Batch'",
+          "action": "Click '+ Complete Ritual'",
           "expected_result": "Input modal opens with validated form controls."
         },
         {
@@ -409,17 +416,17 @@ const BLUEPRINT = {
           "expected_result": "Record appears instantly in the layout and updates KPI totals."
         }
       ],
-      "outcome": "User has an active, verified Transaction Batch in their workspace."
+      "outcome": "User has an active, verified Habit Ritual in their workspace."
     },
     {
       "id": "uj-review-analytics",
-      "persona": "Finance analysts and revenue operations controllers",
+      "persona": "Mindful individuals building sustainable morning and evening routines",
       "goal": "Review performance trends, filter by date, and audit status",
       "trigger": "Periodic review routine or operational check-in",
       "steps": [
         {
           "step_number": 1,
-          "action": "View Monthly Revenue KPIs charts and KPI cards",
+          "action": "View Today's Ritual Checklist charts and KPI cards",
           "expected_result": "Visual charts display real distributions calculated from active records."
         },
         {
@@ -432,108 +439,107 @@ const BLUEPRINT = {
     }
   ],
   "business_rules": [
-    "Every Transaction Batch must have a unique identifier and required core attributes.",
+    "Every Habit Ritual must have a unique identifier and required core attributes.",
     "Numeric metrics (amounts, streaks, scores) must not be negative.",
     "Users may only update or delete records they own unless granted administrative role.",
     "Exported data sets must reflect currently committed database state accurately."
   ]
 } as const;
 const DESIGN_DIRECTION = {
-  "direction_id": "ledger_precision",
+  "direction_id": "editorial_calm",
   "palette": {
-    "primary": "#0F3D5E",
+    "primary": "#245436",
     "primary_foreground": "#FFFFFF",
-    "accent": "#0B6E66",
+    "accent": "#8F4B28",
     "neutral_ramp": [
-      "#F8FAFC",
-      "#F1F5F9",
-      "#E2E8F0",
-      "#CBD5E1",
-      "#94A3B8",
-      "#64748B",
-      "#475569",
-      "#1E293B",
-      "#0F172A"
+      "#FBF9F5",
+      "#F3EFE6",
+      "#E5DEC9",
+      "#C9BFA3",
+      "#9C9178",
+      "#6E6552",
+      "#4B4537",
+      "#2D2920",
+      "#1C241E"
     ],
-    "surface": "#F8FAFC",
+    "surface": "#FBF9F5",
     "surface_elevated": "#FFFFFF",
-    "border": "#52637A",
-    "text": "#0F172A",
-    "text_muted": "#334155",
-    "focus_ring": "#0F3D5E",
-    "success": "#156D3B",
-    "warning": "#854D0E",
-    "danger": "#991B1B"
+    "border": "#6B6250",
+    "text": "#1C241E",
+    "text_muted": "#4B4537",
+    "focus_ring": "#245436",
+    "success": "#1B6E32",
+    "warning": "#8A4F00",
+    "danger": "#A81818"
   },
   "color_mode": "light",
   "typography": {
-    "heading_font": "IBM Plex Sans",
-    "body_font": "IBM Plex Sans",
-    "mono_font": "IBM Plex Mono",
-    "scale_ratio": 1.2
+    "heading_font": "Fraunces",
+    "body_font": "Source Sans 3",
+    "mono_font": "JetBrains Mono",
+    "scale_ratio": 1.28
   },
   "shape": {
-    "radius_class": "sharp",
-    "border_style": "crisp",
-    "shadow_style": "flat"
+    "radius_class": "soft",
+    "border_style": "hairline",
+    "shadow_style": "soft"
   },
-  "density": "compact",
-  "motion": "none",
+  "density": "spacious",
+  "motion": "subtle",
   "iconography": "outline",
   "brand_mark": {
     "kind": "geometric_glyph",
-    "glyph_primitive": "bars_ascending",
-    "monogram_letters": "LF"
+    "glyph_primitive": "leaf_arch",
+    "monogram_letters": "SC"
   },
-  "copy_voice": "Exact, accounting-grade, noun-first labels with zero marketing fluff.",
-  "rationale": "Finance analysts reconciling monthly CSV exports work in bright spreadsheets and need IBM Plex Sans tabular numerals, compact tables, and deep navy contrast."
+  "copy_voice": "Encouraging, reflective, unhurried short sentences that celebrate consistency.",
+  "rationale": "Warm paper tones, Fraunces literary serif headings, and forest green accents turn daily habit tracking into a calm, judgment-free ritual."
 } as const;
 const SAMPLE_SEED_DATA: Record<string, EntityRecord[]> = {
-  "transaction_batch": [
+  "habit_ritual": [
     {
-      "id": "batch-2026-01",
-      "batch_code": "BATCH-2026-01-NA",
-      "reporting_month": "2026-01",
-      "source_csv_file": "january_NorthAmerica_ledger.csv",
-      "total_amount": 48290.5,
-      "valid_rows": 312,
-      "status": "Verified"
+      "id": "hab-1",
+      "ritual_name": "20 Minutes Morning Reading (No Screens)",
+      "time_of_day": "Morning",
+      "current_streak": 14,
+      "completed_today": true,
+      "cue_prompt": "Right after pouring morning coffee"
     },
     {
-      "id": "batch-2026-02",
-      "batch_code": "BATCH-2026-02-NA",
-      "reporting_month": "2026-02",
-      "source_csv_file": "february_NorthAmerica_ledger.csv",
-      "total_amount": 53910.0,
-      "valid_rows": 348,
-      "status": "Verified"
+      "id": "hab-2",
+      "ritual_name": "Outdoor Mobility & Sunlight Walk",
+      "time_of_day": "Midday",
+      "current_streak": 9,
+      "completed_today": false,
+      "cue_prompt": "Before opening afternoon messages"
     },
     {
-      "id": "batch-2026-03",
-      "batch_code": "BATCH-2026-03-EU",
-      "reporting_month": "2026-03",
-      "source_csv_file": "march_EMEA_settlements.csv",
-      "total_amount": 61450.75,
-      "valid_rows": 405,
-      "status": "Pending Review"
+      "id": "hab-3",
+      "ritual_name": "Evening Digital Sunset & Gratitude Note",
+      "time_of_day": "Evening",
+      "current_streak": 21,
+      "completed_today": true,
+      "cue_prompt": "At 9:30 PM lamp dimming"
     }
   ],
-  "rejected_record": [
+  "reflection_note": [
     {
-      "id": "rej-101",
-      "row_number": 42,
-      "rejection_reason": "Missing required column: date",
-      "raw_payload": ",1450.00,USD,Enterprise Renewal",
-      "batch_id": "BATCH-2026-03-EU"
+      "id": "ref-1",
+      "entry_date": "2026-10-12",
+      "energy_level": "Rested",
+      "gratitude_takeaway": "Leaving the phone in the hallway made morning reading effortless."
     }
   ]
 };
-const BRAND_SVG_MARKUP = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"5\" y=\"13\" width=\"3\" height=\"6\" rx=\"1\" fill=\"currentColor\"/><rect x=\"10.5\" y=\"9\" width=\"3\" height=\"10\" rx=\"1\" fill=\"currentColor\"/><rect x=\"16\" y=\"5\" width=\"3\" height=\"14\" rx=\"1\" fill=\"currentColor\"/></svg>";
+const BRAND_SVG_MARKUP = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 18C6 10 12 6 18 6C18 12 14 18 6 18Z\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><path d=\"M6 18L14 10\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg>";
 const NUMERIC_TYPES = new Set(['integer', 'float', 'currency']);
 
 export default function App(): React.ReactElement {
   const [activePageId, setActivePageId] = useState<string>(BLUEPRINT.home_page_id);
   const [recordsByEntity, setRecordsByEntity] = useState<Record<string, EntityRecord[]>>(() => {
+    if (SAMPLE_SEED_DATA && Object.keys(SAMPLE_SEED_DATA).length > 0) {
+      return JSON.parse(JSON.stringify(SAMPLE_SEED_DATA));
+    }
     const initial: Record<string, EntityRecord[]> = {};
     for (const ent of BLUEPRINT.entities) {
       initial[ent.name] = [];
@@ -563,6 +569,58 @@ export default function App(): React.ReactElement {
         .catch(() => {
           // Offline mode uses in-memory state
         });
+    }
+
+    const canvas = document.getElementById('motion-canvas') as HTMLCanvasElement | null;
+    let animId: number | null = null;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = window.devicePixelRatio || 1;
+        const resize = () => {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        window.addEventListener('resize', resize);
+        resize();
+
+        const prim = DESIGN_DIRECTION.palette.primary || '#6366F1';
+        const particles = Array.from({ length: 32 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          radius: Math.random() * 2.2 + 1,
+        }));
+
+        const loop = () => {
+          if (!document.hidden) {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = prim;
+            ctx.globalAlpha = 0.35;
+            for (const p of particles) {
+              p.x = (p.x + p.vx + width) % width;
+              p.y = (p.y + p.vy + height) % height;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1.0;
+          }
+          animId = requestAnimationFrame(loop);
+        };
+        animId = requestAnimationFrame(loop);
+        return () => {
+          window.removeEventListener('resize', resize);
+          if (animId) cancelAnimationFrame(animId);
+        };
+      }
     }
   }, []);
 

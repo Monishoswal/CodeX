@@ -1,0 +1,102 @@
+{
+  "app_name": "AuditFlow Sales Engine",
+  "tagline": "Autonomous deterministic verification for sales pipelines",
+  "stack": {
+    "frontend": "React, TypeScript, Vite, Tailwind CSS",
+    "backend": "Python, FastAPI, SQLite, SQLAlchemy"
+  },
+  "entities": [
+    {
+      "name": "SaleRecord",
+      "table_name": "sale_records",
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "amount",
+          "type": "float",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ],
+      "relationships": [],
+      "description": "Recorded sales transaction item"
+    }
+  ],
+  "api_endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/sales",
+      "summary": "List sales transactions",
+      "request_model": null,
+      "response_model": null,
+      "auth_required": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/sales",
+      "summary": "Create sales transaction",
+      "request_model": null,
+      "response_model": null,
+      "auth_required": false
+    }
+  ],
+  "pages": [
+    {
+      "id": "dashboard",
+      "title": "Sales Dashboard",
+      "route": "/",
+      "primary_job": "View sales metrics and recent transactions",
+      "key_components": [
+        "SalesMetrics",
+        "RecentSalesTable"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "wf-sales-check",
+      "name": "Sales Check Pipeline",
+      "description": "Validates and aggregates sales records",
+      "trigger": "file_upload",
+      "steps": [],
+      "nodes": [],
+      "edges": []
+    }
+  ],
+  "design_brief": {
+    "palette": {
+      "primary": "#1E3A8A",
+      "accent": "#3B82F6",
+      "surface": "#FFFFFF",
+      "background": "#F8FAFC",
+      "text": "#0F172A",
+      "text_muted": "#64748B",
+      "border": "#E2E8F0"
+    },
+    "typography": {
+      "heading_font": "Inter",
+      "body_font": "Inter",
+      "mono_font": "JetBrains Mono"
+    },
+    "density": "comfortable",
+    "radius_class": "rounded-xl",
+    "motion_feel": "smooth, fluid, responsive",
+    "copy_voice": "professional, direct, helpful",
+    "avoid": []
+  },
+  "feature_map": []
+}
